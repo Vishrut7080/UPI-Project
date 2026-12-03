@@ -1,0 +1,39 @@
+# --- Raw downloads (public, large, re-downloadable; see data/SOURCES.md) ---
+data/raw/
+# Large derived files (regenerate with the scripts). Small processed CSVs ARE committed.
+data/processed/*.parquet
+data/processed/*.pkl
+*.xlsx
+*.xls
+*.zip
+
+# --- Secrets and local config ---
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# --- Python ---
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.mypy_cache/
+
+# --- Models and run outputs ---
+*.joblib
+*.pkl
+mlruns/
+mlflow.db
+
+# --- Editors and OS junk (OneDrive on Windows adds some of these) ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
