@@ -88,7 +88,10 @@ class Explainer:
         if not parts:
             return self._refuse(question, "the answer would exceed the per-request cost cap")
 
-        generated, cost = generate(question, parts, {c.id for c in citations}) if hosted else (None, 0.0)
+        generated, cost = (
+            generate(question, parts, {c.id for c in citations}, request_id=request_id)
+            if hosted else (None, 0.0)
+        )
         mode = "llm" if generated else "template"
         _log("rag_citations", request_id, citation_ids=[c.id for c in citations],
              context_tokens=used, cost_usd=cost, mode=mode)

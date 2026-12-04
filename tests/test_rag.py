@@ -1,5 +1,6 @@
 import io
 import json
+from urllib.error import HTTPError
 
 from src.upi.rag import gemini
 from src.upi.rag.answer import Explainer
@@ -38,6 +39,16 @@ def test_unrelated_question_is_refused():
     assert Explainer(_table()).answer("Write me a poem about cricket").refused
 
 
+def test_local_mcc_queries_are_refused_beyond_pune():
+    from src.upi.rag.guard import pre_check
+
+    assert pre_check("How much did MCC 5411 grow in bengaluru?")
+    assert pre_check("Which merchant categories grew fastest inside Lucknow?")
+    assert pre_check("How much did MCC 5411 grow across India?") is None
+    assert pre_check("How much did MCC 5411 grow in November 2026?") is None
+    assert pre_check("What is the trend for MCC 5411 in Q3?") is None
+
+
 def test_gemini_accepts_grounded_text_and_falls_back_on_an_unknown_number(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
     citation = "rec:national_avg_ticket_inr"
@@ -54,15 +65,35 @@ def test_gemini_accepts_grounded_text_and_falls_back_on_an_unknown_number(monkey
         return io.BytesIO(json.dumps(body).encode())
 
     monkeypatch.setattr(gemini, "urlopen", respond)
+    events = []
+    monkeypatch.setattr(gemini.logger, "info", lambda line: events.append(json.loads(line)))
     explainer = Explainer(_table())
     answer = explainer.answer("How has the average ticket size changed?", hosted=True)
     assert answer.mode == "llm"
     assert answer.cost_usd > 0
     body["candidates"][0]["content"]["parts"][0]["text"] = f"INR 9,999.99. [{citation}]"
-    fallback = explainer.answer("How has the average ticket size changed?", hosted=True)
+    fallback = explainer.answer("How has the average ticket size changed?", request_id="fallback-test", hosted=True)
     assert fallback.mode == "template"
     assert fallback.cost_usd == answer.cost_usd
     assert "INR 1,350.50" in fallback.text
+    assert events[0]["request_id"] == "fallback-test"
+    assert events[0]["reason"] == "unknown_number"
+
+
+def test_gemini_logs_http_failure_without_response_body(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    events = []
+    monkeypatch.setattr(gemini.logger, "info", lambda line: events.append(json.loads(line)))
+
+    def fail(request, *, timeout):
+        raise HTTPError(request.full_url, 400, "Bad Request", {}, io.BytesIO(b"private provider details"))
+
+    monkeypatch.setattr(gemini, "urlopen", fail)
+    assert gemini.generate("question", [], set(), request_id="http-test") == (None, 0.0)
+    assert events == [{
+        "event": "gemini_fallback", "request_id": "http-test", "reason": "http_error",
+        "model": gemini.MODEL, "status": 400,
+    }]
 
 def test_api_contract_matches_garimas_adapter():
     from src.upi.rag import answer

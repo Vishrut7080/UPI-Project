@@ -2,21 +2,33 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-MODEL = "gemini-2.5-flash-lite"
+MODEL = "gemini-3.5-flash-lite"
 ENDPOINT = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
-NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?%?")
+NUMBER = re.compile(r"\d+(?:,\d{2,3})*(?:\.\d+)?%?")
 CITATION = re.compile(r"\[([^\[\]\n]+)\]")
+logger = logging.getLogger("upi.rag.gemini")
 
 
-def generate(question: str, evidence: list[str], citation_ids: set[str]) -> tuple[str | None, float]:
+def _fallback(request_id: str, reason: str, cost: float = 0.0, **details: object) -> tuple[None, float]:
+    logger.info(json.dumps({
+        "event": "gemini_fallback", "request_id": request_id, "reason": reason, "model": MODEL,
+        **details,
+    }))
+    return None, cost
+
+
+def generate(
+    question: str, evidence: list[str], citation_ids: set[str], *, request_id: str
+) -> tuple[str | None, float]:
     key = os.getenv("GEMINI_API_KEY", "").strip()
     if not key:
-        return None, 0.0
+        return _fallback(request_id, "missing_key")
 
     context = "\n".join(evidence)
     payload = {
@@ -29,7 +41,7 @@ def generate(question: str, evidence: list[str], citation_ids: set[str]) -> tupl
         "generationConfig": {
             "temperature": 0,
             "maxOutputTokens": 384,
-            "thinkingConfig": {"thinkingBudget": 0},
+            "thinkingConfig": {"thinkingLevel": "minimal"},
         },
     }
     request = Request(ENDPOINT, data=json.dumps(payload).encode("utf-8"), headers={
@@ -39,23 +51,33 @@ def generate(question: str, evidence: list[str], citation_ids: set[str]) -> tupl
     try:
         with urlopen(request, timeout=8) as response:
             result = json.load(response)
-    except (URLError, TimeoutError, OSError, ValueError):
-        return None, 0.0
+    except HTTPError as error:
+        status = error.code
+        error.close()
+        return _fallback(request_id, "http_error", status=status)
+    except (URLError, TimeoutError, OSError):
+        return _fallback(request_id, "transport_error")
+    except ValueError:
+        return _fallback(request_id, "invalid_response")
 
     usage = result.get("usageMetadata", {})
     # Standard paid-tier estimate in USD for Flash-Lite text.
     cost = (
-        usage.get("promptTokenCount", 0) * 0.10
-        + (usage.get("candidatesTokenCount", 0) + usage.get("thoughtsTokenCount", 0)) * 0.40
+        usage.get("promptTokenCount", 0) * 0.30
+        + (usage.get("candidatesTokenCount", 0) + usage.get("thoughtsTokenCount", 0)) * 2.50
     ) / 1_000_000
     candidates = result.get("candidates", [])
     if not candidates or candidates[0].get("finishReason") != "STOP":
-        return None, cost
+        return _fallback(request_id, "incomplete_response", cost)
     parts = candidates[0].get("content", {}).get("parts", [])
     text = "".join(part.get("text", "") for part in parts if not part.get("thought")).strip()
     used = set(CITATION.findall(text))
-    stated_numbers = set(NUMBER.findall(CITATION.sub("", text)))
-    known_numbers = set(NUMBER.findall(CITATION.sub("", context)))
-    if not used or not used <= citation_ids or not stated_numbers <= known_numbers:
-        return None, cost
+    stated_numbers = {value.replace(",", "") for value in NUMBER.findall(CITATION.sub("", text))}
+    known_numbers = {value.replace(",", "") for value in NUMBER.findall(CITATION.sub("", context))}
+    if not used:
+        return _fallback(request_id, "no_citation", cost)
+    if used - citation_ids:
+        return _fallback(request_id, "unknown_citation", cost, rejected_count=len(used - citation_ids))
+    if stated_numbers - known_numbers:
+        return _fallback(request_id, "unknown_number", cost, rejected_count=len(stated_numbers - known_numbers))
     return text, cost

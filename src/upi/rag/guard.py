@@ -19,7 +19,14 @@ OUT_OF_SCOPE = re.compile(
     re.IGNORECASE,
 )
 MCC_TOPIC = re.compile(r"\b(?:mcc\s*\d*|merchant categor(?:y|ies))\b", re.IGNORECASE)
-LOCAL_SCOPE = re.compile(r"\b(?:districts?|district-level|cities|city|state-level|pune)\b", re.IGNORECASE)
+LOCAL_SCOPE = re.compile(
+    r"\b(?:districts?|cities|city|state[- ]level|by state|across states|locally)\b"
+    r"|\b(?:in|inside|within|across)\s+"
+    r"(?!(?:all[- ]india|india|indian upi|the country|the latest|the last|this|that|upi|npci|volume|value"
+    r"|growth|share|percentage|percent|terms of|mcc|merchant|categories|q[1-4]|january|february|march|april|may|june|july|august"
+    r"|september|october|november|december)\b)[a-z][a-z-]*",
+    re.IGNORECASE,
+)
 
 
 def pre_check(question: str) -> str | None:
