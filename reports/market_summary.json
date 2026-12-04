@@ -1,0 +1,56 @@
+{
+  "district_summary": {
+    "latest_period": "2026-Q3",
+    "prior_yoy_period": "2025-Q3",
+    "total_districts_latest": 789,
+    "scaled_districts": 719,
+    "min_merchants_scale": 1000,
+    "upm_median": 16.25,
+    "tpm_median": 719.52,
+    "median_atv_inr": 1105.63,
+    "acquisition_gap_count": 683,
+    "activation_gap_count": 124,
+    "both_gaps_count": 102,
+    "scaled_acquisition_gap_count": 650,
+    "scaled_activation_gap_count": 119,
+    "scaled_both_gaps_count": 100
+  },
+  "statewise_crosscheck": {
+    "matched_states": 36,
+    "npci_unclassified_volume_share": 0.4435,
+    "state_share_pearson_r": 0.8939
+  },
+  "national_summary": {
+    "national_period": "2020-06 to 2026-11",
+    "national_months": 78,
+    "start_avg_ticket_inr": 1958.48,
+    "latest_avg_ticket_inr": 1259.53,
+    "ticket_change_ratio": -0.3569,
+    "latest_volume_mn": 24715.0,
+    "latest_value_cr": 3112916.56,
+    "latest_volume_yoy_growth": 0.2076,
+    "seasonal_peak_month": 10,
+    "seasonal_peak_index": 1.0448,
+    "seasonal_trough_month": 2,
+    "seasonal_trough_index": 0.9353,
+    "p2m_period": "2022-01 to 2026-11",
+    "start_p2m_volume_share": 0.4027,
+    "latest_p2m_volume_share": 0.6264,
+    "latest_p2m_value_share": 0.3085,
+    "latest_p2m_avg_ticket_inr": 620.3,
+    "latest_p2p_avg_ticket_inr": 2331.34
+  },
+  "mcc_summary": {
+    "latest_month": "2026-11",
+    "prior_yoy_month": "2025-11",
+    "total_p2m_volume_mn": 15481.75,
+    "total_p2m_value_cr": 960332.38,
+    "top_mcc_code": "5411",
+    "top_mcc_desc": "Groceries and supermarkets",
+    "top_mcc_volume_mn": 3980.79,
+    "top_mcc_volume_share": 0.2571,
+    "fastest_yoy_mcc_code": "5412",
+    "fastest_yoy_mcc_desc": "Purchase of digital gold",
+    "fastest_yoy_mcc_growth": 1.0653
+  }
+}
