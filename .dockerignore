@@ -5,6 +5,10 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .git/
+.env
+.env.*
+*.key
+*.pem
 data/raw/*
 !data/raw/manual/
 data/raw/manual/*

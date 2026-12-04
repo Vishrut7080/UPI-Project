@@ -159,7 +159,7 @@ class AskResponse(BaseModel):
     citations: list[CitationItem]
     looked_up_numbers: dict[str, Any]
     refused: bool
-    explainer_mode: Literal["rag", "lookup_placeholder"]
+    mode: Literal["template", "llm"]
     cost_usd: float
     latency_ms: float
 
@@ -360,7 +360,7 @@ def _call_explainer(
             citations=cits,
             looked_up_numbers=nums,
             refused=refused,
-            explainer_mode="lookup_placeholder",
+            mode="template",
             cost_usd=0.0,
             latency_ms=lat_ms,
         )
@@ -380,7 +380,7 @@ def _call_explainer(
             citations=[],
             looked_up_numbers={},
             refused=False,
-            explainer_mode="rag",
+            mode="template",
             cost_usd=0.0,
             latency_ms=lat_ms,
         )
@@ -403,7 +403,7 @@ def _call_explainer(
         citations=cits,
         looked_up_numbers=dict(raw.get("looked_up_numbers", {})),
         refused=bool(raw.get("refused", False)),
-        explainer_mode="rag",
+        mode=raw.get("mode", "template"),
         cost_usd=cost,
         latency_ms=float(raw.get("latency_ms", lat_ms)),
     )

@@ -22,6 +22,15 @@ Generate the cleaned UCI parquet before building the image. GitHub Actions alrea
     docker build -t upi-merchant-intelligence .
     docker run --rm -p 18000:18000 upi-merchant-intelligence
 
+The dashboard uses cited template answers by default. To enable hosted Gemini generation,
+set `GEMINI_API_KEY` in the server environment. In Docker, pass the existing environment
+variable through with `docker run --rm -e GEMINI_API_KEY -p 18000:18000 upi-merchant-intelligence`.
+Only the question and retrieved project evidence are sent to Gemini. The response `mode`
+reports `llm` or `template`. The cost metric estimates paid-tier Gemini usage.
+
+`make gate` runs the API/data evaluation and the retrieval evaluation. Run it without
+`GEMINI_API_KEY` for a deterministic check.
+
 ## Commands
     python scripts/check_data.py             # verify all datasets in place
     python scripts/download_uci.py           # download & verify UCI Online Retail II

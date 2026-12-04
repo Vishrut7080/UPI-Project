@@ -28,6 +28,7 @@ __pycache__/
 .mypy_cache/
 
 # --- Models and run outputs ---
+eval/rag_results.json
 *.joblib
 *.pkl
 mlruns/

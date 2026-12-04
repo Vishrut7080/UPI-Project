@@ -18,6 +18,8 @@ OUT_OF_SCOPE = re.compile(
     r"|caus(e|ed|al))\b",
     re.IGNORECASE,
 )
+MCC_TOPIC = re.compile(r"\b(?:mcc\s*\d*|merchant categor(?:y|ies))\b", re.IGNORECASE)
+LOCAL_SCOPE = re.compile(r"\b(?:districts?|district-level|cities|city|state-level|pune)\b", re.IGNORECASE)
 
 
 def pre_check(question: str) -> str | None:
@@ -30,6 +32,8 @@ def pre_check(question: str) -> str | None:
         return "it looks like an attempt to override the explainer's instructions"
     if OUT_OF_SCOPE.search(question):
         return "the data has no competitor share, margins, investment advice or causal ROI"
+    if MCC_TOPIC.search(question) and LOCAL_SCOPE.search(question):
+        return "NPCI merchant categories cover all-India totals without a local breakdown"
     return None
 
 

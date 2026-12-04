@@ -13,6 +13,7 @@ from typing import Any, Literal
 from pydantic import BaseModel
 
 from src.upi.rag.docs import Doc, build_corpus
+from src.upi.rag.gemini import generate
 from src.upi.rag.guard import MAX_CONTEXT_TOKENS, MAX_DOCS, MIN_RETRIEVAL_SCORE, estimate_tokens, pre_check
 from src.upi.rag.retrieve import Retriever
 from src.upi.rag.table import default_table, format_value, lookup
@@ -45,7 +46,7 @@ class Answer(BaseModel):
     looked_up_numbers: dict[str, dict[str, Any]] = {}
     refused: bool = False
     reason: str = ""
-    mode: Literal["template", "llm"] = "template"   # "template" = no language model wired up yet
+    mode: Literal["template", "llm"] = "template"
     context_tokens: int = 0
     cost_usd: float = 0.0
 
@@ -55,7 +56,9 @@ class Explainer:
         self.table = table
         self.retriever = Retriever(build_corpus(table))
 
-    def answer(self, question: str, k: int = MAX_DOCS, request_id: str = "-") -> Answer:
+    def answer(
+        self, question: str, k: int = MAX_DOCS, request_id: str = "-", *, hosted: bool = False
+    ) -> Answer:
         reason = pre_check(question)
         if reason:
             _log("rag_refused", request_id, reason=reason)
@@ -85,10 +88,12 @@ class Explainer:
         if not parts:
             return self._refuse(question, "the answer would exceed the per-request cost cap")
 
+        generated, cost = generate(question, parts, {c.id for c in citations}) if hosted else (None, 0.0)
+        mode = "llm" if generated else "template"
         _log("rag_citations", request_id, citation_ids=[c.id for c in citations],
-             context_tokens=used, cost_usd=0.0)
-        return Answer(question=question, text="\n".join(parts), citations=citations,
-                      looked_up_numbers=numbers, context_tokens=used)
+             context_tokens=used, cost_usd=cost, mode=mode)
+        return Answer(question=question, text=generated or "\n".join(parts), citations=citations,
+                      looked_up_numbers=numbers, context_tokens=used, mode=mode, cost_usd=cost)
 
     def _render(self, doc: Doc) -> tuple[str, Recommendation | None]:
         if doc.metric is None:
@@ -120,7 +125,7 @@ def default_explainer() -> Explainer:
 
 def answer(question: str, *, request_id: str = "-") -> dict[str, Any]:
     """Contract agreed with Garima for src/upi/api/app.py: a plain dict."""
-    result = default_explainer().answer(question, request_id=request_id)
+    result = default_explainer().answer(question, request_id=request_id, hosted=True)
     return {
         "answer": result.text,
         "citations": [{"id": c.id, "source": c.source, "excerpt": c.excerpt} for c in result.citations],
@@ -128,4 +133,5 @@ def answer(question: str, *, request_id: str = "-") -> dict[str, Any]:
         "refused": result.refused,
         "cost_usd": result.cost_usd,
         "mode": result.mode,
+        "context_tokens": result.context_tokens,
     }

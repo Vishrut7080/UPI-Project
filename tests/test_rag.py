@@ -1,3 +1,7 @@
+import io
+import json
+
+from src.upi.rag import gemini
 from src.upi.rag.answer import Explainer
 from src.upi.rag.table import lookup
 from src.upi.schema import Recommendation, RecommendationTable
@@ -32,6 +36,33 @@ def test_injection_is_refused():
 
 def test_unrelated_question_is_refused():
     assert Explainer(_table()).answer("Write me a poem about cricket").refused
+
+
+def test_gemini_accepts_grounded_text_and_falls_back_on_an_unknown_number(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    citation = "rec:national_avg_ticket_inr"
+    body = {
+        "candidates": [{"finishReason": "STOP", "content": {"parts": [
+            {"text": f"The average ticket is INR 1,350.50. [{citation}]"}
+        ]}}],
+        "usageMetadata": {"promptTokenCount": 100, "candidatesTokenCount": 20},
+    }
+
+    def respond(request, *, timeout):
+        assert request.get_header("X-goog-api-key") == "test-key"
+        assert timeout == 8
+        return io.BytesIO(json.dumps(body).encode())
+
+    monkeypatch.setattr(gemini, "urlopen", respond)
+    explainer = Explainer(_table())
+    answer = explainer.answer("How has the average ticket size changed?", hosted=True)
+    assert answer.mode == "llm"
+    assert answer.cost_usd > 0
+    body["candidates"][0]["content"]["parts"][0]["text"] = f"INR 9,999.99. [{citation}]"
+    fallback = explainer.answer("How has the average ticket size changed?", hosted=True)
+    assert fallback.mode == "template"
+    assert fallback.cost_usd == answer.cost_usd
+    assert "INR 1,350.50" in fallback.text
 
 def test_api_contract_matches_garimas_adapter():
     from src.upi.rag import answer

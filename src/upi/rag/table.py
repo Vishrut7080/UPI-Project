@@ -16,9 +16,11 @@ UCI_CLEAN = ROOT / "data" / "processed" / "uci_clean.parquet"
 
 def build_table(customer_df: pd.DataFrame | None = None) -> RecommendationTable:
     """Market rows + customer rows. The tracks meet only here, as finished summary rows."""
-    if customer_df is None:
+    if customer_df is None and UCI_CLEAN.exists():
         customer_df = pd.read_parquet(UCI_CLEAN)
-    rows = market_recommendations() + run_customer_pipeline(customer_df)
+    rows = market_recommendations()
+    if customer_df is not None:
+        rows += run_customer_pipeline(customer_df)
     return RecommendationTable(rows=rows)   # validates 1 to 10 rows
 
 
