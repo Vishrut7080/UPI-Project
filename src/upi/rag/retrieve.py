@@ -1,4 +1,3 @@
-
 """TF-IDF retrieval. Vectors are L2-normalised, so the dot product is cosine similarity."""
 from __future__ import annotations
 
