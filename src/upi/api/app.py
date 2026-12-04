@@ -12,7 +12,7 @@ from typing import Any, Literal
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
 from src.upi.clean.uci import clean_transactions
@@ -29,6 +29,7 @@ from src.upi.telemetry import log_trace_event, metrics_store, new_request_id
 ROOT = Path(__file__).resolve().parents[3]
 PROCESSED_DIR = ROOT / "data" / "processed"
 REPORTS_DIR = ROOT / "reports"
+STATIC_DIR = Path(__file__).resolve().parent / "static"
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB cap to guard against oversized uploads
 
 OUT_OF_SCOPE_KEYWORDS = (
@@ -486,6 +487,10 @@ def create_app(data_dir: Path | None = None, reports_dir: Path | None = None) ->
             status_code=exc.status_code,
             content={"detail": exc.detail, "request_id": req_id},
         )
+
+    @app.get("/", include_in_schema=False)
+    def dashboard() -> FileResponse:
+        return FileResponse(STATIC_DIR / "index.html")
 
     @app.get("/health", response_model=HealthResponse)
     def health(request: Request) -> HealthResponse:

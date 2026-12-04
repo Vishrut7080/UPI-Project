@@ -35,6 +35,10 @@ def test_core_get_endpoints_and_cache_metrics() -> None:
     metrics_store.reset()
     client = TestClient(create_app())
 
+    home = client.get("/")
+    assert home.status_code == 200
+    assert "UPI Merchant Intelligence" in home.text
+
     r1 = client.get("/health")
     assert r1.status_code == 200
     assert r1.json()["status"] == "ok"
