@@ -26,7 +26,11 @@ The dashboard uses cited template answers by default. To enable hosted Gemini ge
 set `GEMINI_API_KEY` in the server environment. In Docker, pass the existing environment
 variable through with `docker run --rm -e GEMINI_API_KEY -p 18000:18000 upi-merchant-intelligence`.
 Only the question and retrieved project evidence are sent to Gemini. The response `mode`
-reports `llm` or `template`. The cost metric estimates paid-tier Gemini usage.
+reports `llm` or `template`. Set `GEMINI_MODEL` before starting the server to override
+the default `gemini-3.5-flash-lite`. Pass `-e GEMINI_MODEL` to Docker to use that
+override in a container. The cost metric estimates paid-tier text usage for Gemini
+2.5, 3.1, and 3.5 Flash-Lite. Other models report zero estimated cost until their
+rates are configured in the adapter.
 
 `make gate` runs the API/data evaluation and the retrieval evaluation. Run it without
 `GEMINI_API_KEY` for a deterministic check.

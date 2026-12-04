@@ -51,6 +51,7 @@ def test_local_mcc_queries_are_refused_beyond_pune():
 
 def test_gemini_accepts_grounded_text_and_falls_back_on_an_unknown_number(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(gemini, "MODEL", "gemini-3.5-flash-lite")
     citation = "rec:national_avg_ticket_inr"
     body = {
         "candidates": [{"finishReason": "STOP", "content": {"parts": [
@@ -70,7 +71,7 @@ def test_gemini_accepts_grounded_text_and_falls_back_on_an_unknown_number(monkey
     explainer = Explainer(_table())
     answer = explainer.answer("How has the average ticket size changed?", hosted=True)
     assert answer.mode == "llm"
-    assert answer.cost_usd > 0
+    assert answer.cost_usd == 0.00008
     body["candidates"][0]["content"]["parts"][0]["text"] = f"INR 9,999.99. [{citation}]"
     fallback = explainer.answer("How has the average ticket size changed?", request_id="fallback-test", hosted=True)
     assert fallback.mode == "template"

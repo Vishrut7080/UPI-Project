@@ -6,10 +6,17 @@ import logging
 import os
 import re
 from urllib.error import HTTPError, URLError
+from urllib.parse import quote
 from urllib.request import Request, urlopen
 
-MODEL = "gemini-3.5-flash-lite"
-ENDPOINT = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
+MODEL = os.getenv("GEMINI_MODEL", "").strip() or "gemini-3.5-flash-lite"
+ENDPOINT = f"https://generativelanguage.googleapis.com/v1beta/models/{quote(MODEL, safe='')}:generateContent"
+# Standard paid-tier text rates in USD per million tokens.
+TEXT_RATES = {
+    "gemini-2.5-flash-lite": (0.10, 0.40),
+    "gemini-3.1-flash-lite": (0.25, 1.50),
+    "gemini-3.5-flash-lite": (0.30, 2.50),
+}
 NUMBER = re.compile(r"\d+(?:,\d{2,3})*(?:\.\d+)?%?")
 CITATION = re.compile(r"\[([^\[\]\n]+)\]")
 logger = logging.getLogger("upi.rag.gemini")
@@ -38,12 +45,12 @@ def generate(
             "Cite every sentence with the evidence's bracketed ID. If evidence cannot answer, return empty text."
         )}]},
         "contents": [{"parts": [{"text": json.dumps({"question": question, "evidence": evidence})}]}],
-        "generationConfig": {
-            "temperature": 0,
-            "maxOutputTokens": 384,
-            "thinkingConfig": {"thinkingLevel": "minimal"},
-        },
+        "generationConfig": {"temperature": 0, "maxOutputTokens": 384},
     }
+    if MODEL in {"gemini-3.1-flash-lite", "gemini-3.5-flash-lite"}:
+        payload["generationConfig"]["thinkingConfig"] = {"thinkingLevel": "minimal"}
+    elif MODEL == "gemini-2.5-flash-lite":
+        payload["generationConfig"]["thinkingConfig"] = {"thinkingBudget": 0}
     request = Request(ENDPOINT, data=json.dumps(payload).encode("utf-8"), headers={
         "Content-Type": "application/json",
         "x-goog-api-key": key,
@@ -61,10 +68,10 @@ def generate(
         return _fallback(request_id, "invalid_response")
 
     usage = result.get("usageMetadata", {})
-    # Standard paid-tier estimate in USD for Flash-Lite text.
+    input_rate, output_rate = TEXT_RATES.get(MODEL, (0.0, 0.0))
     cost = (
-        usage.get("promptTokenCount", 0) * 0.30
-        + (usage.get("candidatesTokenCount", 0) + usage.get("thoughtsTokenCount", 0)) * 2.50
+        usage.get("promptTokenCount", 0) * input_rate
+        + (usage.get("candidatesTokenCount", 0) + usage.get("thoughtsTokenCount", 0)) * output_rate
     ) / 1_000_000
     candidates = result.get("candidates", [])
     if not candidates or candidates[0].get("finishReason") != "STOP":
