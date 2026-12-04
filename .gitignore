@@ -42,4 +42,5 @@ desktop.ini
 ~$*
 
 
-pdf/*eval/rag_results.json
+pdf/*
+eval/rag_results.json
