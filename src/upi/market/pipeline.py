@@ -10,6 +10,7 @@ import pandas as pd
 
 from src.upi.clean.market import load_and_validate_market
 from src.upi.market.categories import analyze_mcc_categories
+from src.upi.market.checks import compute_phonepe_qoq_drift, compute_state_subgroups
 from src.upi.market.district import build_statewise_crosscheck, score_districts
 from src.upi.market.national import analyze_national_benchmark
 from src.upi.schema import Recommendation
@@ -191,6 +192,8 @@ def run_market_pipeline(
     mcc_df, seg_df, mcc_summary = analyze_mcc_categories(
         datasets.npci_mcc, datasets.npci_other_categories
     )
+    drift_check = compute_phonepe_qoq_drift(datasets.phonepe)
+    subgroup_check = compute_state_subgroups(district_df)
     recommendations = _build_recommendations(
         district_df=district_df,
         district_summary=district_summary,
@@ -224,6 +227,16 @@ def run_market_pipeline(
             ),
             encoding="utf-8",
         )
+        (out / "drift_and_subgroups.json").write_text(
+            json.dumps(
+                {
+                    "phonepe_qoq_drift": drift_check,
+                    "state_subgroups": subgroup_check,
+                },
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
         (out / "market_recommendations.json").write_text(
             json.dumps([r.model_dump() for r in recommendations], indent=2),
             encoding="utf-8",
@@ -241,6 +254,8 @@ def run_market_pipeline(
         "statewise_summary": sw_summary,
         "national_summary": nat_summary,
         "mcc_summary": mcc_summary,
+        "drift_check": drift_check,
+        "subgroup_check": subgroup_check,
         "recommendations": recommendations,
     }
 

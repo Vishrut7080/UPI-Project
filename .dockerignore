@@ -1,0 +1,15 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.git/
+data/raw/*
+!data/raw/manual/
+data/raw/manual/*
+!data/raw/manual/README.md
+data/processed/*.parquet
+data/processed/*.pkl
+*.xlsx
+*.zip

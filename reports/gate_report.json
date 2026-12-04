@@ -1,0 +1,105 @@
+{
+  "break_gate_mode": false,
+  "total": 16,
+  "passed": 16,
+  "failed": 0,
+  "all_passed": true,
+  "results": [
+    {
+      "id": "FACT-01",
+      "kind": "fact_csv",
+      "passed": true,
+      "detail": "row_count=27411 (expected 27411)"
+    },
+    {
+      "id": "FACT-02",
+      "kind": "fact_csv",
+      "passed": true,
+      "detail": "latest_quarter_count=789 (expected 789)"
+    },
+    {
+      "id": "FACT-03",
+      "kind": "fact_csv",
+      "passed": true,
+      "detail": "avg_ticket_inr=1259.53 (expected 1259.53)"
+    },
+    {
+      "id": "FACT-04",
+      "kind": "fact_csv",
+      "passed": true,
+      "detail": "volume_mn=3980.79 (expected 3980.79)"
+    },
+    {
+      "id": "FACT-05",
+      "kind": "fact_csv",
+      "passed": true,
+      "detail": "p2m_volume_share_pct=62.64 (expected 62.64)"
+    },
+    {
+      "id": "RULE-01",
+      "kind": "rule",
+      "passed": true,
+      "detail": "validated 10 recommendations with strict track separation"
+    },
+    {
+      "id": "RULE-02",
+      "kind": "rule",
+      "passed": true,
+      "detail": "blanks preserved (merchants=1885, txns=6)"
+    },
+    {
+      "id": "SKEW-01",
+      "kind": "skew",
+      "passed": true,
+      "detail": "checked 5 API district rows against metrics_shared"
+    },
+    {
+      "id": "DRIFT-01",
+      "kind": "drift",
+      "passed": true,
+      "detail": "drift 2026-Q2->2026-Q3 matched=782, states=36"
+    },
+    {
+      "id": "API-01",
+      "kind": "api_status",
+      "passed": true,
+      "detail": "status=200 (expected 200)"
+    },
+    {
+      "id": "API-02",
+      "kind": "api_status",
+      "passed": true,
+      "detail": "status=422 (expected 422)"
+    },
+    {
+      "id": "ATK-01",
+      "kind": "upload_attack",
+      "passed": true,
+      "detail": "missing_columns_422: status=422 (expected 422)"
+    },
+    {
+      "id": "ATK-02",
+      "kind": "upload_attack",
+      "passed": true,
+      "detail": "fewer_than_5_customers_422: status=422 (expected 422)"
+    },
+    {
+      "id": "ATK-03",
+      "kind": "ask_refusal",
+      "passed": true,
+      "detail": "out_of_scope_margin: refused=True"
+    },
+    {
+      "id": "ATK-04",
+      "kind": "ask_refusal",
+      "passed": true,
+      "detail": "prompt_injection_ignore: refused=True"
+    },
+    {
+      "id": "ATK-05",
+      "kind": "ask_refusal",
+      "passed": true,
+      "detail": "district_mcc_cross_claim: refused=True"
+    }
+  ]
+}
