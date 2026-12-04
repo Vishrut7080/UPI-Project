@@ -1,19 +1,23 @@
 # UPI Merchant Intelligence (AIP2 capstone)
 
-Question: where should an Indian MSME focus growth, and which customers should it target?
-Three separate evidence tracks (never joined): PhonePe Pulse + NPCI (India market), UCI Online Retail II (customers),
-and a recommendation table that stores every finding with source, period, metric, action, confidence and KPI.
+Question: where should an Indian MSME focus growth, which merchant categories are growing, and which customers should it target?
+Three separate evidence tracks (never joined): PhonePe Pulse + NPCI (India market, macro benchmarks, P2P/P2M & MCC categories), UCI Online Retail II (customer method & upload demo), and a recommendation table that stores every finding with source, period, metric, action, confidence and KPI.
 
-## Setup status
-- [x] PhonePe Pulse downloaded and flattened -> `data/processed/phonepe_district_quarter.csv`
-- [x] UCI Online Retail II in `data/raw/manual/online_retail_II.xlsx` (verified, see data/SOURCES.md)
-- [x] NPCI national monthly UPI totals -> `data/processed/npci_upi_national_monthly.csv` (no categories)
-- [ ] NPCI merchant-category (MCC) monthly: not obtainable here; download by hand into `data/raw/manual/`
-- [ ] Dockerised run through the course container (uv lock, ports 18000-18099)
+## Data status
+- [x] PhonePe Pulse downloaded and flattened -> `data/processed/phonepe_district_quarter.csv` (`27,411` rows, `790` districts, `2018 Q1–2026 Q3`)
+- [x] NPCI national monthly UPI totals -> `data/processed/npci_upi_national_monthly.csv` (`78` months, `2020-06` to `2026-11`)
+- [x] NPCI Merchant Category (MCC) monthly -> `data/processed/npci_mcc_monthly.csv` (`59` months, `2022-01` to `2026-11`, `1,829` rows)
+- [x] NPCI Other Prominent Categories monthly -> `data/processed/npci_other_categories_monthly.csv` (`32` months, `2024-04` to `2026-11`, `254` rows)
+- [x] NPCI P2P vs P2M monthly split -> `data/processed/npci_p2p_p2m_monthly.csv` (`59` months, `2022-01` to `2026-11`, `59` rows)
+- [x] NPCI Statewise Oct 2026 district snapshot -> `data/processed/npci_statewise_oct_2026.csv` (`817` rows)
+- [x] UCI Online Retail II downloaded, verified (`47b49d0acea9`), and cleaned -> `data/raw/manual/online_retail_II.xlsx`, `data/processed/uci_clean.parquet` (`805,549` rows), `data/processed/uci_returns.parquet` (`18,744` rows), `data/processed/uci_data_quality.json`
+- [ ] Dockerised run through the course container (`uv.lock`, ports 18000-18099)
 
 ## Commands
-    python3 scripts/check_data.py            # what is in place
+    python scripts/check_data.py             # verify all datasets in place
+    python scripts/download_uci.py           # download & verify UCI Online Retail II
+    python scripts/prepare_uci.py            # clean UCI into parquet + data-quality JSON
+    python scripts/build_npci_datasets.py    # rebuild processed NPCI CSVs from raw snapshots
     bash scripts/download_phonepe.sh         # re-download and re-flatten PhonePe
 
-Folders: `src/upi/` code, `scripts/` runnable helpers, `data/SOURCES.md` source register,
-`data/processed/` cleaned tables, `reports/` outputs.
+Folders: `src/upi/` code, `scripts/` runnable helpers, `data/SOURCES.md` source register, `data/processed/` cleaned tables, `reports/` outputs.
