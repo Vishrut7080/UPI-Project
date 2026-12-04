@@ -32,3 +32,11 @@ def test_injection_is_refused():
 
 def test_unrelated_question_is_refused():
     assert Explainer(_table()).answer("Write me a poem about cricket").refused
+
+def test_api_contract_matches_garimas_adapter():
+    from src.upi.rag import answer
+    out = answer("How has the average UPI ticket size changed?", request_id="t1")
+    assert {"answer", "citations", "looked_up_numbers", "refused", "cost_usd"} <= set(out)
+    assert not out["refused"]
+    assert all({"id", "source", "excerpt"} <= set(c) for c in out["citations"])
+    assert "rec:national_avg_ticket_inr" in out["looked_up_numbers"]

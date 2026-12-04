@@ -1,9 +1,14 @@
+"""answer(question): refuse, or retrieve, look up exact numbers and cite every line.
 
-"""answer(question): refuse, or retrieve, look up exact numbers and cite every sentence."""
+Each step logs one JSON line with the caller's request_id, so the API's X-Request-ID
+links the HTTP response to the retrieval, lookup and citation events.
+"""
 from __future__ import annotations
 
+import json
+import logging
 from functools import lru_cache
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel
 
@@ -11,11 +16,25 @@ from src.upi.rag.docs import Doc, build_corpus
 from src.upi.rag.guard import MAX_CONTEXT_TOKENS, MAX_DOCS, MIN_RETRIEVAL_SCORE, estimate_tokens, pre_check
 from src.upi.rag.retrieve import Retriever
 from src.upi.rag.table import default_table, format_value, lookup
-from src.upi.schema import RecommendationTable
+from src.upi.schema import Recommendation, RecommendationTable
+
+logger = logging.getLogger("upi.rag")
+if not logger.handlers:
+    _handler = logging.StreamHandler()
+    _handler.setFormatter(logging.Formatter("%(message)s"))
+    logger.addHandler(_handler)
+logger.setLevel(logging.INFO)
+logger.propagate = False
+
+
+def _log(event: str, request_id: str, **fields: Any) -> None:
+    logger.info(json.dumps({"event": event, "request_id": request_id, **fields}, default=str))
 
 
 class Citation(BaseModel):
     id: str
+    source: str
+    excerpt: str
     score: float
 
 
@@ -23,6 +42,7 @@ class Answer(BaseModel):
     question: str
     text: str
     citations: list[Citation] = []
+    looked_up_numbers: dict[str, dict[str, Any]] = {}
     refused: bool = False
     reason: str = ""
     mode: Literal["template", "llm"] = "template"   # "template" = no language model wired up yet
@@ -35,35 +55,58 @@ class Explainer:
         self.table = table
         self.retriever = Retriever(build_corpus(table))
 
-    def answer(self, question: str, k: int = MAX_DOCS) -> Answer:
+    def answer(self, question: str, k: int = MAX_DOCS, request_id: str = "-") -> Answer:
         reason = pre_check(question)
         if reason:
+            _log("rag_refused", request_id, reason=reason)
             return self._refuse(question, reason)
 
         hits = self.retriever.search(question, k=k)
+        _log("rag_retrieval", request_id,
+             row_ids=[d.id for d, _ in hits], scores=[round(s, 3) for _, s in hits])
         if not hits or hits[0][1] < MIN_RETRIEVAL_SCORE:
-            return self._refuse(question, "nothing in the project's findings, definitions or sources matches it")
+            reason = "nothing in the project's findings, definitions or sources matches it"
+            _log("rag_refused", request_id, reason=reason)
+            return self._refuse(question, reason)
 
-        parts, citations, used = [], [], 0
+        parts, citations, numbers, used = [], [], {}, 0
         for doc, score in hits:
-            part = self._render(doc)
-            tokens = estimate_tokens(part)
+            text, row = self._render(doc)
+            tokens = estimate_tokens(text)
             if used + tokens > MAX_CONTEXT_TOKENS:
                 break
-            parts.append(f"{part} [{doc.id}]")
-            citations.append(Citation(id=doc.id, score=round(score, 3)))
+            if row is not None:   # the number comes from the table, never from text
+                numbers[doc.id] = {"metric": row.metric, "value": row.value, "unit": row.unit, "period": row.period}
+                _log("rag_lookup", request_id, row_id=doc.id, **numbers[doc.id])
+            parts.append(f"{text} [{doc.id}]")
+            citations.append(Citation(id=doc.id, source=self._source(doc, row), excerpt=text[:240],
+                                      score=round(score, 3)))
             used += tokens
         if not parts:
             return self._refuse(question, "the answer would exceed the per-request cost cap")
-        return Answer(question=question, text="\n".join(parts), citations=citations, context_tokens=used)
 
-    def _render(self, doc: Doc) -> str:
+        _log("rag_citations", request_id, citation_ids=[c.id for c in citations],
+             context_tokens=used, cost_usd=0.0)
+        return Answer(question=question, text="\n".join(parts), citations=citations,
+                      looked_up_numbers=numbers, context_tokens=used)
+
+    def _render(self, doc: Doc) -> tuple[str, Recommendation | None]:
         if doc.metric is None:
-            return doc.text
-        row = lookup(doc.metric, self.table)   # the number comes from the table, never from text
+            return doc.text, None
+        row = lookup(doc.metric, self.table)
         text = (f"{row.finding} {row.metric} = {format_value(row)} ({row.period}, source: {row.source}). "
                 f"Recommended action: {row.action}")
-        return text + (f" Caveat: {row.caveat}" if row.caveat else "")
+        return text + (f" Caveat: {row.caveat}" if row.caveat else ""), row
+
+    @staticmethod
+    def _source(doc: Doc, row: Recommendation | None) -> str:
+        if row is not None:
+            return row.source                      # phonepe / npci / uci
+        if doc.id.startswith("def:"):
+            return "definitions"
+        if doc.id.startswith(("source:", "limit:sources-")):
+            return "data/SOURCES.md"
+        return "limitations"
 
     @staticmethod
     def _refuse(question: str, reason: str) -> Answer:
@@ -75,5 +118,14 @@ def default_explainer() -> Explainer:
     return Explainer(default_table())
 
 
-def answer(question: str) -> Answer:
-    return default_explainer().answer(question)
+def answer(question: str, *, request_id: str = "-") -> dict[str, Any]:
+    """Contract agreed with Garima for src/upi/api/app.py: a plain dict."""
+    result = default_explainer().answer(question, request_id=request_id)
+    return {
+        "answer": result.text,
+        "citations": [{"id": c.id, "source": c.source, "excerpt": c.excerpt} for c in result.citations],
+        "looked_up_numbers": result.looked_up_numbers,
+        "refused": result.refused,
+        "cost_usd": result.cost_usd,
+        "mode": result.mode,
+    }
