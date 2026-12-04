@@ -40,3 +40,6 @@ mlflow.db
 Thumbs.db
 desktop.ini
 ~$*
+
+
+pdf/*
