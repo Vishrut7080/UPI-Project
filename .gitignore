@@ -1,5 +1,8 @@
 # --- Raw downloads (public, large, re-downloadable; see data/SOURCES.md) ---
-data/raw/
+data/raw/*
+!data/raw/manual/
+data/raw/manual/*
+!data/raw/manual/README.md
 # Large derived files (regenerate with the scripts). Small processed CSVs ARE committed.
 data/processed/*.parquet
 data/processed/*.pkl

@@ -1,0 +1,255 @@
+month,segment,coverage,volume_mn,value_cr,avg_ticket_inr,row_type,source_file_url
+2024-04,Utility,"Utility Services - Water, Gas and Electricity",114.328,11861.2696,1037.48,segment,https://www.npci.org.in/uploads/Apr_24_8963616924.xlsx
+2024-04,Public Transport,"Transport services - Bus, Rail, Taxi and Airline",93.2211,4495.8371,482.28,segment,https://www.npci.org.in/uploads/Apr_24_8963616924.xlsx
+2024-04,Government Services,Government payments and services,57.7178,7472.5485,1294.67,segment,https://www.npci.org.in/uploads/Apr_24_8963616924.xlsx
+2024-04,Hospital,Hospitals and healthcare services,56.8453,7106.9771,1250.23,segment,https://www.npci.org.in/uploads/Apr_24_8963616924.xlsx
+2024-04,Education,Educational institutions and services,32.0797,11682.2709,3641.64,segment,https://www.npci.org.in/uploads/Apr_24_8963616924.xlsx
+2024-04,Agriculture,Agriculture and allied services,10.1552,1336.6534,1316.23,segment,https://www.npci.org.in/uploads/Apr_24_8963616924.xlsx
+2024-04,All Other Segments,,7943.1196,486988.1766,613.09,all_other_segments,https://www.npci.org.in/uploads/Apr_24_8963616924.xlsx
+2024-04,Grand Total,,8307.4668,530943.7333,639.12,total,https://www.npci.org.in/uploads/Apr_24_8963616924.xlsx
+2024-05,Utility,"Utility Services - Water, Gas and Electricity",133.6988,15981.3045,1195.32,segment,https://www.npci.org.in/uploads/May_24_7b78ed99d5.xlsx
+2024-05,Public Transport,"Transport services - Bus, Rail, Taxi and Airline",108.0659,5096.5629,471.62,segment,https://www.npci.org.in/uploads/May_24_7b78ed99d5.xlsx
+2024-05,Government Services,Government payments and services,63.6321,7640.0814,1200.66,segment,https://www.npci.org.in/uploads/May_24_7b78ed99d5.xlsx
+2024-05,Hospital,Hospitals and healthcare services,61.7552,7994.5847,1294.56,segment,https://www.npci.org.in/uploads/May_24_7b78ed99d5.xlsx
+2024-05,Education,Educational institutions and services,35.8475,11591.5554,3233.57,segment,https://www.npci.org.in/uploads/May_24_7b78ed99d5.xlsx
+2024-05,Agriculture,Agriculture and allied services,11.8636,1667.9144,1405.91,segment,https://www.npci.org.in/uploads/May_24_7b78ed99d5.xlsx
+2024-05,All Other Segments,,8389.966,506729.6534,603.97,all_other_segments,https://www.npci.org.in/uploads/May_24_7b78ed99d5.xlsx
+2024-05,Grand Total,,8804.829,556701.6568,632.27,total,https://www.npci.org.in/uploads/May_24_7b78ed99d5.xlsx
+2024-06,Utility,"Utility Services - Water, Gas and Electricity",147.8889,19381.0508,1310.51,segment,https://www.npci.org.in/uploads/Jun_24_c4c0e5c1f4.xlsx
+2024-06,Public Transport,"Transport services - Bus, Rail, Taxi and Airline",111.8121,5032.4627,450.08,segment,https://www.npci.org.in/uploads/Jun_24_c4c0e5c1f4.xlsx
+2024-06,Hospital,Hospitals and healthcare services,63.2625,8004.8392,1265.34,segment,https://www.npci.org.in/uploads/Jun_24_c4c0e5c1f4.xlsx
+2024-06,Government Services,Government payments and services,62.4042,7939.2218,1272.23,segment,https://www.npci.org.in/uploads/Jun_24_c4c0e5c1f4.xlsx
+2024-06,Education,Educational institutions and services,33.9882,13548.159,3986.14,segment,https://www.npci.org.in/uploads/Jun_24_c4c0e5c1f4.xlsx
+2024-06,Agriculture,Agriculture and allied services,12.92,2042.8725,1581.17,segment,https://www.npci.org.in/uploads/Jun_24_c4c0e5c1f4.xlsx
+2024-06,All Other Segments,,8288.4734,503990.3773,608.06,all_other_segments,https://www.npci.org.in/uploads/Jun_24_c4c0e5c1f4.xlsx
+2024-06,Grand Total,,8720.7494,559938.9833,642.08,total,https://www.npci.org.in/uploads/Jun_24_c4c0e5c1f4.xlsx
+2024-07,Utility,"Utility Services - Water, Gas and Electricity",152.0258,20875.4279,1373.15,segment,https://www.npci.org.in/uploads/Jul_24_937302ab74.xlsx
+2024-07,Public Transport,"Transport services - Bus, Rail, Taxi and Airline",120.479,5553.1249,460.92,segment,https://www.npci.org.in/uploads/Jul_24_937302ab74.xlsx
+2024-07,Government Services,Government payments and services,76.3694,12144.0719,1590.18,segment,https://www.npci.org.in/uploads/Jul_24_937302ab74.xlsx
+2024-07,Hospital,Hospitals and healthcare services,73.6213,9152.9728,1243.25,segment,https://www.npci.org.in/uploads/Jul_24_937302ab74.xlsx
+2024-07,Education,Educational institutions and services,37.2741,16988.46,4557.71,segment,https://www.npci.org.in/uploads/Jul_24_937302ab74.xlsx
+2024-07,Agriculture,Agriculture and allied services,13.4389,2041.378,1519.01,segment,https://www.npci.org.in/uploads/Jul_24_937302ab74.xlsx
+2024-07,All Other Segments,,8526.3863,526166.9764,617.1,all_other_segments,https://www.npci.org.in/uploads/Jul_24_937302ab74.xlsx
+2024-07,Grand Total,,8999.5948,592922.412,658.83,total,https://www.npci.org.in/uploads/Jul_24_937302ab74.xlsx
+2024-08,Utility,"Utility Services - Water, Gas and Electricity",157.5497,19755.5859,1253.93,segment,https://www.npci.org.in/uploads/Aug_24_02e5a767e2.xlsx
+2024-08,Public Transport,"Transport services - Bus, Rail, Taxi and Airline",129.3711,5549.3844,428.95,segment,https://www.npci.org.in/uploads/Aug_24_02e5a767e2.xlsx
+2024-08,Hospital,Hospitals and healthcare services,80.6417,9748.1525,1208.82,segment,https://www.npci.org.in/uploads/Aug_24_02e5a767e2.xlsx
+2024-08,Government Services,Government payments and services,72.2859,8398.2379,1161.81,segment,https://www.npci.org.in/uploads/Aug_24_02e5a767e2.xlsx
+2024-08,Education,Educational institutions and services,36.2434,14185.9707,3914.08,segment,https://www.npci.org.in/uploads/Aug_24_02e5a767e2.xlsx
+2024-08,Agriculture,Agriculture and allied services,15.8027,2098.3662,1327.85,segment,https://www.npci.org.in/uploads/Aug_24_02e5a767e2.xlsx
+2024-08,All Other Segments,,8845.3791,516408.7787,583.82,all_other_segments,https://www.npci.org.in/uploads/Aug_24_02e5a767e2.xlsx
+2024-08,Grand Total,,9337.2735,576144.4763,617.04,total,https://www.npci.org.in/uploads/Aug_24_02e5a767e2.xlsx
+2024-09,Utility,"Utility Services - Water, Gas and Electricity",162.5724,19466.2973,1197.39,segment,https://www.npci.org.in/uploads/Sep_24_c12daa1093.xlsx
+2024-09,Public Transport,"Transport services - Bus, Rail, Taxi and Airline",133.8586,5369.5567,401.14,segment,https://www.npci.org.in/uploads/Sep_24_c12daa1093.xlsx
+2024-09,Hospital,Hospitals and healthcare services,81.4578,9842.956,1208.35,segment,https://www.npci.org.in/uploads/Sep_24_c12daa1093.xlsx
+2024-09,Government Services,Government payments and services,71.7745,8300.6343,1156.49,segment,https://www.npci.org.in/uploads/Sep_24_c12daa1093.xlsx
+2024-09,Education,Educational institutions and services,36.4773,12719.6083,3486.99,segment,https://www.npci.org.in/uploads/Sep_24_c12daa1093.xlsx
+2024-09,Agriculture,Agriculture and allied services,17.3003,2123.3287,1227.34,segment,https://www.npci.org.in/uploads/Sep_24_c12daa1093.xlsx
+2024-09,All Other Segments,,8849.4417,508230.9162,574.31,all_other_segments,https://www.npci.org.in/uploads/Sep_24_c12daa1093.xlsx
+2024-09,Grand Total,,9352.8827,566053.2974,605.22,total,https://www.npci.org.in/uploads/Sep_24_c12daa1093.xlsx
+2024-10,Utility,"Utility Services - Water, Gas and Electricity",172.1157,20277.452,1178.13,segment,https://www.npci.org.in/uploads/Oct_24_228c499c9d.xlsx
+2024-10,Public Transport,"Transport services - Bus, Rail, Taxi and Airline",146.7039,5935.574,404.6,segment,https://www.npci.org.in/uploads/Oct_24_228c499c9d.xlsx
+2024-10,Hospital,Hospitals and healthcare services,82.8848,9971.9766,1203.11,segment,https://www.npci.org.in/uploads/Oct_24_228c499c9d.xlsx
+2024-10,Government Services,Government payments and services,80.0621,8786.3473,1097.44,segment,https://www.npci.org.in/uploads/Oct_24_228c499c9d.xlsx
+2024-10,Education,Educational institutions and services,39.4501,12148.8788,3079.56,segment,https://www.npci.org.in/uploads/Oct_24_228c499c9d.xlsx
+2024-10,Agriculture,Agriculture and allied services,23.8234,2766.8002,1161.38,segment,https://www.npci.org.in/uploads/Oct_24_228c499c9d.xlsx
+2024-10,All Other Segments,,9758.1382,608060.701,623.13,all_other_segments,https://www.npci.org.in/uploads/Oct_24_228c499c9d.xlsx
+2024-10,Grand Total,,10303.1782,667947.7299,648.29,total,https://www.npci.org.in/uploads/Oct_24_228c499c9d.xlsx
+2024-11,Utility,"Utility Services - Water, Gas and Electricity",155.3458,19397.0177,1248.63,segment,https://www.npci.org.in/uploads/Nov_24_16d1e2bc60.xlsx
+2024-11,Public Transport,"Transport services - Bus, Rail, Taxi and Airline",146.1746,6003.4546,410.7,segment,https://www.npci.org.in/uploads/Nov_24_16d1e2bc60.xlsx
+2024-11,Hospital,Hospitals and healthcare services,78.8581,9712.2186,1231.61,segment,https://www.npci.org.in/uploads/Nov_24_16d1e2bc60.xlsx
+2024-11,Government Services,Government payments and services,71.5055,8352.1251,1168.04,segment,https://www.npci.org.in/uploads/Nov_24_16d1e2bc60.xlsx
+2024-11,Education,Educational institutions and services,34.0961,10908.4716,3199.33,segment,https://www.npci.org.in/uploads/Nov_24_16d1e2bc60.xlsx
+2024-11,Agriculture,Agriculture and allied services,24.6879,2962.4636,1199.97,segment,https://www.npci.org.in/uploads/Nov_24_16d1e2bc60.xlsx
+2024-11,All Other Segments,,9138.1981,541840.8824,592.94,all_other_segments,https://www.npci.org.in/uploads/Nov_24_16d1e2bc60.xlsx
+2024-11,Grand Total,,9648.8661,599176.6336,620.98,total,https://www.npci.org.in/uploads/Nov_24_16d1e2bc60.xlsx
+2024-12,Public Transport,"Transport services - Bus, Rail, Taxi and Airline",159.602,6191.3103,387.92,segment,https://www.npci.org.in/uploads/Dec_24_050cd70dfc.xlsx
+2024-12,Utility,"Utility Services - Water, Gas and Electricity",151.3422,18156.7132,1199.71,segment,https://www.npci.org.in/uploads/Dec_24_050cd70dfc.xlsx
+2024-12,Government Services,Government payments and services,80.8597,9809.9638,1213.21,segment,https://www.npci.org.in/uploads/Dec_24_050cd70dfc.xlsx
+2024-12,Hospital,Hospitals and healthcare services,80.166,10086.2344,1258.17,segment,https://www.npci.org.in/uploads/Dec_24_050cd70dfc.xlsx
+2024-12,Education,Educational institutions and services,36.4678,12599.3192,3454.92,segment,https://www.npci.org.in/uploads/Dec_24_050cd70dfc.xlsx
+2024-12,Agriculture,Agriculture and allied services,24.5986,2999.6577,1219.44,segment,https://www.npci.org.in/uploads/Dec_24_050cd70dfc.xlsx
+2024-12,All Other Segments,,9861.343,572224.1743,580.27,all_other_segments,https://www.npci.org.in/uploads/Dec_24_050cd70dfc.xlsx
+2024-12,Grand Total,,10394.3793,632067.3729,608.09,total,https://www.npci.org.in/uploads/Dec_24_050cd70dfc.xlsx
+2025-01,Public Transport,"Transport services - Bus, Rail, Taxi and Airline",168.7066,6422.0647,380.66,segment,https://www.npci.org.in/uploads/Jan_25_4bbcea6535.xlsx
+2025-01,Utility,"Utility Services - Water, Gas and Electricity",161.9246,17723.2163,1094.54,segment,https://www.npci.org.in/uploads/Jan_25_4bbcea6535.xlsx
+2025-01,Government Services,Government payments and services,88.7913,10526.4247,1185.52,segment,https://www.npci.org.in/uploads/Jan_25_4bbcea6535.xlsx
+2025-01,Hospital,Hospitals and healthcare services,81.6456,10214.207,1251.04,segment,https://www.npci.org.in/uploads/Jan_25_4bbcea6535.xlsx
+2025-01,Education,Educational institutions and services,39.491,14369.6814,3638.72,segment,https://www.npci.org.in/uploads/Jan_25_4bbcea6535.xlsx
+2025-01,Agriculture,Agriculture and allied services,26.2377,3038.1126,1157.92,segment,https://www.npci.org.in/uploads/Jan_25_4bbcea6535.xlsx
+2025-01,All Other Segments,,10002.9492,582410.3926,582.24,all_other_segments,https://www.npci.org.in/uploads/Jan_25_4bbcea6535.xlsx
+2025-01,Grand Total,,10569.7459,644704.0992,609.95,total,https://www.npci.org.in/uploads/Jan_25_4bbcea6535.xlsx
+2025-02,Public Transport,"Transport services - Bus, Rail, Taxi and Airline",164.8764,6159.675,373.59,segment,https://www.npci.org.in/uploads/Feb_25_fef6bbe82e.xlsx
+2025-02,Utility,"Utility Services - Water, Gas and Electricity",153.1281,16368.0314,1068.91,segment,https://www.npci.org.in/uploads/Feb_25_fef6bbe82e.xlsx
+2025-02,Government Services,Government payments and services,85.0932,9886.6649,1161.86,segment,https://www.npci.org.in/uploads/Feb_25_fef6bbe82e.xlsx
+2025-02,Hospital,Hospitals and healthcare services,81.001,9822.1996,1212.6,segment,https://www.npci.org.in/uploads/Feb_25_fef6bbe82e.xlsx
+2025-02,Education,Educational institutions and services,38.704,11392.8912,2943.6,segment,https://www.npci.org.in/uploads/Feb_25_fef6bbe82e.xlsx
+2025-02,Agriculture,Agriculture and allied services,23.1144,2663.0035,1152.1,segment,https://www.npci.org.in/uploads/Feb_25_fef6bbe82e.xlsx
+2025-02,All Other Segments,,9520.8231,533791.2708,560.66,all_other_segments,https://www.npci.org.in/uploads/Feb_25_fef6bbe82e.xlsx
+2025-02,Grand Total,,10066.74,590083.7365,586.17,total,https://www.npci.org.in/uploads/Feb_25_fef6bbe82e.xlsx
+2025-03,Public Transport,"Transport services - Bus, Rail, Taxi and Airline",180.8082,6748.5788,373.25,segment,https://www.npci.org.in/uploads/March_25_7385151fa3.xlsx
+2025-03,Utility,"Utility Services - Water, Gas and Electricity",166.3133,18590.117,1117.78,segment,https://www.npci.org.in/uploads/March_25_7385151fa3.xlsx
+2025-03,Government Services,Government payments and services,102.2542,12980.0857,1269.39,segment,https://www.npci.org.in/uploads/March_25_7385151fa3.xlsx
+2025-03,Hospital,Hospitals and healthcare services,85.8085,10903.8834,1270.72,segment,https://www.npci.org.in/uploads/March_25_7385151fa3.xlsx
+2025-03,Education,Educational institutions and services,43.0413,13776.228,3200.7,segment,https://www.npci.org.in/uploads/March_25_7385151fa3.xlsx
+2025-03,Agriculture,Agriculture and allied services,21.567,2855.0185,1323.79,segment,https://www.npci.org.in/uploads/March_25_7385151fa3.xlsx
+2025-03,All Other Segments,,10861.264,604556.6347,556.62,all_other_segments,https://www.npci.org.in/uploads/March_25_7385151fa3.xlsx
+2025-03,Grand Total,,11461.0564,670410.5461,584.95,total,https://www.npci.org.in/uploads/March_25_7385151fa3.xlsx
+2025-04,Public Transport,"Transport services - Bus, Rail, Taxi and Airline",181.8805,6865.0234,377.45,segment,https://www.npci.org.in/uploads/April_25_dd778a324e.xlsx
+2025-04,Utility,"Utility Services - Water, Gas and Electricity",162.2128,18060.7431,1113.4,segment,https://www.npci.org.in/uploads/April_25_dd778a324e.xlsx
+2025-04,Government Services,Government payments and services,100.1298,11536.5444,1152.16,segment,https://www.npci.org.in/uploads/April_25_dd778a324e.xlsx
+2025-04,Hospital,Hospitals and healthcare services,81.8382,10657.5081,1302.27,segment,https://www.npci.org.in/uploads/April_25_dd778a324e.xlsx
+2025-04,Education,Educational institutions and services,46.2839,17555.2085,3792.94,segment,https://www.npci.org.in/uploads/April_25_dd778a324e.xlsx
+2025-04,Agriculture,Agriculture and allied services,19.7607,2682.9581,1357.72,segment,https://www.npci.org.in/uploads/April_25_dd778a324e.xlsx
+2025-04,All Other Segments,,10761.495,596203.8088,554.02,all_other_segments,https://www.npci.org.in/uploads/April_25_dd778a324e.xlsx
+2025-04,Grand Total,,11353.601,663561.7944,584.45,total,https://www.npci.org.in/uploads/April_25_dd778a324e.xlsx
+2025-05,Public Transport,"Transport services - Bus, Rail, Taxi and Airline",190.6866,6868.2837,360.19,segment,https://www.npci.org.in/uploads/May_25_fab25affa8.xlsx
+2025-05,Utility,"Utility Services - Water, Gas and Electricity",176.1332,21702.0002,1232.14,segment,https://www.npci.org.in/uploads/May_25_fab25affa8.xlsx
+2025-05,Government Services,Government payments and services,109.1413,11123.633,1019.2,segment,https://www.npci.org.in/uploads/May_25_fab25affa8.xlsx
+2025-05,Hospital,Hospitals and healthcare services,86.6035,11516.8967,1329.84,segment,https://www.npci.org.in/uploads/May_25_fab25affa8.xlsx
+2025-05,Education,Educational institutions and services,45.7103,16462.9516,3601.58,segment,https://www.npci.org.in/uploads/May_25_fab25affa8.xlsx
+2025-05,Agriculture,Agriculture and allied services,20.7466,3130.3555,1508.85,segment,https://www.npci.org.in/uploads/May_25_fab25affa8.xlsx
+2025-05,All Other Segments,,11224.6348,625820.8677,557.54,all_other_segments,https://www.npci.org.in/uploads/May_25_fab25affa8.xlsx
+2025-05,Grand Total,,11853.6562,696624.9883,587.69,total,https://www.npci.org.in/uploads/May_25_fab25affa8.xlsx
+2025-06,Public Transport,"Transport services - Bus, Rail, Taxi and Airline",194.1083,6735.3152,346.99,segment,https://www.npci.org.in/uploads/Jun_25_fc1941fe6e.xlsx
+2025-06,Utility,"Utility Services - Water, Gas and Electricity",171.0071,22670.8475,1325.73,segment,https://www.npci.org.in/uploads/Jun_25_fc1941fe6e.xlsx
+2025-06,Government Services,Government payments and services,114.3313,11699.3233,1023.28,segment,https://www.npci.org.in/uploads/Jun_25_fc1941fe6e.xlsx
+2025-06,Hospital,Hospitals and healthcare services,88.3747,11599.7195,1312.56,segment,https://www.npci.org.in/uploads/Jun_25_fc1941fe6e.xlsx
+2025-06,Education,Educational institutions and services,50.5935,20056.1321,3964.17,segment,https://www.npci.org.in/uploads/Jun_25_fc1941fe6e.xlsx
+2025-06,Agriculture,Agriculture and allied services,21.6429,3443.9031,1591.24,segment,https://www.npci.org.in/uploads/Jun_25_fc1941fe6e.xlsx
+2025-06,All Other Segments,,11069.3175,606666.9818,548.06,all_other_segments,https://www.npci.org.in/uploads/Jun_25_fc1941fe6e.xlsx
+2025-06,Grand Total,,11709.3753,682872.2225,583.18,total,https://www.npci.org.in/uploads/Jun_25_fc1941fe6e.xlsx
+2025-07,Public Transport,"Transport services - Bus, Rail, Taxi and Airline",207.1807,6542.9811,315.81,segment,https://www.npci.org.in/uploads/July_25_2457a67632.xlsx
+2025-07,Utility,"Utility Services - Water, Gas and Electricity",174.7209,23497.628,1344.87,segment,https://www.npci.org.in/uploads/July_25_2457a67632.xlsx
+2025-07,Government Services,Government payments and services,123.6105,14605.7662,1181.6,segment,https://www.npci.org.in/uploads/July_25_2457a67632.xlsx
+2025-07,Hospital,Hospitals and healthcare services,99.7881,12937.5324,1296.5,segment,https://www.npci.org.in/uploads/July_25_2457a67632.xlsx
+2025-07,Education,Educational institutions and services,61.5811,25933.4752,4211.27,segment,https://www.npci.org.in/uploads/July_25_2457a67632.xlsx
+2025-07,Agriculture,Agriculture and allied services,21.6519,3293.3546,1521.05,segment,https://www.npci.org.in/uploads/July_25_2457a67632.xlsx
+2025-07,All Other Segments,,11699.5756,647201.624,553.18,all_other_segments,https://www.npci.org.in/uploads/July_25_2457a67632.xlsx
+2025-07,Grand Total,,12388.1087,734012.3614,592.51,total,https://www.npci.org.in/uploads/July_25_2457a67632.xlsx
+2025-08,Public Transport,"Transport services - Bus, Rail, Taxi and Airline",219.2935,7236.8978,330.01,segment,https://www.npci.org.in/uploads/Aug_25_06ccc304a3.xlsx
+2025-08,Utility,"Utility Services - Water, Gas and Electricity",170.9063,22368.1477,1308.8,segment,https://www.npci.org.in/uploads/Aug_25_06ccc304a3.xlsx
+2025-08,Government Services,Government payments and services,121.9199,13910.711,1140.97,segment,https://www.npci.org.in/uploads/Aug_25_06ccc304a3.xlsx
+2025-08,Hospital,Hospitals and healthcare services,104.5018,13141.6354,1257.55,segment,https://www.npci.org.in/uploads/Aug_25_06ccc304a3.xlsx
+2025-08,Education,Educational institutions and services,58.8044,20333.4374,3457.81,segment,https://www.npci.org.in/uploads/Aug_25_06ccc304a3.xlsx
+2025-08,Agriculture,Agriculture and allied services,21.1609,3173.303,1499.61,segment,https://www.npci.org.in/uploads/Aug_25_06ccc304a3.xlsx
+2025-08,All Other Segments,,12008.5757,643633.2908,535.98,all_other_segments,https://www.npci.org.in/uploads/Aug_25_06ccc304a3.xlsx
+2025-08,Grand Total,,12705.1625,723797.423,569.69,total,https://www.npci.org.in/uploads/Aug_25_06ccc304a3.xlsx
+2025-09,Public Transport,"Transport services - Bus, Rail, Taxi and Airline",216.8201,6785.9451,312.98,segment,https://www.npci.org.in/uploads/Sept_25_11ad62be32.xlsx
+2025-09,Utility,"Utility Services - Water, Gas and Electricity",160.5488,22296.9886,1388.8,segment,https://www.npci.org.in/uploads/Sept_25_11ad62be32.xlsx
+2025-09,Government Services,Government payments and services,122.6264,15239.5046,1242.76,segment,https://www.npci.org.in/uploads/Sept_25_11ad62be32.xlsx
+2025-09,Hospital,Hospitals and healthcare services,105.603,13476.4497,1276.14,segment,https://www.npci.org.in/uploads/Sept_25_11ad62be32.xlsx
+2025-09,Education,Educational institutions and services,57.7033,17906.9324,3103.28,segment,https://www.npci.org.in/uploads/Sept_25_11ad62be32.xlsx
+2025-09,Agriculture,Agriculture and allied services,19.8373,3008.7976,1516.74,segment,https://www.npci.org.in/uploads/Sept_25_11ad62be32.xlsx
+2025-09,All Other Segments,,11683.8279,640852.6742,548.5,all_other_segments,https://www.npci.org.in/uploads/Sept_25_11ad62be32.xlsx
+2025-09,Grand Total,,12366.9667,719567.2923,581.85,total,https://www.npci.org.in/uploads/Sept_25_11ad62be32.xlsx
+2025-10,Public Transport,"Transport services - Bus, Rail, Taxi and Airline",219.3597,7431.8384,338.8,segment,https://www.npci.org.in/uploads/Oct_25_1f1e887e4b.xlsx
+2025-10,Utility,"Utility Services - Water, Gas and Electricity",157.4103,22905.1106,1455.12,segment,https://www.npci.org.in/uploads/Oct_25_1f1e887e4b.xlsx
+2025-10,Government Services,Government payments and services,121.7278,12752.9594,1047.66,segment,https://www.npci.org.in/uploads/Oct_25_1f1e887e4b.xlsx
+2025-10,Hospital,Hospitals and healthcare services,100.539,13144.4011,1307.39,segment,https://www.npci.org.in/uploads/Oct_25_1f1e887e4b.xlsx
+2025-10,Education,Educational institutions and services,55.5211,17468.2111,3146.23,segment,https://www.npci.org.in/uploads/Oct_25_1f1e887e4b.xlsx
+2025-10,Agriculture,Agriculture and allied services,21.2515,3515.2773,1654.13,segment,https://www.npci.org.in/uploads/Oct_25_1f1e887e4b.xlsx
+2025-10,All Other Segments,,12351.7546,748524.4058,606.01,all_other_segments,https://www.npci.org.in/uploads/Oct_25_1f1e887e4b.xlsx
+2025-10,Grand Total,,13027.564,825742.2038,633.84,total,https://www.npci.org.in/uploads/Oct_25_1f1e887e4b.xlsx
+2025-11,Public Transport,"Transport services - Bus, Rail, Taxi and Airline",224.2415,7421.6083,330.96,segment,https://www.npci.org.in/uploads/Nov_25_fba31fea37.xlsx
+2025-11,Utility,"Utility Services - Water, Gas and Electricity",156.3369,22449.1584,1435.95,segment,https://www.npci.org.in/uploads/Nov_25_fba31fea37.xlsx
+2025-11,Government Services,Government payments and services,125.6117,12409.2164,987.9,segment,https://www.npci.org.in/uploads/Nov_25_fba31fea37.xlsx
+2025-11,Hospital,Hospitals and healthcare services,98.5366,13146.5722,1334.18,segment,https://www.npci.org.in/uploads/Nov_25_fba31fea37.xlsx
+2025-11,Education,Educational institutions and services,57.739,16750.7609,2901.12,segment,https://www.npci.org.in/uploads/Nov_25_fba31fea37.xlsx
+2025-11,Agriculture,Agriculture and allied services,22.8127,3786.3433,1659.75,segment,https://www.npci.org.in/uploads/Nov_25_fba31fea37.xlsx
+2025-11,All Other Segments,,12155.2133,688588.397,566.5,all_other_segments,https://www.npci.org.in/uploads/Nov_25_fba31fea37.xlsx
+2025-11,Grand Total,,12840.4918,764552.0565,595.42,total,https://www.npci.org.in/uploads/Nov_25_fba31fea37.xlsx
+2025-12,Public Transport,"Transport services - Bus, Rail, Taxi and Airline",235.8963,8104.8192,343.58,segment,https://www.npci.org.in/uploads/Dec_25_762ac7cd1e.xlsx
+2025-12,Utility,"Utility Services - Water, Gas and Electricity",160.6467,20810.8848,1295.44,segment,https://www.npci.org.in/uploads/Dec_25_762ac7cd1e.xlsx
+2025-12,Government Services,Government payments and services,139.8096,15071.3862,1077.99,segment,https://www.npci.org.in/uploads/Dec_25_762ac7cd1e.xlsx
+2025-12,Hospital,Hospitals and healthcare services,100.82,13846.9548,1373.43,segment,https://www.npci.org.in/uploads/Dec_25_762ac7cd1e.xlsx
+2025-12,Education,Educational institutions and services,57.1461,18569.2678,3249.44,segment,https://www.npci.org.in/uploads/Dec_25_762ac7cd1e.xlsx
+2025-12,Agriculture,Agriculture and allied services,24.1051,3961.9198,1643.6,segment,https://www.npci.org.in/uploads/Dec_25_762ac7cd1e.xlsx
+2025-12,All Other Segments,,12763.9524,727207.7554,569.74,all_other_segments,https://www.npci.org.in/uploads/Dec_25_762ac7cd1e.xlsx
+2025-12,Grand Total,,13482.3762,807572.9878,598.98,total,https://www.npci.org.in/uploads/Dec_25_762ac7cd1e.xlsx
+2026-01,Public Transport,"Transport services - Bus, Rail, Taxi and Airline",234.4963,8026.2552,342.28,segment,https://www.npci.org.in/uploads/Jan_26_4813a26f11.xlsx
+2026-01,Utility,"Utility Services - Water, Gas and Electricity",161.5621,19774.9284,1223.98,segment,https://www.npci.org.in/uploads/Jan_26_4813a26f11.xlsx
+2026-01,Government Services,Government payments and services,142.3146,14444.8747,1015.0,segment,https://www.npci.org.in/uploads/Jan_26_4813a26f11.xlsx
+2026-01,Hospital,Hospitals and healthcare services,99.5367,13845.6344,1391.01,segment,https://www.npci.org.in/uploads/Jan_26_4813a26f11.xlsx
+2026-01,Education,Educational institutions and services,55.5096,20044.7536,3611.04,segment,https://www.npci.org.in/uploads/Jan_26_4813a26f11.xlsx
+2026-01,Agriculture,Agriculture and allied services,22.4033,3789.7599,1691.61,segment,https://www.npci.org.in/uploads/Jan_26_4813a26f11.xlsx
+2026-01,All Other Segments,,12892.2736,760899.6256,590.2,all_other_segments,https://www.npci.org.in/uploads/Jan_26_4813a26f11.xlsx
+2026-01,Grand Total,,13608.0963,840825.8319,617.89,total,https://www.npci.org.in/uploads/Jan_26_4813a26f11.xlsx
+2026-02,Utility,"Utility Services - Water, Gas and Electricity",155.9081,19139.0692,1227.59,segment,https://www.npci.org.in/uploads/mcc_other_category_Feb_2026_fa610aee14.xlsx
+2026-02,Government Services,Government payments and services,139.3169,13964.2654,1002.34,segment,https://www.npci.org.in/uploads/mcc_other_category_Feb_2026_fa610aee14.xlsx
+2026-02,Hospital,Hospitals and healthcare services,96.7665,13371.3485,1381.82,segment,https://www.npci.org.in/uploads/mcc_other_category_Feb_2026_fa610aee14.xlsx
+2026-02,Education,Educational institutions and services,53.995,16509.529,3057.6,segment,https://www.npci.org.in/uploads/mcc_other_category_Feb_2026_fa610aee14.xlsx
+2026-02,Agriculture,Agriculture and allied services,21.2534,3584.3564,1686.49,segment,https://www.npci.org.in/uploads/mcc_other_category_Feb_2026_fa610aee14.xlsx
+2026-02,All Other Segments,,12108.8817,698067.8089,576.49,all_other_segments,https://www.npci.org.in/uploads/mcc_other_category_Feb_2026_fa610aee14.xlsx
+2026-02,Grand Total,,12795.7762,772416.9358,603.65,total,https://www.npci.org.in/uploads/mcc_other_category_Feb_2026_fa610aee14.xlsx
+2026-03,Public Transport,"Transport services - Bus, Rail, Taxi and Airline",224.4639,8305.9272,370.03,segment,https://www.npci.org.in/uploads/Mar_26_a7cff8a027.xlsx
+2026-03,Government Services,Government payments and services,156.5412,17010.1019,1086.62,segment,https://www.npci.org.in/uploads/Mar_26_a7cff8a027.xlsx
+2026-03,Utility,"Utility Services - Water, Gas and Electricity",153.7831,19933.0435,1296.18,segment,https://www.npci.org.in/uploads/Mar_26_a7cff8a027.xlsx
+2026-03,Hospital,Hospitals and healthcare services,100.3428,13915.1412,1386.76,segment,https://www.npci.org.in/uploads/Mar_26_a7cff8a027.xlsx
+2026-03,Education,Educational institutions and services,57.7482,18041.0843,3124.09,segment,https://www.npci.org.in/uploads/Mar_26_a7cff8a027.xlsx
+2026-03,Agriculture,Agriculture and allied services,24.4349,3732.5629,1527.55,segment,https://www.npci.org.in/uploads/Mar_26_a7cff8a027.xlsx
+2026-03,Grand Total,,14180.4572,861483.054,607.51,total,https://www.npci.org.in/uploads/Mar_26_a7cff8a027.xlsx
+2026-04,Public Transport,"Transport services - Bus, Rail, Taxi and Airline",222.9129,8415.9176,377.54,segment,https://www.npci.org.in/uploads/Apr_26_34652d1a45.xlsx
+2026-04,Government Services,Government payments and services,157.123,16881.6128,1074.42,segment,https://www.npci.org.in/uploads/Apr_26_34652d1a45.xlsx
+2026-04,Utility,"Utility Services - Water, Gas and Electricity",140.5564,19145.1865,1362.1,segment,https://www.npci.org.in/uploads/Apr_26_34652d1a45.xlsx
+2026-04,Hospital,Hospitals and healthcare services,99.7553,13982.0493,1401.63,segment,https://www.npci.org.in/uploads/Apr_26_34652d1a45.xlsx
+2026-04,Education,Educational institutions and services,62.5306,24002.2332,3838.48,segment,https://www.npci.org.in/uploads/Apr_26_34652d1a45.xlsx
+2026-04,Agriculture,Agriculture and allied services,24.4206,3516.8416,1440.11,segment,https://www.npci.org.in/uploads/Apr_26_34652d1a45.xlsx
+2026-04,All Other Segments,,13402.9179,765658.0461,571.26,all_other_segments,https://www.npci.org.in/uploads/Apr_26_34652d1a45.xlsx
+2026-04,Grand Total,,14110.2167,851601.8872,603.54,total,https://www.npci.org.in/uploads/Apr_26_34652d1a45.xlsx
+2026-05,Public Transport,"Transport services - Bus, Rail, Taxi and Airline",229.41,8707.035,379.54,segment,https://www.npci.org.in/uploads/May_26_2e31968cfc.xlsx
+2026-05,Government Services,Government payments and services,163.8822,15335.5502,935.77,segment,https://www.npci.org.in/uploads/May_26_2e31968cfc.xlsx
+2026-05,Utility,"Utility Services - Water, Gas and Electricity",145.6941,22195.862,1523.46,segment,https://www.npci.org.in/uploads/May_26_2e31968cfc.xlsx
+2026-05,Hospital,Hospitals and healthcare services,104.3153,14774.5348,1416.33,segment,https://www.npci.org.in/uploads/May_26_2e31968cfc.xlsx
+2026-05,Education,Educational institutions and services,60.056,20986.7446,3494.53,segment,https://www.npci.org.in/uploads/May_26_2e31968cfc.xlsx
+2026-05,Agriculture,Agriculture and allied services,26.2599,4242.1533,1615.45,segment,https://www.npci.org.in/uploads/May_26_2e31968cfc.xlsx
+2026-05,All Other Segments,,13991.6805,786216.1701,561.92,all_other_segments,https://www.npci.org.in/uploads/May_26_2e31968cfc.xlsx
+2026-05,Grand Total,,14721.298,872458.05,592.65,total,https://www.npci.org.in/uploads/May_26_2e31968cfc.xlsx
+2026-06,Public Transport,"Transport services - Bus, Rail, Taxi and Airline",234.469,8195.8899,349.55,segment,https://www.npci.org.in/uploads/Jun_26_4f9a3d8fb4.xlsx
+2026-06,Government Services,Government payments and services,171.2139,16545.2227,966.35,segment,https://www.npci.org.in/uploads/Jun_26_4f9a3d8fb4.xlsx
+2026-06,Utility,"Utility Services - Water, Gas and Electricity",143.9679,23911.273,1660.88,segment,https://www.npci.org.in/uploads/Jun_26_4f9a3d8fb4.xlsx
+2026-06,Hospital,Hospitals and healthcare services,112.2239,15317.7574,1364.93,segment,https://www.npci.org.in/uploads/Jun_26_4f9a3d8fb4.xlsx
+2026-06,Education,Educational institutions and services,63.1892,26696.5107,4224.85,segment,https://www.npci.org.in/uploads/Jun_26_4f9a3d8fb4.xlsx
+2026-06,Agriculture,Agriculture and allied services,27.2209,4674.8146,1717.36,segment,https://www.npci.org.in/uploads/Jun_26_4f9a3d8fb4.xlsx
+2026-06,All Other Segments,,13675.591,765655.6701,559.87,all_other_segments,https://www.npci.org.in/uploads/Jun_26_4f9a3d8fb4.xlsx
+2026-06,Grand Total,,14427.8758,860997.1385,596.76,total,https://www.npci.org.in/uploads/Jun_26_4f9a3d8fb4.xlsx
+2026-07,Public Transport,"Transport services - Bus, Rail, Taxi and Airline",249.0415,8251.9233,331.35,segment,https://www.npci.org.in/uploads/Jul_26_cf6dc9082e.xlsx
+2026-07,Government Services,Government payments and services,184.9492,23427.8844,1266.72,segment,https://www.npci.org.in/uploads/Jul_26_cf6dc9082e.xlsx
+2026-07,Utility,"Utility Services - Water, Gas and Electricity",146.3027,25341.0928,1732.1,segment,https://www.npci.org.in/uploads/Jul_26_cf6dc9082e.xlsx
+2026-07,Hospital,Hospitals and healthcare services,124.9288,16444.8198,1316.34,segment,https://www.npci.org.in/uploads/Jul_26_cf6dc9082e.xlsx
+2026-07,Education,Educational institutions and services,73.5744,35074.115,4767.16,segment,https://www.npci.org.in/uploads/Jul_26_cf6dc9082e.xlsx
+2026-07,Agriculture,Agriculture and allied services,25.401,4086.1869,1608.67,segment,https://www.npci.org.in/uploads/Jul_26_cf6dc9082e.xlsx
+2026-07,All Other Segments,,14167.6511,793987.1665,560.42,all_other_segments,https://www.npci.org.in/uploads/Jul_26_cf6dc9082e.xlsx
+2026-07,Grand Total,,14971.8487,906613.1887,605.55,total,https://www.npci.org.in/uploads/Jul_26_cf6dc9082e.xlsx
+2026-08,Public Transport,"Transport services - Bus, Rail, Taxi and Airline",267.4948,8541.3847,319.31,segment,https://www.npci.org.in/uploads/Aug_26_5c38b533b7.xlsx
+2026-08,Government Services,Government payments and services,179.4406,17486.892,974.52,segment,https://www.npci.org.in/uploads/Aug_26_5c38b533b7.xlsx
+2026-08,Utility,"Utility Services - Water, Gas and Electricity",149.5715,24636.1117,1647.11,segment,https://www.npci.org.in/uploads/Aug_26_5c38b533b7.xlsx
+2026-08,Hospital,Hospitals and healthcare services,133.0923,16976.1557,1275.52,segment,https://www.npci.org.in/uploads/Aug_26_5c38b533b7.xlsx
+2026-08,Education,Educational institutions and services,70.835,25635.4636,3619.04,segment,https://www.npci.org.in/uploads/Aug_26_5c38b533b7.xlsx
+2026-08,Agriculture,Agriculture and allied services,25.6828,3906.1566,1520.92,segment,https://www.npci.org.in/uploads/Aug_26_5c38b533b7.xlsx
+2026-08,All Other Segments,,14683.8891,798138.5118,543.55,all_other_segments,https://www.npci.org.in/uploads/Aug_26_5c38b533b7.xlsx
+2026-08,Total,,15510.0061,895320.6762,577.25,total,https://www.npci.org.in/uploads/Aug_26_5c38b533b7.xlsx
+2026-09,Public Transport,"Transport services - Bus, Rail, Taxi and Airline",257.31,9038.55,351.27,segment,https://www.npci.org.in/uploads/Sept_26_0c2ae01565.xlsx
+2026-09,Government Services,Government payments and services,175.89,17391.14,988.75,segment,https://www.npci.org.in/uploads/Sept_26_0c2ae01565.xlsx
+2026-09,Utility,"Utility Services - Water, Gas & Electricity",147.16,24114.53,1638.66,segment,https://www.npci.org.in/uploads/Sept_26_0c2ae01565.xlsx
+2026-09,Hospital,Hospitals and healthcare services,131.27,17044.61,1298.44,segment,https://www.npci.org.in/uploads/Sept_26_0c2ae01565.xlsx
+2026-09,Education,Educational institutions and services,68.75,22764.48,3311.2,segment,https://www.npci.org.in/uploads/Sept_26_0c2ae01565.xlsx
+2026-09,Agriculture,Agriculture and allied services,24.48,3737.97,1526.95,segment,https://www.npci.org.in/uploads/Sept_26_0c2ae01565.xlsx
+2026-09,All Other Segments,,14424.24,792895.85,549.7,all_other_segments,https://www.npci.org.in/uploads/Sept_26_0c2ae01565.xlsx
+2026-09,Grand Total,,15229.11,886987.14,582.43,total,https://www.npci.org.in/uploads/Sept_26_0c2ae01565.xlsx
+2026-10,Public Transport,"Transport services - Bus, Rail, Taxi and Airline",242.1791,8472.3919,349.84,segment,https://www.npci.org.in/uploads/Oct_26_911dd2e801.xlsx
+2026-10,Government Services,Government payments and services,173.6116,17952.1871,1034.04,segment,https://www.npci.org.in/uploads/Oct_26_911dd2e801.xlsx
+2026-10,Utility,"Utility Services - Water, Gas & Electricity",143.0793,23843.6837,1666.47,segment,https://www.npci.org.in/uploads/Oct_26_911dd2e801.xlsx
+2026-10,Hospital,Hospitals and healthcare services,128.4763,16651.7718,1296.1,segment,https://www.npci.org.in/uploads/Oct_26_911dd2e801.xlsx
+2026-10,Education,Educational institutions and services,62.6896,21489.9359,3427.99,segment,https://www.npci.org.in/uploads/Oct_26_911dd2e801.xlsx
+2026-10,Agriculture,Agriculture and allied services,28.5556,4311.7513,1509.95,segment,https://www.npci.org.in/uploads/Oct_26_911dd2e801.xlsx
+2026-10,All Other Segments,,15315.8725,877971.5263,573.24,all_other_segments,https://www.npci.org.in/uploads/Oct_26_911dd2e801.xlsx
+2026-10,Grand Total,,16094.464,970693.248,603.12,total,https://www.npci.org.in/uploads/Oct_26_911dd2e801.xlsx
+2026-11,Public Transport,"Transport services - Bus, Rail, Taxi and Airline",227.0638,8844.7022,389.52,segment,https://www.npci.org.in/uploads/Nov_26_9664abafc2.xlsx
+2026-11,Government Services,Government payments and services,146.9709,15425.3829,1049.55,segment,https://www.npci.org.in/uploads/Nov_26_9664abafc2.xlsx
+2026-11,Utility,"Utility Services - Water, Gas and Electricity",135.4976,22271.2104,1643.66,segment,https://www.npci.org.in/uploads/Nov_26_9664abafc2.xlsx
+2026-11,Hospital,Hospitals and healthcare services,118.3341,15499.7,1309.83,segment,https://www.npci.org.in/uploads/Nov_26_9664abafc2.xlsx
+2026-11,Education,Educational institutions and services,55.6327,17770.6221,3194.28,segment,https://www.npci.org.in/uploads/Nov_26_9664abafc2.xlsx
+2026-11,Agriculture,Agriculture and allied services,27.8535,4561.1887,1637.56,segment,https://www.npci.org.in/uploads/Nov_26_9664abafc2.xlsx
+2026-11,All Other Segments,,14770.3947,875959.5778,593.05,all_other_segments,https://www.npci.org.in/uploads/Nov_26_9664abafc2.xlsx
+2026-11,Grand Total,,15481.7473,960332.3841,620.3,total,https://www.npci.org.in/uploads/Nov_26_9664abafc2.xlsx

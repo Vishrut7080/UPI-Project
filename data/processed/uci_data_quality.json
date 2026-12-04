@@ -1,0 +1,20 @@
+{
+  "source_file": "data/raw/manual/online_retail_II.xlsx",
+  "sheets": {
+    "Year 2009-2010": 525461,
+    "Year 2010-2011": 541910
+  },
+  "raw_rows": 1067371,
+  "dropped_missing_customer_id_rows": 243007,
+  "all_cancelled_invoice_rows": 19494,
+  "returns_with_customer_id_rows": 18744,
+  "dropped_nonpositive_price_rows": 71,
+  "dropped_nonpositive_quantity_rows": 0,
+  "clean_sales_rows": 805549,
+  "clean_unique_customers": 5878,
+  "clean_unique_invoices": 36969,
+  "clean_unique_stock_codes": 4631,
+  "clean_date_min": "2009-12-01T07:45:00",
+  "clean_date_max": "2011-12-09T12:50:00",
+  "clean_total_revenue_gbp": 17743429.18
+}
