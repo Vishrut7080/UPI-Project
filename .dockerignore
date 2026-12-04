@@ -10,6 +10,7 @@ data/raw/*
 data/raw/manual/*
 !data/raw/manual/README.md
 data/processed/*.parquet
+!data/processed/uci_clean.parquet
 data/processed/*.pkl
 *.xlsx
 *.zip

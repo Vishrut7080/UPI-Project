@@ -433,18 +433,18 @@ def create_app(data_dir: Path | None = None, reports_dir: Path | None = None) ->
             response = await call_next(request)
         except Exception as exc:
             lat_ms = (time.perf_counter() - t0) * 1000.0
-            metrics_store.record(route=request.url.path, status_code=400, latency_ms=lat_ms)
+            metrics_store.record(route=request.url.path, status_code=500, latency_ms=lat_ms)
             log_trace_event(
                 request_id=req_id,
                 route=request.url.path,
                 method=request.method,
-                status_code=400,
+                status_code=500,
                 latency_ms=lat_ms,
-                detail=f"Handled exception as 400: {type(exc).__name__}",
+                detail=f"Unhandled server exception: {type(exc).__name__}",
             )
             return JSONResponse(
-                status_code=400,
-                content={"detail": "Invalid request payload or parameters.", "request_id": req_id},
+                status_code=500,
+                content={"detail": "Internal server error.", "request_id": req_id},
                 headers={"X-Request-ID": req_id},
             )
 

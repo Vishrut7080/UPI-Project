@@ -18,6 +18,7 @@ COPY eval/ eval/
 COPY reports/ reports/
 COPY data/SOURCES.md data/SOURCES.md
 COPY data/processed/*.csv data/processed/
+COPY data/processed/uci_clean.parquet data/processed/
 COPY data/processed/uci_data_quality.json data/processed/uci_data_quality.json
 COPY data/raw/manual/README.md data/raw/manual/README.md
 

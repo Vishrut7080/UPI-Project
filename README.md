@@ -13,6 +13,15 @@ Three separate evidence tracks (never joined): PhonePe Pulse + NPCI (India marke
 - [x] UCI Online Retail II downloaded, verified (`47b49d0acea9`), and cleaned -> `data/raw/manual/online_retail_II.xlsx`, `data/processed/uci_clean.parquet` (`805,549` rows), `data/processed/uci_returns.parquet` (`18,744` rows), `data/processed/uci_data_quality.json`
 - [ ] Dockerised run through the course container (`uv.lock`, ports 18000-18099)
 
+## Docker demo
+
+Generate the cleaned UCI parquet before building the image. GitHub Actions already runs both preparation scripts before its Docker build.
+
+    python scripts/download_uci.py
+    python scripts/prepare_uci.py
+    docker build -t upi-merchant-intelligence .
+    docker run --rm -p 18000:18000 upi-merchant-intelligence
+
 ## Commands
     python scripts/check_data.py             # verify all datasets in place
     python scripts/download_uci.py           # download & verify UCI Online Retail II

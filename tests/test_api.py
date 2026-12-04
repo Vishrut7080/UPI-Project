@@ -94,6 +94,25 @@ def test_bad_inputs_return_4xx_never_500() -> None:
     assert snap["errors_5xx"] == 0
 
 
+def test_unexpected_failure_is_recorded_as_server_error() -> None:
+    metrics_store.reset()
+    app = create_app()
+
+    @app.get("/test-failure")
+    def fail() -> None:
+        raise RuntimeError("internal failure")
+
+    client = TestClient(app)
+    response = client.get("/test-failure")
+
+    assert response.status_code == 500
+    assert response.json()["detail"] == "Internal server error."
+    assert response.headers["X-Request-ID"] == response.json()["request_id"]
+    metrics = client.get("/metrics").json()
+    assert metrics["errors_5xx"] == 1
+    assert metrics["errors_4xx"] == 0
+
+
 def test_upload_valid_merchant_csv_runs_customer_pipeline() -> None:
     client = TestClient(create_app())
     csv_body = _make_sample_indian_csv(n_customers=8)
