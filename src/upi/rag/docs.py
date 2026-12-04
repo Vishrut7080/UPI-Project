@@ -45,6 +45,13 @@ EXTRA_LIMITS = [
     "NPCI categories are all-India only: category growth cannot be claimed inside a district.",
 ]
 
+# Plain-language phrasings for each row. The rows are written in analyst language
+# ("bought", "repeat rate", "lift"), so questions in everyday words missed them.
+ALIASES = {
+    "repeat_rate_90d_champions": "Which customers are likely to buy again, come back or return.",
+    "top_pair_lift": "Products bought together, bundles, cross-sell.",
+    "users_per_merchant_upm": "Merchants signed up but not used.",
+}
 
 def _slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
@@ -57,7 +64,7 @@ def row_docs(table: RecommendationTable) -> list[Doc]:
             metric=r.metric,
             text=f"{r.finding} Action: {r.action} KPI: {r.kpi.replace('_', ' ')}. "
                  f"Metric: {r.metric.replace('_', ' ')}. Track: {r.track}. Source: {r.source}. "
-                 f"Period: {r.period}. Caveat: {r.caveat}",
+                 f"Period: {r.period}. Caveat: {r.caveat} {ALIASES.get(r.metric, '')}",
         )
         for r in table.rows
     ]
