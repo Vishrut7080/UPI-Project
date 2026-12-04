@@ -6,6 +6,7 @@
   },
   "raw_rows": 1067371,
   "dropped_missing_customer_id_rows": 243007,
+  "dropped_bad_date_rows": 0,
   "all_cancelled_invoice_rows": 19494,
   "returns_with_customer_id_rows": 18744,
   "dropped_nonpositive_price_rows": 71,
@@ -16,5 +17,5 @@
   "clean_unique_stock_codes": 4631,
   "clean_date_min": "2009-12-01T07:45:00",
   "clean_date_max": "2011-12-09T12:50:00",
-  "clean_total_revenue_gbp": 17743429.18
+  "clean_total_amount": 17743429.18
 }
