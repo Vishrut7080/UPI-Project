@@ -1,0 +1,67 @@
+[
+  {
+    "finding": "650 scaled Indian districts show a merchant acquisition gap, led by Tarn Taran (punjab)",
+    "source": "phonepe",
+    "track": "market",
+    "period": "2025-Q3 to 2026-Q3",
+    "metric": "txn_growth_yoy",
+    "value": 0.4082,
+    "unit": "ratio",
+    "action": "Prioritize merchant QR onboarding and field sales in Tarn Taran and top acquisition-gap districts where transaction demand is outpacing merchant sign-ups.",
+    "confidence": "high",
+    "kpi": "quarterly_new_active_merchants_and_merchant_growth_yoy",
+    "caveat": "PhonePe Pulse covers one payment app; registered_merchants are cumulative registrations, not active monthly merchants."
+  },
+  {
+    "finding": "119 scaled districts show an activation gap (high users/merchant, low txns/merchant), e.g. Chhotaudepur (gujarat)",
+    "source": "phonepe",
+    "track": "market",
+    "period": "2026-Q3",
+    "metric": "users_per_merchant_upm",
+    "value": 40.48,
+    "unit": "multiple",
+    "action": "Shift from new-merchant acquisition to merchant activation (QR standees, checkout nudges, instant-settlement education) in high-UPM, low-TPM districts.",
+    "confidence": "medium",
+    "kpi": "transactions_per_merchant_tpm_lift",
+    "caveat": "TPM/UPM use cumulative PhonePe registrations; NPCI Oct 2026 statewise cross-check aligns on state shares (r=0.89) but leaves 44.4% unclassified."
+  },
+  {
+    "finding": "National UPI average ticket size compressed from INR 1958 to INR 1260 as everyday micro-payments scaled",
+    "source": "npci",
+    "track": "market",
+    "period": "2020-06 to 2026-11",
+    "metric": "national_avg_ticket_inr",
+    "value": 1259.53,
+    "unit": "INR",
+    "action": "Design low-friction small-ticket bundles, quick-checkout QR flows, and sub-INR 650 entry SKUs instead of optimizing only for high-value baskets.",
+    "confidence": "high",
+    "kpi": "share_of_orders_under_inr_750_and_repeat_checkout_rate",
+    "caveat": "National aggregate across all P2P and P2M UPI transactions."
+  },
+  {
+    "finding": "Merchant payments (P2M) now drive 62.6% of all UPI volume, with seasonal peak volume in Oct",
+    "source": "npci",
+    "track": "market",
+    "period": "2022-01 to 2026-11",
+    "metric": "p2m_volume_share",
+    "value": 0.6264,
+    "unit": "ratio",
+    "action": "Concentrate festive inventory and merchant promotional budgets ahead of Oct (seasonal index 1.04x).",
+    "confidence": "high",
+    "kpi": "p2m_peak_month_revenue_share_and_campaign_conversion",
+    "caveat": "All-India P2P/P2M split; seasonal index is detrended via centered 12-month MA."
+  },
+  {
+    "finding": "Groceries & supermarkets (MCC 5411) lead P2M UPI volume at 25.7% share, while MCC 5412 (Purchase of digital gold) grew fastest YoY",
+    "source": "npci",
+    "track": "market",
+    "period": "2025-11 to 2026-11",
+    "metric": "fastest_mcc_volume_yoy_growth",
+    "value": 1.0653,
+    "unit": "ratio",
+    "action": "Benchmark merchant category mix against All-India P2M leaders (groceries, QSR/fast food, restaurants, bakeries, pharmacies) when prioritizing retail verticals.",
+    "confidence": "high",
+    "kpi": "category_wise_monthly_p2m_volume_growth",
+    "caveat": "NPCI MCC statistics are published at All-India level only and cannot be disaggregated to individual districts."
+  }
+]

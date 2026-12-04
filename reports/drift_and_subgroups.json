@@ -1,0 +1,469 @@
+{
+  "phonepe_qoq_drift": {
+    "previous_quarter": "2026-Q2",
+    "latest_quarter": "2026-Q3",
+    "matched_districts": 782,
+    "new_districts_in_latest": 7,
+    "dropped_districts_from_prev": 1,
+    "median_txn_qoq_ratio": 0.0386,
+    "median_merchant_qoq_ratio": 0.0202,
+    "median_atv_qoq_ratio": -0.0608,
+    "median_tpm_qoq_ratio": 0.0135,
+    "txn_outlier_count_gt_25pct": 25,
+    "top_txn_shift_districts": [
+      {
+        "state": "delhi",
+        "district": "north east",
+        "txn_qoq_ratio": 0.6691,
+        "atv_qoq_ratio": -0.0485
+      },
+      {
+        "state": "arunachal-pradesh",
+        "district": "shi yomi",
+        "txn_qoq_ratio": 0.5719,
+        "atv_qoq_ratio": -0.2215
+      },
+      {
+        "state": "delhi",
+        "district": "south",
+        "txn_qoq_ratio": 0.5325,
+        "atv_qoq_ratio": -0.0065
+      },
+      {
+        "state": "delhi",
+        "district": "east",
+        "txn_qoq_ratio": 0.4785,
+        "atv_qoq_ratio": 0.0561
+      },
+      {
+        "state": "arunachal-pradesh",
+        "district": "dibang valley",
+        "txn_qoq_ratio": 0.3894,
+        "atv_qoq_ratio": -0.0033
+      }
+    ]
+  },
+  "state_subgroups": {
+    "states_checked": 36,
+    "total_districts_covered": 789,
+    "states_with_zero_districts": 0,
+    "top_states_by_volume": [
+      {
+        "state": "maharashtra",
+        "districts": 36,
+        "total_txn_count": 5218980180,
+        "acquisition_gap_rate": 1.0,
+        "activation_gap_rate": 0.1111,
+        "median_atv_inr": 1101.19,
+        "median_tpm": 950.07
+      },
+      {
+        "state": "karnataka",
+        "districts": 31,
+        "total_txn_count": 4743862986,
+        "acquisition_gap_rate": 1.0,
+        "activation_gap_rate": 0.0,
+        "median_atv_inr": 1185.7,
+        "median_tpm": 1376.52
+      },
+      {
+        "state": "telangana",
+        "districts": 33,
+        "total_txn_count": 4049201005,
+        "acquisition_gap_rate": 1.0,
+        "activation_gap_rate": 0.0,
+        "median_atv_inr": 1443.8,
+        "median_tpm": 1485.7
+      },
+      {
+        "state": "uttar-pradesh",
+        "districts": 75,
+        "total_txn_count": 3741291401,
+        "acquisition_gap_rate": 1.0,
+        "activation_gap_rate": 0.0,
+        "median_atv_inr": 1033.84,
+        "median_tpm": 421.88
+      },
+      {
+        "state": "andhra-pradesh",
+        "districts": 28,
+        "total_txn_count": 3416150940,
+        "acquisition_gap_rate": 0.8571,
+        "activation_gap_rate": 0.0,
+        "median_atv_inr": 1378.49,
+        "median_tpm": 1632.01
+      },
+      {
+        "state": "rajasthan",
+        "districts": 41,
+        "total_txn_count": 2716227864,
+        "acquisition_gap_rate": 0.9756,
+        "activation_gap_rate": 0.0488,
+        "median_atv_inr": 1144.27,
+        "median_tpm": 804.1
+      },
+      {
+        "state": "madhya-pradesh",
+        "districts": 55,
+        "total_txn_count": 2357307463,
+        "acquisition_gap_rate": 0.9455,
+        "activation_gap_rate": 0.0727,
+        "median_atv_inr": 1051.76,
+        "median_tpm": 714.43
+      },
+      {
+        "state": "bihar",
+        "districts": 38,
+        "total_txn_count": 2260252148,
+        "acquisition_gap_rate": 1.0,
+        "activation_gap_rate": 0.0526,
+        "median_atv_inr": 1092.46,
+        "median_tpm": 673.05
+      },
+      {
+        "state": "west-bengal",
+        "districts": 23,
+        "total_txn_count": 1857862732,
+        "acquisition_gap_rate": 0.9565,
+        "activation_gap_rate": 0.0435,
+        "median_atv_inr": 1164.69,
+        "median_tpm": 505.36
+      },
+      {
+        "state": "odisha",
+        "districts": 30,
+        "total_txn_count": 1503976447,
+        "acquisition_gap_rate": 0.8,
+        "activation_gap_rate": 0.0,
+        "median_atv_inr": 1040.37,
+        "median_tpm": 1099.38
+      }
+    ],
+    "all_states": [
+      {
+        "state": "maharashtra",
+        "districts": 36,
+        "total_txn_count": 5218980180,
+        "acquisition_gap_rate": 1.0,
+        "activation_gap_rate": 0.1111,
+        "median_atv_inr": 1101.19,
+        "median_tpm": 950.07
+      },
+      {
+        "state": "karnataka",
+        "districts": 31,
+        "total_txn_count": 4743862986,
+        "acquisition_gap_rate": 1.0,
+        "activation_gap_rate": 0.0,
+        "median_atv_inr": 1185.7,
+        "median_tpm": 1376.52
+      },
+      {
+        "state": "telangana",
+        "districts": 33,
+        "total_txn_count": 4049201005,
+        "acquisition_gap_rate": 1.0,
+        "activation_gap_rate": 0.0,
+        "median_atv_inr": 1443.8,
+        "median_tpm": 1485.7
+      },
+      {
+        "state": "uttar-pradesh",
+        "districts": 75,
+        "total_txn_count": 3741291401,
+        "acquisition_gap_rate": 1.0,
+        "activation_gap_rate": 0.0,
+        "median_atv_inr": 1033.84,
+        "median_tpm": 421.88
+      },
+      {
+        "state": "andhra-pradesh",
+        "districts": 28,
+        "total_txn_count": 3416150940,
+        "acquisition_gap_rate": 0.8571,
+        "activation_gap_rate": 0.0,
+        "median_atv_inr": 1378.49,
+        "median_tpm": 1632.01
+      },
+      {
+        "state": "rajasthan",
+        "districts": 41,
+        "total_txn_count": 2716227864,
+        "acquisition_gap_rate": 0.9756,
+        "activation_gap_rate": 0.0488,
+        "median_atv_inr": 1144.27,
+        "median_tpm": 804.1
+      },
+      {
+        "state": "madhya-pradesh",
+        "districts": 55,
+        "total_txn_count": 2357307463,
+        "acquisition_gap_rate": 0.9455,
+        "activation_gap_rate": 0.0727,
+        "median_atv_inr": 1051.76,
+        "median_tpm": 714.43
+      },
+      {
+        "state": "bihar",
+        "districts": 38,
+        "total_txn_count": 2260252148,
+        "acquisition_gap_rate": 1.0,
+        "activation_gap_rate": 0.0526,
+        "median_atv_inr": 1092.46,
+        "median_tpm": 673.05
+      },
+      {
+        "state": "west-bengal",
+        "districts": 23,
+        "total_txn_count": 1857862732,
+        "acquisition_gap_rate": 0.9565,
+        "activation_gap_rate": 0.0435,
+        "median_atv_inr": 1164.69,
+        "median_tpm": 505.36
+      },
+      {
+        "state": "odisha",
+        "districts": 30,
+        "total_txn_count": 1503976447,
+        "acquisition_gap_rate": 0.8,
+        "activation_gap_rate": 0.0,
+        "median_atv_inr": 1040.37,
+        "median_tpm": 1099.38
+      },
+      {
+        "state": "gujarat",
+        "districts": 34,
+        "total_txn_count": 1293994660,
+        "acquisition_gap_rate": 0.9118,
+        "activation_gap_rate": 0.3235,
+        "median_atv_inr": 1109.68,
+        "median_tpm": 667.71
+      },
+      {
+        "state": "delhi",
+        "districts": 13,
+        "total_txn_count": 1259414105,
+        "acquisition_gap_rate": 0.3846,
+        "activation_gap_rate": 0.0,
+        "median_atv_inr": 1032.61,
+        "median_tpm": 645.42
+      },
+      {
+        "state": "haryana",
+        "districts": 23,
+        "total_txn_count": 1224155389,
+        "acquisition_gap_rate": 0.913,
+        "activation_gap_rate": 0.1739,
+        "median_atv_inr": 1329.58,
+        "median_tpm": 584.64
+      },
+      {
+        "state": "tamil-nadu",
+        "districts": 38,
+        "total_txn_count": 1178527333,
+        "acquisition_gap_rate": 1.0,
+        "activation_gap_rate": 0.5,
+        "median_atv_inr": 1337.59,
+        "median_tpm": 401.79
+      },
+      {
+        "state": "jharkhand",
+        "districts": 24,
+        "total_txn_count": 826716917,
+        "acquisition_gap_rate": 0.9167,
+        "activation_gap_rate": 0.0,
+        "median_atv_inr": 1057.97,
+        "median_tpm": 944.39
+      },
+      {
+        "state": "chhattisgarh",
+        "districts": 33,
+        "total_txn_count": 668146609,
+        "acquisition_gap_rate": 0.8788,
+        "activation_gap_rate": 0.1515,
+        "median_atv_inr": 998.9,
+        "median_tpm": 922.54
+      },
+      {
+        "state": "assam",
+        "districts": 35,
+        "total_txn_count": 577278900,
+        "acquisition_gap_rate": 0.7429,
+        "activation_gap_rate": 0.3143,
+        "median_atv_inr": 884.9,
+        "median_tpm": 531.46
+      },
+      {
+        "state": "kerala",
+        "districts": 14,
+        "total_txn_count": 339866671,
+        "acquisition_gap_rate": 1.0,
+        "activation_gap_rate": 0.5,
+        "median_atv_inr": 1147.96,
+        "median_tpm": 287.84
+      },
+      {
+        "state": "punjab",
+        "districts": 23,
+        "total_txn_count": 310789556,
+        "acquisition_gap_rate": 1.0,
+        "activation_gap_rate": 0.3913,
+        "median_atv_inr": 1392.26,
+        "median_tpm": 268.55
+      },
+      {
+        "state": "uttarakhand",
+        "districts": 13,
+        "total_txn_count": 244659864,
+        "acquisition_gap_rate": 1.0,
+        "activation_gap_rate": 0.4615,
+        "median_atv_inr": 1049.42,
+        "median_tpm": 519.91
+      },
+      {
+        "state": "jammu-&-kashmir",
+        "districts": 22,
+        "total_txn_count": 205152298,
+        "acquisition_gap_rate": 0.9545,
+        "activation_gap_rate": 0.3636,
+        "median_atv_inr": 1065.98,
+        "median_tpm": 594.41
+      },
+      {
+        "state": "himachal-pradesh",
+        "districts": 12,
+        "total_txn_count": 74009638,
+        "acquisition_gap_rate": 0.8333,
+        "activation_gap_rate": 0.5833,
+        "median_atv_inr": 1136.4,
+        "median_tpm": 450.43
+      },
+      {
+        "state": "goa",
+        "districts": 3,
+        "total_txn_count": 55732197,
+        "acquisition_gap_rate": 0.6667,
+        "activation_gap_rate": 0.0,
+        "median_atv_inr": 1114.56,
+        "median_tpm": 1540.48
+      },
+      {
+        "state": "arunachal-pradesh",
+        "districts": 28,
+        "total_txn_count": 48175805,
+        "acquisition_gap_rate": 0.6071,
+        "activation_gap_rate": 0.0,
+        "median_atv_inr": 1080.39,
+        "median_tpm": 1765.32
+      },
+      {
+        "state": "dadra-&-nagar-haveli-&-daman-&-diu",
+        "districts": 3,
+        "total_txn_count": 35318083,
+        "acquisition_gap_rate": 0.6667,
+        "activation_gap_rate": 0.3333,
+        "median_atv_inr": 792.43,
+        "median_tpm": 1159.76
+      },
+      {
+        "state": "chandigarh",
+        "districts": 1,
+        "total_txn_count": 27543498,
+        "acquisition_gap_rate": 1.0,
+        "activation_gap_rate": 0.0,
+        "median_atv_inr": 974.43,
+        "median_tpm": 422.67
+      },
+      {
+        "state": "tripura",
+        "districts": 8,
+        "total_txn_count": 25509152,
+        "acquisition_gap_rate": 0.625,
+        "activation_gap_rate": 0.875,
+        "median_atv_inr": 1154.0,
+        "median_tpm": 501.24
+      },
+      {
+        "state": "meghalaya",
+        "districts": 12,
+        "total_txn_count": 23070847,
+        "acquisition_gap_rate": 0.1667,
+        "activation_gap_rate": 0.0833,
+        "median_atv_inr": 1033.47,
+        "median_tpm": 1882.0
+      },
+      {
+        "state": "puducherry",
+        "districts": 4,
+        "total_txn_count": 22413464,
+        "acquisition_gap_rate": 1.0,
+        "activation_gap_rate": 0.25,
+        "median_atv_inr": 1226.88,
+        "median_tpm": 483.0
+      },
+      {
+        "state": "sikkim",
+        "districts": 6,
+        "total_txn_count": 14957608,
+        "acquisition_gap_rate": 1.0,
+        "activation_gap_rate": 0.0,
+        "median_atv_inr": 1121.8,
+        "median_tpm": 1817.5
+      },
+      {
+        "state": "nagaland",
+        "districts": 17,
+        "total_txn_count": 13266446,
+        "acquisition_gap_rate": 0.2941,
+        "activation_gap_rate": 0.2353,
+        "median_atv_inr": 1360.37,
+        "median_tpm": 900.2
+      },
+      {
+        "state": "manipur",
+        "districts": 16,
+        "total_txn_count": 12504954,
+        "acquisition_gap_rate": 0.1875,
+        "activation_gap_rate": 0.375,
+        "median_atv_inr": 1580.54,
+        "median_tpm": 1071.77
+      },
+      {
+        "state": "ladakh",
+        "districts": 2,
+        "total_txn_count": 10912529,
+        "acquisition_gap_rate": 1.0,
+        "activation_gap_rate": 0.0,
+        "median_atv_inr": 1438.35,
+        "median_tpm": 3783.9
+      },
+      {
+        "state": "andaman-&-nicobar-islands",
+        "districts": 3,
+        "total_txn_count": 8195743,
+        "acquisition_gap_rate": 0.6667,
+        "activation_gap_rate": 0.0,
+        "median_atv_inr": 1495.59,
+        "median_tpm": 1319.92
+      },
+      {
+        "state": "mizoram",
+        "districts": 11,
+        "total_txn_count": 5188025,
+        "acquisition_gap_rate": 0.2727,
+        "activation_gap_rate": 0.3636,
+        "median_atv_inr": 1272.2,
+        "median_tpm": 234.38
+      },
+      {
+        "state": "lakshadweep",
+        "districts": 1,
+        "total_txn_count": 391556,
+        "acquisition_gap_rate": 1.0,
+        "activation_gap_rate": 0.0,
+        "median_atv_inr": 943.84,
+        "median_tpm": 1044.15
+      }
+    ]
+  }
+}

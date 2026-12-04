@@ -1,0 +1,42 @@
+{
+  "phonepe_district_quarter": {
+    "raw_rows": 27411,
+    "valid_rows": 27411,
+    "rejected_rows": 0,
+    "sample_rejections": [],
+    "preserved_blank_txn_rows": 6,
+    "preserved_blank_merchant_rows": 1885,
+    "unique_state_district_pairs": 790
+  },
+  "npci_upi_national_monthly": {
+    "raw_rows": 78,
+    "valid_rows": 78,
+    "rejected_rows": 0,
+    "sample_rejections": []
+  },
+  "npci_mcc_monthly": {
+    "raw_rows": 1829,
+    "valid_rows": 1829,
+    "rejected_rows": 0,
+    "sample_rejections": []
+  },
+  "npci_p2p_p2m_monthly": {
+    "raw_rows": 59,
+    "valid_rows": 59,
+    "rejected_rows": 0,
+    "sample_rejections": []
+  },
+  "npci_other_categories_monthly": {
+    "raw_rows": 254,
+    "valid_rows": 254,
+    "rejected_rows": 0,
+    "sample_rejections": []
+  },
+  "npci_statewise_oct_2026": {
+    "raw_rows": 817,
+    "valid_rows": 817,
+    "rejected_rows": 0,
+    "sample_rejections": []
+  },
+  "total_rejected_rows": 0
+}

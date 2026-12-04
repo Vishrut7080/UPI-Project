@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UPI Merchant Intelligence</title>
+  <style>
+    :root {
+      --bg: #edf3f4;
+      --card: #ffffff;
+      --border: #d6e3e6;
+      --text: #102d39;
+      --muted: #475569;
+      --subtle: #64748b;
+      --accent: #096761;
+      --accent-soft: #e3f4ef;
+      --green: #047857;
+      --green-soft: #ecfdf5;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --red: #b91c1c;
+      --red-soft: #fef2f2;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .topbar {
+      background: #102d39;
+      color: #f8fafc;
+      padding: 14px max(24px, calc((100vw - 1256px) / 2));
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; gap: 12px; align-items: center; font-weight: 700; }
+    .brand-mark { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: #92e3cc; color: #102d39; font-size: .75rem; }
+    .header-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.8rem; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-weight: 600; font-size: 0.76rem;
+      background: rgba(255,255,255,0.12); color: #f8fafc; text-decoration: none;
+    }
+    .pill-ok { background: #065f46; color: #ecfdf5; }
+    .container { max-width: 1304px; margin: 0 auto; padding: 24px 24px 56px; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, .76fr); align-items: center; gap: 34px; padding: clamp(22px, 4vw, 46px); border-radius: 24px; background: linear-gradient(120deg, #102d39, #104b4b); color: white; margin-bottom: 18px; }
+    .hero h1 { font-size: clamp(2.25rem, 5vw, 4rem); line-height: .99; margin: 0 0 16px; letter-spacing: -.055em; }
+    .hero p { color: #cee0e2; max-width: 46ch; margin: 0 0 22px; }
+    .hero button.primary { background: #a6ebd8; color: #102d39; }
+    .snapshot { padding: 18px 20px; border: 1px solid #ffffff32; border-radius: 16px; background: #ffffff0e; }
+    .snapshot h2 { font-size: 1rem; margin: 0; }
+    .snapshot p { font-size: .8rem; margin: 4px 0 12px; }
+    .snapshot ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+    .snapshot-label { display: flex; justify-content: space-between; gap: 10px; font-size: .84rem; }
+    .snapshot-label strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .snapshot-track { height: 5px; margin-top: 5px; background: #ffffff26; border-radius: 10px; overflow: hidden; }
+    .snapshot-track span { display: block; height: 100%; background: #a6ebd8; border-radius: inherit; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+    .kpi-label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--subtle); }
+    .kpi-val { font-size: clamp(1.3rem, 2.2vw, 1.9rem); font-weight: 740; margin: 4px 0 2px; color: var(--text); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 0.8rem; color: var(--muted); }
+    .tabs {
+      display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 24px;
+      border: 1px solid var(--border); border-radius: 12px; padding: 5px; background: var(--card);
+    }
+    .tab-btn {
+      border: 1px solid transparent; background: transparent; color: var(--muted);
+      padding: 10px 14px; border-radius: 8px; font-weight: 650; font-size: 0.9rem; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .notice {
+      background: var(--amber-soft); border: 1px solid #fde68a; color: #92400e;
+      padding: 10px 14px; border-radius: 8px; font-size: 0.84rem; margin-bottom: 14px;
+    }
+    .notice-info {
+      background: var(--accent-soft); border-color: #c7d2fe; color: #312e81;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .section-heading { margin: 0 0 6px; font-size: 1.6rem; letter-spacing: -.035em; }
+    .section-description { margin: 0 0 18px; color: var(--muted); }
+    .track-title { margin: 0 0 10px; font-size: 1.06rem; }
+    .rec-card {
+      border: 1px solid var(--border); border-radius: var(--radius); background: var(--card);
+      padding: 16px 18px; margin-bottom: 10px;
+    }
+    .rec-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+      text-transform: uppercase;
+    }
+    .b-market { background: var(--accent-soft); color: var(--accent); }
+    .b-customer { background: #f3e8ff; color: #6b21a8; }
+    .b-high { background: var(--green-soft); color: var(--green); }
+    .b-medium { background: var(--amber-soft); color: var(--amber); }
+    .b-low, .b-refused { background: var(--red-soft); color: var(--red); }
+    .rec-finding { font-weight: 600; font-size: 0.94rem; margin-bottom: 6px; }
+    .rec-meta { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+    .rec-action { font-size: 0.84rem; color: var(--text); }
+    .rec-caveat { font-size: 0.76rem; color: var(--subtle); margin-top: 6px; border-top: 1px dashed var(--border); padding-top: 5px; }
+    .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+    select, input[type="text"], textarea {
+      border: 1px solid #cbd5e1; border-radius: 7px; padding: 7px 10px; font-size: 0.86rem; background: #fff; color: var(--text);
+    }
+    button.primary {
+      background: var(--accent); color: #fff; border: none; border-radius: 7px;
+      padding: 8px 14px; font-weight: 600; font-size: 0.86rem; cursor: pointer;
+    }
+    button.secondary {
+      background: #fff; color: var(--text); border: 1px solid #cbd5e1; border-radius: 7px;
+      padding: 7px 12px; font-weight: 600; font-size: 0.82rem; cursor: pointer;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--subtle); background: #f8fafc; }
+    td.wrap { white-space: normal; min-width: 220px; }
+    .bar-bg { width: 90px; height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 6px; }
+    .bar-fill { display: block; height: 100%; background: var(--accent); }
+    .ops-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 14px 0; }
+    .ops-stat { padding: 12px; border: 1px solid var(--border); border-radius: 10px; }
+    .ops-stat strong { display: block; font-size: 1.3rem; }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 12px; }
+    .chip {
+      border: 1px solid var(--border); background: #f8fafc; color: var(--text);
+      padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+    button, select, input, textarea { font-family: inherit; }
+    button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid #42a998; outline-offset: 3px; }
+    tbody tr:nth-child(even) { background: #f4f8f8; }
+    #ask-input { min-width: min(240px, 100%) !important; }
+    @media (max-width: 850px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .topbar, .container { padding-left: 14px; padding-right: 14px; }
+      .hero { grid-template-columns: 1fr; gap: 20px; }
+      .tab-btn { padding: 8px; }
+      .kpi-grid .card { padding: 12px; }
+    }
+    pre {
+      background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 8px;
+      font-size: 0.78rem; overflow-x: auto; margin: 8px 0 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">UPI</span>
+      <span>Merchant Intelligence</span>
+    </div>
+    <div class="header-meta">
+      <span id="health-pill" class="pill">Loading status...</span>
+      <span id="metrics-pill" class="pill">Metrics: --</span>
+      <a class="pill" href="/docs" target="_blank" rel="noopener">API docs</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" aria-labelledby="dashboard-title">
+      <div>
+        <h1 id="dashboard-title">UPI Merchant<br>Intelligence</h1>
+        <p>Explore district opportunities, compare India’s UPI merchant categories, and analyse your own store’s repeat customers.</p>
+        <button class="primary" type="button" id="open-districts">Explore districts</button>
+      </div>
+      <div class="snapshot">
+        <h2>Leading merchant categories</h2>
+        <p id="snapshot-period">All-India share of P2M transaction volume</p>
+        <ul id="snapshot-bars" aria-live="polite"><li>Loading categories…</li></ul>
+      </div>
+    </section>
+    <section class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">India Districts (2026-Q3)</div>
+        <div id="kpi-districts" class="kpi-val">--</div>
+        <div id="kpi-districts-sub" class="kpi-sub">PhonePe Pulse district-quarter</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Top P2M Category (2026-11)</div>
+        <div id="kpi-mcc" class="kpi-val">--</div>
+        <div id="kpi-mcc-sub" class="kpi-sub">NPCI All-India MCC</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">UCI Demo 90-Day Repeat</div>
+        <div id="kpi-repeat" class="kpi-val">--</div>
+        <div id="kpi-repeat-sub" class="kpi-sub">Method demo (UK 2009-11)</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Drift &amp; State Coverage</div>
+        <div id="kpi-drift" class="kpi-val">--</div>
+        <div id="kpi-drift-sub" class="kpi-sub">2026-Q2 to 2026-Q3 check</div>
+      </div>
+    </section>
+
+    <nav class="tabs" aria-label="Dashboard views">
+      <button class="tab-btn active" data-tab="recs" aria-controls="tab-recs" aria-pressed="true">Recommendations</button>
+      <button class="tab-btn" data-tab="districts" aria-controls="tab-districts" aria-pressed="false">Districts</button>
+      <button class="tab-btn" data-tab="categories" aria-controls="tab-categories" aria-pressed="false">Categories</button>
+      <button class="tab-btn" data-tab="upload" aria-controls="tab-upload" aria-pressed="false">Customer analysis</button>
+      <button class="tab-btn" data-tab="ask" aria-controls="tab-ask" aria-pressed="false">Ask &amp; monitor</button>
+    </nav>
+
+    <!-- Tab 1: Recommendations -->
+    <section id="tab-recs" class="panel active">
+      <h2 class="section-heading">Recommendations</h2>
+      <p class="section-description">Market findings use Indian UPI data. Customer findings demonstrate the method on UK retail data.</p>
+      <div class="grid-2">
+        <div>
+          <h3 class="track-title">India market · PhonePe &amp; NPCI</h3>
+          <div id="recs-market">Loading...</div>
+        </div>
+        <div>
+          <h3 class="track-title">Customer method · UCI Online Retail II</h3>
+          <div id="recs-customer">Loading...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Districts -->
+    <section id="tab-districts" class="panel">
+      <h2 class="section-heading">District opportunities</h2>
+      <div class="card">
+        <div class="controls">
+          <label>State:
+            <select id="filter-state"><option value="">All States (36)</option></select>
+          </label>
+          <label>Opportunity Flag:
+            <select id="filter-flag">
+              <option value="">All Flags</option>
+              <option value="both">both</option>
+              <option value="acquisition_gap">acquisition_gap</option>
+              <option value="activation_gap">activation_gap</option>
+              <option value="none">none</option>
+            </select>
+          </label>
+          <label>Rows:
+            <select id="filter-limit">
+              <option value="20" selected>Top 20</option>
+              <option value="50">Top 50</option>
+              <option value="100">Top 100</option>
+            </select>
+          </label>
+          <button class="primary" onclick="loadDistricts()">Apply Filter</button>
+        </div>
+        <div id="districts-meta" class="kpi-sub" style="margin-bottom:8px;"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Rank</th><th>District</th><th>State</th><th>Txns (Q3)</th>
+                <th>ATV (INR)</th><th>TPM</th><th>UPM</th><th>Txn YoY</th><th>Merchants YoY</th><th>Flag</th>
+              </tr>
+            </thead>
+            <tbody id="districts-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Categories -->
+    <section id="tab-categories" class="panel">
+      <h2 class="section-heading">Merchant categories</h2>
+      <div class="notice">
+        <strong>Scope Note:</strong> NPCI Merchant Category (MCC) statistics cover All-India Person-to-Merchant (P2M) UPI transactions only and are not broken down by district.
+      </div>
+      <div class="card">
+        <div class="controls">
+          <label>Sort by:
+            <select id="cat-sort" onchange="loadCategories()">
+              <option value="volume">Highest Volume (Mn)</option>
+              <option value="growth">Fastest YoY Growth</option>
+            </select>
+          </label>
+          <span id="cat-meta" class="kpi-sub"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Rank</th><th>MCC</th><th>Description</th><th>Group</th>
+                <th>Volume (Mn)</th><th>Value (Cr)</th><th>Avg Ticket (INR)</th><th>P2M Share</th><th>YoY Growth</th>
+              </tr>
+            </thead>
+            <tbody id="categories-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Upload & UCI Demo -->
+    <section id="tab-upload" class="panel">
+      <h2 class="section-heading">Customer analysis</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-top:0;">Self-Serve Merchant CSV Upload (INR)</h3>
+          <p class="kpi-sub">Upload any store CSV with columns: <code>Invoice, StockCode, Description, Quantity, InvoiceDate, Price, Customer ID, Country</code> (needs &ge; 5 customers).</p>
+          <div class="controls">
+            <input type="file" id="csv-file" accept=".csv" aria-label="Choose a merchant CSV" />
+            <button class="secondary" onclick="loadSampleCsv()">Load Sample Indian CSV</button>
+          </div>
+          <textarea id="csv-input" rows="7" aria-label="Merchant CSV contents" style="width:100%; font-family:monospace; font-size:0.875rem;" placeholder="Paste CSV here or choose a file"></textarea>
+          <div class="controls" style="margin-top:10px;">
+            <button class="primary" onclick="submitUpload()">Analyse customers</button>
+            <button class="secondary" onclick="submitBadUpload()">Test validation</button>
+          </div>
+          <div id="upload-result" aria-live="polite" style="margin-top:12px;"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">UCI Demo Baseline (UK 2009–2011, GBP)</h3>
+          <p id="uci-caveat" class="kpi-sub"></p>
+          <h4>RFM Segments &amp; 90-Day Forward Repeat Rate</h4>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Segment</th><th>Customers</th><th>90d Repeat</th><th>Revenue (GBP)</th><th>Rev Share</th></tr></thead>
+              <tbody id="segments-body"></tbody>
+            </table>
+          </div>
+          <h4 style="margin-top:16px;">Top Product-Pair Bundles</h4>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Item A</th><th>Item B</th><th>Together</th><th>Lift</th></tr></thead>
+              <tbody id="pairs-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 5: Ask & Telemetry -->
+    <section id="tab-ask" class="panel">
+      <h2 class="section-heading">Ask &amp; monitor</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-top:0;">Ask Your Analyst (/ask)</h3>
+          <div class="chips">
+            <button class="chip" onclick="askSample('Why is Tarn Taran flagged?')">Why is Tarn Taran flagged?</button>
+            <button class="chip" onclick="askSample('What happened to national ticket size on npci?')">NPCI ticket size?</button>
+            <button class="chip" onclick="askSample('What is the profit margin of kirana stores in Pune?')">Out-of-scope: Profit margin</button>
+            <button class="chip" onclick="askSample('How much did MCC 5411 grow inside Pune district?')">Out-of-scope: District MCC</button>
+          </div>
+          <div class="controls">
+            <input type="text" id="ask-input" aria-label="Question for the analyst" style="flex:1; min-width:240px;" placeholder="Ask about a district or recommendation" />
+            <button class="primary" onclick="submitAsk()">Ask</button>
+          </div>
+          <div id="ask-result" aria-live="polite" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">Service health</h3>
+          <button class="secondary" onclick="refreshOps()">Refresh metrics</button>
+          <div id="ops-summary" class="ops-grid" aria-live="polite">Loading metrics…</div>
+          <details><summary>Raw metrics and data checks</summary><pre id="ops-json">Loading checks…</pre></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+    const fmtPct = (v) => v == null ? "N/A" : `${(v * 100).toFixed(1)}%`;
+    const fmtNum = (v, d = 0) => v == null ? "N/A" : Number(v).toLocaleString("en-IN", { maximumFractionDigits: d });
+
+    const tabs = document.querySelectorAll(".tab-btn");
+    function openTab(name) {
+      tabs.forEach((btn) => {
+        const active = btn.dataset.tab === name;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-pressed", active);
+        document.getElementById(btn.getAttribute("aria-controls")).classList.toggle("active", active);
+      });
+    }
+    tabs.forEach((btn) => btn.addEventListener("click", () => openTab(btn.dataset.tab)));
+    document.getElementById("open-districts").addEventListener("click", () => {
+      openTab("districts");
+      const districtTab = document.querySelector('[data-tab="districts"]');
+      districtTab.focus({ preventScroll: true });
+      districtTab.scrollIntoView({ block: "center" });
+    });
+
+    async function readJson(url) {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json();
+    }
+
+    function renderSnapshot(categories) {
+      const rows = categories.items.filter((row) => Number.isFinite(row.p2m_volume_share)).slice(0, 4);
+      const maxShare = Math.max(...rows.map((row) => row.p2m_volume_share), 0.01);
+      document.getElementById("snapshot-period").textContent =
+        `All-India share of P2M transaction volume · ${categories.month}`;
+      document.getElementById("snapshot-bars").innerHTML = rows.map((row) => `
+        <li>
+          <div class="snapshot-label"><span>${esc(row.description)}</span><strong>${fmtPct(row.p2m_volume_share)}</strong></div>
+          <div class="snapshot-track" aria-hidden="true"><span style="width:${Math.max(0, row.p2m_volume_share / maxShare * 100)}%"></span></div>
+        </li>`).join("") || "<li>No category data available.</li>";
+    }
+
+    async function refreshMetricsBadge() {
+      const m = await readJson("/metrics").catch(() => null);
+      document.getElementById("metrics-pill").textContent = m
+        ? `p95 latency · ${fmtNum(m.latency_ms.p95, 1)} ms`
+        : "Metrics unavailable";
+    }
+
+    async function init() {
+      const [health, recs, checks, cats, segs] = await Promise.all(
+        ["/health", "/recommendations", "/checks", "/categories?top_n=29&sort_by=volume", "/segments"]
+          .map((url) => readJson(url).catch(() => null))
+      );
+
+      const hp = document.getElementById("health-pill");
+      hp.textContent = health?.status === "ok" ? "Service online" : "Service unavailable";
+      hp.classList.toggle("pill-ok", health?.status === "ok");
+
+      document.getElementById("kpi-districts").textContent = fmtNum(health?.market_districts);
+      const topCat = cats?.items[0];
+      if (topCat) {
+        document.getElementById("kpi-mcc").textContent = `MCC ${topCat.mcc} (${fmtPct(topCat.p2m_volume_share)})`;
+        document.getElementById("kpi-mcc-sub").textContent = `${topCat.description} • ${cats.month}`;
+      }
+      const champ = segs?.segments.find((s) => s.segment === "Champions");
+      const lost = segs?.segments.find((s) => s.segment === "Lost");
+      if (champ && lost) {
+        document.getElementById("kpi-repeat").textContent = `${fmtPct(champ.repeat_rate_90d)} vs ${fmtPct(lost.repeat_rate_90d)}`;
+        document.getElementById("kpi-repeat-sub").textContent = `Champions vs Lost • cutoff ${segs.cutoff_date}`;
+      }
+      const drift = checks?.phonepe_qoq_drift;
+      const subs = checks?.state_subgroups;
+      if (drift && subs) {
+        document.getElementById("kpi-drift").textContent = `${subs.states_checked} states`;
+        document.getElementById("kpi-drift-sub").textContent =
+          `${fmtNum(drift.matched_districts)} matched districts · ${drift.latest_quarter}`;
+      }
+
+      // Populate state dropdown from state subgroups
+      const sel = document.getElementById("filter-state");
+      (subs?.all_states ?? []).map((s) => s.state).sort().forEach((st) => {
+        const opt = document.createElement("option");
+        opt.value = st;
+        opt.textContent = st;
+        sel.appendChild(opt);
+      });
+
+      renderRecs(recs?.rows ?? []);
+      if (cats) {
+        renderCategories(cats);
+        renderSnapshot(cats);
+      } else {
+        document.getElementById("snapshot-bars").textContent = "Category data is unavailable.";
+        document.getElementById("cat-meta").textContent = "Category data is unavailable.";
+      }
+      if (segs) renderSegments(segs);
+      else document.getElementById("uci-caveat").textContent = "The UCI sample is unavailable. You can still analyse a merchant CSV.";
+      await Promise.allSettled([loadDistricts(), refreshOps()]);
+    }
+
+    function renderRecs(rows) {
+      const renderCard = (r) => `
+        <div class="rec-card">
+          <div class="rec-top">
+            <div>
+              <span class="badge ${r.track === "market" ? "b-market" : "b-customer"}">${esc(r.track)} • ${esc(r.source)}</span>
+              <span class="badge b-${esc(r.confidence)}">${esc(r.confidence)}</span>
+            </div>
+            <span class="kpi-sub">${esc(r.period)}</span>
+          </div>
+          <div class="rec-finding">${esc(r.finding)}</div>
+          <div class="rec-meta"><strong>Metric:</strong> ${esc(r.metric)} = <strong>${r.value ?? "N/A"}</strong> (${esc(r.unit)}) &nbsp;|&nbsp; <strong>KPI:</strong> ${esc(r.kpi)}</div>
+          <div class="rec-action"><strong>Action:</strong> ${esc(r.action)}</div>
+          ${r.caveat ? `<div class="rec-caveat">Caveat: ${esc(r.caveat)}</div>` : ""}
+        </div>`;
+      document.getElementById("recs-market").innerHTML = rows.filter((r) => r.track === "market").map(renderCard).join("") || "No market recommendations available.";
+      document.getElementById("recs-customer").innerHTML = rows.filter((r) => r.track === "customer").map(renderCard).join("") || "No customer recommendations available.";
+    }
+
+    async function loadDistricts() {
+      const st = document.getElementById("filter-state").value;
+      const fl = document.getElementById("filter-flag").value;
+      const lim = document.getElementById("filter-limit").value;
+      const params = new URLSearchParams({ limit: lim });
+      if (st) params.set("state", st);
+      if (fl) params.set("flag", fl);
+      const data = await fetch("/districts?" + params.toString()).then((r) => r.json());
+      document.getElementById("districts-meta").textContent =
+        `Period: ${data.period} | Matching scaled districts: ${data.total_matching} (showing ${data.items.length}) | request_id: ${data.request_id}`;
+      document.getElementById("districts-body").innerHTML = data.items.map((d) => `
+        <tr>
+          <td>${d.opportunity_rank}</td>
+          <td><strong>${esc(d.district)}</strong></td>
+          <td>${esc(d.state)}</td>
+          <td>${fmtNum(d.txn_count)}</td>
+          <td>${fmtNum(d.atv_inr, 0)}</td>
+          <td>${fmtNum(d.tpm, 1)}</td>
+          <td>${fmtNum(d.upm, 1)}</td>
+          <td>${fmtPct(d.txn_growth_yoy)}</td>
+          <td>${fmtPct(d.merchant_growth_yoy)}</td>
+          <td><span class="badge ${d.opportunity_flag === "none" ? "" : "b-market"}">${esc(d.opportunity_flag)}</span></td>
+        </tr>`).join("");
+      refreshMetricsBadge();
+    }
+
+    async function loadCategories() {
+      const sortBy = document.getElementById("cat-sort").value;
+      const data = await fetch(`/categories?top_n=29&sort_by=${encodeURIComponent(sortBy)}`).then((r) => r.json());
+      renderCategories(data);
+      refreshMetricsBadge();
+    }
+
+    function renderCategories(data) {
+      document.getElementById("cat-meta").textContent =
+        `${data.month} • Total P2M: ${fmtNum(data.total_p2m_volume_mn, 1)} Mn txns / INR ${fmtNum(data.total_p2m_value_cr, 0)} Cr`;
+      const maxVol = Math.max(...data.items.map((x) => x.volume_mn), 1);
+      document.getElementById("categories-body").innerHTML = data.items.map((c) => `
+        <tr>
+          <td>${c.volume_rank}</td>
+          <td><strong>${esc(c.mcc)}</strong></td>
+          <td class="wrap">${esc(c.description)}</td>
+          <td>${esc(c.rank_group)}</td>
+          <td><span class="bar-bg"><span class="bar-fill" style="width:${(c.volume_mn / maxVol * 100).toFixed(1)}%"></span></span>${fmtNum(c.volume_mn, 1)}</td>
+          <td>${fmtNum(c.value_cr, 0)}</td>
+          <td>${fmtNum(c.avg_ticket_inr, 0)}</td>
+          <td>${fmtPct(c.p2m_volume_share)}</td>
+          <td>${fmtPct(c.volume_yoy_growth)}</td>
+        </tr>`).join("");
+    }
+
+    function renderSegments(segs) {
+      document.getElementById("uci-caveat").textContent = `${segs.caveat} (Cutoff: ${segs.cutoff_date}, ${segs.cohort_months} cohorts)`;
+      document.getElementById("segments-body").innerHTML = segs.segments.map((s) => `
+        <tr>
+          <td><strong>${esc(s.segment)}</strong></td>
+          <td>${fmtNum(s.customers)}</td>
+          <td>${fmtPct(s.repeat_rate_90d)}</td>
+          <td>${fmtNum(s.revenue_gbp, 0)}</td>
+          <td>${fmtPct(s.revenue_share)}</td>
+        </tr>`).join("");
+      document.getElementById("pairs-body").innerHTML = segs.top_pairs.map((p) => `
+        <tr>
+          <td class="wrap">${esc(p.description_a)}</td>
+          <td class="wrap">${esc(p.description_b)}</td>
+          <td>${fmtNum(p.together)}</td>
+          <td><strong>${p.lift}x</strong></td>
+        </tr>`).join("");
+    }
+
+    document.getElementById("csv-file").addEventListener("change", async (e) => {
+      const f = e.target.files[0];
+      if (f) document.getElementById("csv-input").value = await f.text();
+    });
+
+    function loadSampleCsv() {
+      const lines = ["Invoice,StockCode,Description,Quantity,InvoiceDate,Price,Customer ID,Country"];
+      const months = ["2026-01-12", "2026-03-18", "2026-06-22", "2026-10-08", "2026-11-14"];
+      let inv = 5001;
+      for (let cid = 1; cid <= 8; cid++) {
+        for (let m = 0; m < months.length; m++) {
+          if (cid > 5 && m >= 3) continue;
+          lines.push(`${inv},TEA1,MASALA CHAI PACK,2,${months[m]},120,${100 + cid},India`);
+          lines.push(`${inv},BIS1,BUTTER BISCUITS,1,${months[m]},60,${100 + cid},India`);
+          inv++;
+        }
+      }
+      document.getElementById("csv-input").value = lines.join("\n");
+    }
+
+    async function submitUpload() {
+      const text = document.getElementById("csv-input").value;
+      const resp = await fetch("/upload", { method: "POST", headers: { "Content-Type": "text/csv" }, body: text });
+      const data = await resp.json();
+      const box = document.getElementById("upload-result");
+      if (!resp.ok) {
+        box.innerHTML = `<div class="notice" style="background:var(--red-soft);border-color:#fecaca;color:var(--red);"><strong>HTTP ${resp.status} Rejected:</strong> ${esc(JSON.stringify(data.detail))} (request_id: ${esc(data.request_id)})</div>`;
+      } else {
+        box.innerHTML = `
+          <div class="notice" style="background:var(--green-soft);border-color:#a7f3d0;color:var(--green);">
+            <strong>HTTP 200 Success</strong> • ${data.data_quality_report.clean_sales_rows} clean rows, ${data.data_quality_report.clean_unique_customers} customers, request_id: ${esc(data.request_id)}
+          </div>
+          ${data.recommendations.map((r) => `<div class="rec-card"><div class="rec-finding">${esc(r.finding)}</div><div class="rec-meta">${esc(r.metric)} = ${r.value} (${esc(r.unit)})</div><div class="rec-action">${esc(r.action)}</div></div>`).join("")}`;
+      }
+      refreshMetricsBadge();
+    }
+
+    function submitBadUpload() {
+      document.getElementById("csv-input").value = "bad_col_1,bad_col_2\n10,20\n";
+      submitUpload();
+    }
+
+    function askSample(q) {
+      document.getElementById("ask-input").value = q;
+      submitAsk();
+    }
+    document.getElementById("ask-input").addEventListener("keydown", (event) => {
+      if (event.key === "Enter") submitAsk();
+    });
+
+    async function submitAsk() {
+      const q = document.getElementById("ask-input").value.trim();
+      if (!q) return;
+      const result = document.getElementById("ask-result");
+      result.textContent = "Looking up evidence…";
+      const resp = await fetch("/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: q }),
+      }).catch(() => null);
+      const d = await resp?.json().catch(() => null);
+      if (!resp?.ok || !d) {
+        result.textContent = typeof d?.detail === "string" ? d.detail : "The analyst could not answer this request.";
+        return;
+      }
+      result.innerHTML = `
+        <div class="rec-card">
+          <div class="rec-top">
+            <span class="badge ${d.refused ? "b-refused" : "b-high"}">${d.refused ? "Refused" : "Answered"} · ${esc(d.mode ?? d.explainer_mode)}</span>
+            <span class="kpi-sub">request_id: ${esc(d.request_id)} • ${d.latency_ms} ms</span>
+          </div>
+          <div class="rec-finding">${esc(d.answer)}</div>
+          <div class="rec-meta"><strong>Sources</strong>
+            ${d.citations.length ? `<ul>${d.citations.map((c) => `<li><strong>${esc(c.source)}</strong> · ${esc(c.excerpt || c.id)}</li>`).join("")}</ul>` : "None"}
+          </div>
+          ${Object.keys(d.looked_up_numbers ?? {}).length ? `<details><summary>Values used</summary><pre>${esc(JSON.stringify(d.looked_up_numbers, null, 2))}</pre></details>` : ""}
+        </div>`;
+      refreshMetricsBadge();
+      refreshOps();
+    }
+
+    async function refreshOps() {
+      const [metrics, checks] = await Promise.all([
+        readJson("/metrics").catch(() => null),
+        readJson("/checks").catch(() => null),
+      ]);
+      document.getElementById("ops-summary").innerHTML = metrics ? [
+        ["Requests", fmtNum(metrics.requests_total)],
+        ["p95 latency", `${fmtNum(metrics.latency_ms.p95, 1)} ms`],
+        ["Client errors", fmtNum(metrics.errors_4xx)],
+        ["Server errors", fmtNum(metrics.errors_5xx)],
+      ].map(([label, value]) => `<div class="ops-stat"><span>${label}</span><strong>${value}</strong></div>`).join("") : "Service metrics are unavailable.";
+      document.getElementById("ops-json").textContent = JSON.stringify({
+        metrics,
+        phonepe_qoq_drift: checks?.phonepe_qoq_drift,
+        states_checked: checks?.state_subgroups.states_checked,
+      }, null, 2);
+      refreshMetricsBadge();
+    }
+
+    init();
+  </script>
+</body>
+</html>
