@@ -1,0 +1,7 @@
+month,segment,coverage,volume_mn,value_cr,avg_ticket_inr,row_type,source_file_url,volume_mn_prev_yoy,value_cr_prev_yoy,volume_yoy_growth,value_yoy_growth
+2026-11,Public Transport,"Transport services - Bus, Rail, Taxi and Airline",227.0638,8844.7022,389.52,segment,https://www.npci.org.in/uploads/Nov_26_9664abafc2.xlsx,224.2415,7421.6083,0.012585984307097411,0.19175006851277773
+2026-11,Government Services,Government payments and services,146.9709,15425.3829,1049.55,segment,https://www.npci.org.in/uploads/Nov_26_9664abafc2.xlsx,125.6117,12409.2164,0.17004148498905755,0.24305857862225702
+2026-11,Utility,"Utility Services - Water, Gas and Electricity",135.4976,22271.2104,1643.66,segment,https://www.npci.org.in/uploads/Nov_26_9664abafc2.xlsx,156.3369,22449.1584,-0.13329738532617705,-0.007926711408477581
+2026-11,Hospital,Hospitals and healthcare services,118.3341,15499.7,1309.83,segment,https://www.npci.org.in/uploads/Nov_26_9664abafc2.xlsx,98.5366,13146.5722,0.20091519293338717,0.17899173748119682
+2026-11,Education,Educational institutions and services,55.6327,17770.6221,3194.28,segment,https://www.npci.org.in/uploads/Nov_26_9664abafc2.xlsx,57.739,16750.7609,-0.036479675782400064,0.06088447003025393
+2026-11,Agriculture,Agriculture and allied services,27.8535,4561.1887,1637.56,segment,https://www.npci.org.in/uploads/Nov_26_9664abafc2.xlsx,22.8127,3786.3433,0.22096463811824119,0.20464214113918294
