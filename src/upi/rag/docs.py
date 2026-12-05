@@ -44,8 +44,9 @@ DEFINITIONS = {
     "logistic_regression": "Logistic regression turns a few numbers per customer (recency, frequency, spend) "
                            "into a probability between 0 and 1.",
     "mape": "MAPE is the average absolute percentage error: the typical size of a forecast's miss as a share of ",
-    "forecast": "The national UPI volume forecast extends the log trend and month-of-year pattern of NPCI's "
-                "all-India monthly volume 1 to 3 months ahead, with a range from past backtest errors.",
+    "forecast": "The national UPI volume forecast takes NPCI's latest all-India monthly volume and grows it by "
+                "each calendar month's growth a year earlier, 1 to 3 months ahead, with a range from past "
+                "backtest errors. It was chosen among 5 models on earlier months, then tested on later ones.",
 }
 
 EXTRA_LIMITS = [
@@ -53,7 +54,7 @@ EXTRA_LIMITS = [
     "No margins, competitor share or causal ROI: repeat rates show who returns, not what a campaign caused.",
     "NPCI categories are all-India only: category growth cannot be claimed inside a district.",
     "The repeat-purchase model ranks customers; it shows no campaign effect. The volume forecast extends "
-    "past trend and season; it cannot explain why volume moves.",
+    "recent growth and season; it cannot explain why volume moves.",
 ]
 
 # Plain-language phrasings for each row. The rows are written in analyst language

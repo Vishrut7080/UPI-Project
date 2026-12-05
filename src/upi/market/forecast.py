@@ -1,8 +1,14 @@
 
-"""All-India UPI volume forecast: log trend plus month-of-year, checked by a rolling-origin backtest.
+"""All-India UPI volume forecast: a model chosen on earlier months, checked by a rolling-origin backtest.
 
-Market track only: NPCI's national monthly series, joined to nothing else. It extends past trend and
+Market track only: NPCI's national monthly series, joined to nothing else. It extends recent growth and
 season; it does not explain why volume moves and makes no state, district or category forecast.
+
+Five candidate models are scored on 12 validation origins whose targets all fall on or before the first
+test origin; the one with the lowest validation MAPE is then scored on the 12 test origins and compared
+with the two baselines. Every candidate's validation and test MAPE is published, so the choice can be
+checked. The first model, one log trend plus month-of-year over all months, missed by about 40% because
+UPI growth has slowed since 2020; it stays in the candidate list.
 
 Month-of-year effects use the same year/cal_month split as national.py's seasonal index, but are
 estimated inside each training window: national.py's index uses a centred 12-month moving average
@@ -61,6 +67,19 @@ class HorizonScore(BaseModel):
         return self
 
 
+class ModelSelection(BaseModel):
+    window: str
+    chosen: str
+    validation_mape: dict[str, float]     # mean MAPE over horizons 1-3, used to choose
+    test_mape: dict[str, float]           # the same on the test origins, published for every candidate
+
+    @model_validator(mode="after")
+    def _chosen_is_the_validation_winner(self) -> Self:
+        if self.chosen != min(self.validation_mape, key=self.validation_mape.__getitem__):
+            raise ValueError("The chosen model must have the lowest validation MAPE.")
+        return self
+
+
 class ForecastPoint(BaseModel):
     month: str
     horizon: int
@@ -76,10 +95,13 @@ class VolumeForecastReport(BaseModel):
     series_end: str | None = None
     n_months: int | None = None
     backtest_window: str | None = None
+    model: str | None = None
+    model_selection: ModelSelection | None = None
     backtest: list[BacktestRow] = Field(default_factory=list)
     horizons: list[HorizonScore] = Field(default_factory=list)
     forecast: list[ForecastPoint] = Field(default_factory=list)
     sensitivity_start: str | None = None
+    sensitivity_model: str | None = None
     sensitivity_horizons: list[HorizonScore] = Field(default_factory=list)
     sensitivity_forecast: list[ForecastPoint] = Field(default_factory=list)
     beats_baseline: bool | None = None
@@ -94,6 +116,8 @@ class VolumeForecastReport(BaseModel):
                 raise ValueError("An unfitted forecast must not carry any numbers.")
         elif not self.horizons or self.beats_baseline != all(h.beats_baseline for h in self.horizons):
             raise ValueError("beats_baseline must follow from the MAPEs at every horizon.")
+        if self.model_selection is not None and self.model != self.model_selection.chosen:
+            raise ValueError("The forecast must use the model its own selection chose.")
         return self
 
 
@@ -115,20 +139,89 @@ def _design(t: np.ndarray, cal_month: np.ndarray) -> np.ndarray:
     return np.column_stack(cols)
 
 
-def forecast_from(s: pd.DataFrame, origin: int, horizon: int = HORIZON) -> np.ndarray:
-    """Fit on months 0..origin only, forecast the next `horizon` months."""
-    train = s.iloc[: origin + 1]
+def _trend_season(s: pd.DataFrame, origin: int, horizon: int, window: int | None = None) -> np.ndarray:
+    """Log trend plus month-of-year, fitted on months up to the origin (the last `window` of them, if set)."""
+    train = s.iloc[(0 if window is None else max(0, origin + 1 - window)): origin + 1]
     coef, *_ = np.linalg.lstsq(_design(train["t"].to_numpy(), train["cal_month"].to_numpy()),
                                np.log(train["volume_mn"].to_numpy()), rcond=None)
     t_new = int(train["t"].iloc[-1]) + np.arange(1, horizon + 1)
     return np.exp(_design(t_new, t_new % 12 + 1) @ coef)
 
 
+def _drift(s: pd.DataFrame, origin: int, horizon: int, months: int = 12) -> np.ndarray:
+    """The last value, grown at the average monthly log growth of the last `months` months."""
+    ly = np.log(s["volume_mn"].to_numpy()[: origin + 1])
+    growth = float(np.mean(np.diff(ly[-(months + 1):])))
+    return np.exp(ly[-1] + growth * np.arange(1, horizon + 1))
+
+
+def _seasonal_growth(s: pd.DataFrame, origin: int, horizon: int, years: int = 1) -> np.ndarray:
+    """The last value, grown each month ahead by that calendar month's growth over the last `years` years."""
+    ly = np.log(s["volume_mn"].to_numpy()[: origin + 1])
+    cal = s["cal_month"].to_numpy()[: origin + 1]
+    step, step_month = np.diff(ly), cal[1:]          # step[i]: growth into the month cal[i + 1]
+    level, out = ly[-1], []
+    for h in range(1, horizon + 1):
+        month = (int(cal[-1]) - 1 + h) % 12 + 1
+        level += float(np.mean(step[step_month == month][-years:]))
+        out.append(level)
+    return np.exp(np.array(out))
+
+
+# Candidates in order (a tie goes to the earlier one). Each sees only months up to its origin.
+CANDIDATES = {
+    "trend_season": ("log trend plus month-of-year, fitted on all months", _trend_season),
+    "trend_season_24m": ("log trend plus month-of-year, fitted on the last 24 months",
+                         lambda s, o, h: _trend_season(s, o, h, window=24)),
+    "drift_12m": ("last value grown at the average monthly growth of the last 12 months", _drift),
+    "seasonal_growth_1y": ("last value grown by each calendar month's growth a year earlier", _seasonal_growth),
+    "seasonal_growth_2y": ("last value grown by each calendar month's average growth over the last 2 years",
+                           lambda s, o, h: _seasonal_growth(s, o, h, years=2)),
+}
+
+
+def forecast_from(s: pd.DataFrame, origin: int, horizon: int = HORIZON, model: str = "trend_season") -> np.ndarray:
+    """Fit on months 0..origin only, forecast the next `horizon` months with one candidate model."""
+    return CANDIDATES[model][1](s, origin, horizon)
+
+
+def backtest_origins(n: int) -> list[int]:
+    return list(range(n - HORIZON - N_ORIGINS, n - HORIZON))
+
+
+def selection_origins(n: int) -> list[int]:
+    """The 12 origins before the test window whose targets all fall on or before the first test origin."""
+    first_test = n - HORIZON - N_ORIGINS
+    return list(range(first_test - HORIZON - N_ORIGINS + 1, first_test - HORIZON + 1))
+
+
+def _mean_mape(s: pd.DataFrame, model: str, origins: list[int]) -> float:
+    y = s["volume_mn"].to_numpy()
+    errors = []
+    for o in origins:
+        fc = forecast_from(s, o, model=model)
+        errors += [abs(y[o + h] - fc[h - 1]) / y[o + h] for h in range(1, HORIZON + 1)]
+    return round(float(np.mean(errors)), 4)
+
+
+def select_model(s: pd.DataFrame) -> ModelSelection:
+    """Choose on the validation origins only; report every candidate on the test origins as well."""
+    n, months = len(s), s["month"].tolist()
+    val, test = selection_origins(n), backtest_origins(n)
+    val_mape = {name: _mean_mape(s, name, val) for name in CANDIDATES}
+    return ModelSelection(
+        window=f"validation origins {months[val[0]]} to {months[val[-1]]}, targets to {months[val[-1] + HORIZON]}",
+        chosen=min(val_mape, key=val_mape.__getitem__),
+        validation_mape=val_mape,
+        test_mape={name: _mean_mape(s, name, test) for name in CANDIDATES},
+    )
+
+
 def _problem(s: pd.DataFrame) -> str | None:
-    need = MIN_TRAIN_MONTHS + N_ORIGINS + HORIZON - 1
+    need = MIN_TRAIN_MONTHS + 2 * N_ORIGINS + 2 * HORIZON - 1
     if len(s) < need:
         return (f"{len(s)} months; need at least {need} ({MIN_TRAIN_MONTHS} to train, then {N_ORIGINS} "
-                f"backtest origins {HORIZON} months ahead).")
+                f"validation and {N_ORIGINS} test origins, {HORIZON} months ahead).")
     if s["volume_mn"].isna().any() or (s["volume_mn"] <= 0).any():
         return "Volume has blanks or non-positive values; they are not filled in."
     if (s["t"].diff().dropna() != 1).any():
@@ -144,14 +237,14 @@ def _mae(actual: np.ndarray, fc: np.ndarray) -> float:
     return round(float(np.mean(np.abs(actual - fc))), 2)
 
 
-def _evaluate(s: pd.DataFrame):
+def _evaluate(s: pd.DataFrame, model: str):
     y = s["volume_mn"].to_numpy()
     months = s["month"].tolist()
     n = len(s)
-    origins = list(range(n - HORIZON - N_ORIGINS, n - HORIZON))
+    origins = backtest_origins(n)
     rows: list[BacktestRow] = []
     for o in origins:
-        fc = forecast_from(s, o)
+        fc = forecast_from(s, o, model=model)
         for h in range(1, HORIZON + 1):
             tgt = o + h
             rows.append(BacktestRow(
@@ -174,7 +267,7 @@ def _evaluate(s: pd.DataFrame):
         ))
         errors[h] = a / fm - 1
     last = n - 1
-    fc = forecast_from(s, last)
+    fc = forecast_from(s, last, model=model)
     points = []
     for h in range(1, HORIZON + 1):
         lo, hi = np.percentile(errors[h], [10, 90])
@@ -191,15 +284,19 @@ def fit_volume_forecast(nat_df: pd.DataFrame) -> VolumeForecastReport:
     problem = _problem(s)
     if problem:
         return VolumeForecastReport(fitted=False, reason=problem)
-    rows, scores, points, window = _evaluate(s)
+    selection = select_model(s)
+    rows, scores, points, window = _evaluate(s, selection.chosen)
     sens = s[s["month"] >= SENSITIVITY_START].reset_index(drop=True)
-    sens_scores, sens_points = [], []
+    sens_model, sens_scores, sens_points = None, [], []
     if _problem(sens) is None:
-        _, sens_scores, sens_points, _ = _evaluate(sens)
+        sens_model = select_model(sens).chosen
+        _, sens_scores, sens_points, _ = _evaluate(sens, sens_model)
     return VolumeForecastReport(
         fitted=True, series_start=months_first(s), series_end=str(s["month"].iloc[-1]), n_months=len(s),
-        backtest_window=window, backtest=rows, horizons=scores, forecast=points,
-        sensitivity_start=SENSITIVITY_START, sensitivity_horizons=sens_scores, sensitivity_forecast=sens_points,
+        backtest_window=window, model=selection.chosen, model_selection=selection,
+        backtest=rows, horizons=scores, forecast=points,
+        sensitivity_start=SENSITIVITY_START, sensitivity_model=sens_model,
+        sensitivity_horizons=sens_scores, sensitivity_forecast=sens_points,
         beats_baseline=all(h.beats_baseline for h in scores), caveat=caveat_for(len(s)),
     )
 
@@ -209,14 +306,15 @@ def months_first(s: pd.DataFrame) -> str:
 
 
 def backtest_uses_only_past(nat_df: pd.DataFrame) -> bool:
-    """Multiply every month after each origin by 10: that origin's forecast must not change."""
+    """Multiply every month after each origin by 10: no candidate's forecast from that origin may change."""
     s = prepare_series(nat_df)
     n = len(s)
-    for o in range(max(0, n - HORIZON - N_ORIGINS), n - HORIZON):
+    for o in [o for o in selection_origins(n) + backtest_origins(n) if o >= 0]:
         changed = s.copy()
         changed.loc[o + 1:, "volume_mn"] *= 10
-        if not np.allclose(forecast_from(s, o), forecast_from(changed, o)):
-            return False
+        for model in CANDIDATES:
+            if not np.allclose(forecast_from(s, o, model=model), forecast_from(changed, o, model=model)):
+                return False
     return True
 
 
@@ -227,15 +325,21 @@ def forecast_recommendation(report: VolumeForecastReport) -> Recommendation:
     lv = round(sum(h.mape_last_value for h in report.horizons) / k, 4)
     backtest = (f"over {N_ORIGINS} backtest origins it missed by {model:.1%} on average 1 to {HORIZON} months "
                 f"ahead, against {sn:.1%} for same month last year and {lv:.1%} for last value carried forward")
+    sel = report.model_selection
+    label = CANDIDATES[report.model][0] if report.model in CANDIDATES else "a trend-plus-season regression"
+    chosen = ""
+    if sel is not None:
+        chosen = (f" It was chosen among {len(sel.validation_mape)} models on earlier months only; the first model "
+                  f"(one trend over all months) missed by {sel.test_mape['trend_season']:.1%} because growth slowed.")
     if report.beats_baseline:
         nxt = report.forecast[0]
-        finding = (f"A trend-plus-season model forecasts {nxt.month} national UPI volume at "
-                   f"{nxt.volume_mn:,.0f} mn; {backtest}.")
+        finding = (f"The forecast ({label}) puts {nxt.month} national UPI volume at {nxt.volume_mn:,.0f} mn "
+                   f"(range {nxt.low_mn:,.0f} to {nxt.high_mn:,.0f} mn); {backtest}.{chosen}")
         action = ("Plan merchant capacity and festive budgets on the forecast range, not the single number, "
                   "and recheck it each month when NPCI publishes.")
     else:
-        finding = (f"A trend-plus-season regression on national UPI volume did not beat simple baselines: "
-                   f"{backtest}, so its forecast is not used.")
+        finding = (f"The forecast ({label}) did not beat simple baselines on national UPI volume: "
+                   f"{backtest}, so its forecast is not used.{chosen}")
         action = ("Do not plan on this model's forecast; use the latest NPCI monthly volume as the short-term "
                   "reference and recheck each month.")
     return Recommendation(
