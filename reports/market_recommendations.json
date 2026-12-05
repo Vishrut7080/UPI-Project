@@ -65,7 +65,7 @@
     "caveat": "NPCI MCC statistics are published at All-India level only and cannot be disaggregated to individual districts."
   },
   {
-    "finding": "The forecast (last value grown by each calendar month's growth a year earlier) puts 2026-12 national UPI volume at 26,125 mn (range 25,527 to 26,370 mn); over 12 backtest origins it missed by 1.8% on average 1 to 3 months ahead, against 19.9% for same month last year and 4.3% for last value carried forward. It was chosen among 5 models on earlier months only; the first model (one trend over all months) missed by 42.1% because growth slowed.",
+    "finding": "The forecast (last value grown by each calendar month's growth a year earlier) puts 2026-12 national UPI volume at 26,125 mn (range 25,527 to 26,370 mn); over 12 backtest origins it missed by 1.8% on average 1 to 3 months ahead, against 19.9% for same month last year and 4.3% for last value carried forward. It was chosen among 8 models on earlier months only; the first model (one trend over all months) missed by 42.1% because growth slowed.",
     "source": "npci",
     "track": "market",
     "period": "backtest origins 2025-09 to 2026-08, targets to 2026-11",

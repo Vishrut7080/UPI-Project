@@ -14,14 +14,20 @@
       "trend_season_24m": 0.0462,
       "drift_12m": 0.0411,
       "seasonal_growth_1y": 0.0208,
-      "seasonal_growth_2y": 0.0236
+      "seasonal_growth_2y": 0.0236,
+      "seasonal_growth_3y": 0.0338,
+      "holt_damped": 0.032,
+      "ar_growth": 0.0331
     },
     "test_mape": {
       "trend_season": 0.4207,
       "trend_season_24m": 0.0318,
       "drift_12m": 0.0304,
       "seasonal_growth_1y": 0.0184,
-      "seasonal_growth_2y": 0.0202
+      "seasonal_growth_2y": 0.0202,
+      "seasonal_growth_3y": 0.026,
+      "holt_damped": 0.0247,
+      "ar_growth": 0.0272
     }
   },
   "backtest": [
@@ -460,6 +466,56 @@
       "volume_mn": 24627.09,
       "low_mn": 23626.03,
       "high_mn": 24895.78
+    }
+  ],
+  "walk_forward": [
+    {
+      "as_of": "2026-06",
+      "chosen": "holt_damped",
+      "mape_model": 0.0245,
+      "mape_last_value": 0.0453,
+      "mape_seasonal_naive": 0.2226,
+      "beats_baseline": true
+    },
+    {
+      "as_of": "2026-07",
+      "chosen": "seasonal_growth_1y",
+      "mape_model": 0.0232,
+      "mape_last_value": 0.0442,
+      "mape_seasonal_naive": 0.2174,
+      "beats_baseline": true
+    },
+    {
+      "as_of": "2026-08",
+      "chosen": "seasonal_growth_1y",
+      "mape_model": 0.0237,
+      "mape_last_value": 0.0434,
+      "mape_seasonal_naive": 0.2117,
+      "beats_baseline": true
+    },
+    {
+      "as_of": "2026-09",
+      "chosen": "seasonal_growth_1y",
+      "mape_model": 0.0235,
+      "mape_last_value": 0.0426,
+      "mape_seasonal_naive": 0.2061,
+      "beats_baseline": true
+    },
+    {
+      "as_of": "2026-10",
+      "chosen": "seasonal_growth_1y",
+      "mape_model": 0.0209,
+      "mape_last_value": 0.0433,
+      "mape_seasonal_naive": 0.2025,
+      "beats_baseline": true
+    },
+    {
+      "as_of": "2026-11",
+      "chosen": "seasonal_growth_1y",
+      "mape_model": 0.0184,
+      "mape_last_value": 0.0431,
+      "mape_seasonal_naive": 0.1988,
+      "beats_baseline": true
     }
   ],
   "beats_baseline": true,
