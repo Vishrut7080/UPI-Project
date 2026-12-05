@@ -131,3 +131,25 @@ def test_latency_is_also_reported_for_answered_questions_only(monkeypatch):
     entry = report["engines"][0]
     assert entry["repeat"]["latency_ms_answered_all_runs"]["n"] == 2
     assert "latency_samples_answered_ms" not in entry
+
+
+def test_cloud_engine_counts_a_gemini_repair_that_recovers(monkeypatch):
+    from src.upi.rag import gemini
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    replies = iter(["The average ticket is INR 1,350.50.", GOOD])   # 1st has no citation, the repair is good
+    calls = []
+
+    def respond(request, *, timeout):
+        calls.append(request)
+        body = {"candidates": [{"finishReason": "STOP", "content": {"parts": [{"text": next(replies)}]}}],
+                "usageMetadata": {}}
+        return io.BytesIO(json.dumps(body).encode())
+
+    monkeypatch.setattr(gemini, "urlopen", respond)
+    result = ee.evaluate_engine(_explainer(), CASES, "cloud")
+    assert len(calls) == 2                            # the eval runs with repair on, as /ask does
+    assert result["model_answers"] == 1
+    assert result["retries"] == 1 and result["recovered_by_retry"] == 1
+    assert result["fallbacks_by_reason"] == {}
+    assert ee.harness_holds(result)

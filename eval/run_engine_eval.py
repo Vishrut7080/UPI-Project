@@ -2,11 +2,12 @@
 
 Runs every golden case in eval/rag_cases.jsonl through each answer engine (template, local,
 cloud) and reports, side by side: refusal accuracy, how often the model's own answer was used,
-fallbacks by reason, retries and answers recovered by a retry, whether the final answer cites an
+fallbacks by reason, retries and answers recovered by a retry (local retry loop or Gemini repair), whether the final answer cites an
 expected source, p50/p95 latency (answered questions only) and cost.
 
 An engine that is not configured is reported as skipped, with the reason; no numbers are filled in
-for it. The cloud engine makes paid Gemini calls (one per answerable case).
+for it. The cloud engine makes paid Gemini calls (one per answerable case, two when a repair is needed).
+Every engine runs with repair on, exactly as /ask runs it.
 
 Models are not perfectly consistent, so --runs N repeats every engine N times and reports the
 min, max and mean of each measure (the template engine has no model, so its range is zero).
@@ -108,6 +109,10 @@ def captured_events() -> Iterator[list[dict[str, Any]]]:
         logger.setLevel(level)
 
 
+# A second attempt after a failed check: the local loop logs local_retry, Gemini repair logs gemini_repair_started.
+RETRY_EVENTS = {"local_retry", "gemini_repair_started"}
+
+
 def evaluate_engine(explainer: Explainer, cases: list[dict[str, Any]], engine: str) -> dict[str, Any]:
     """Run every case through one engine and score the harness and the loop together."""
     rows, latencies, cost = [], [], 0.0
@@ -115,7 +120,8 @@ def evaluate_engine(explainer: Explainer, cases: list[dict[str, Any]], engine: s
         for i, case in enumerate(cases):
             request_id = f"eval-{engine}-{i}"
             t0 = time.perf_counter()
-            ans = explainer.answer(case["question"], request_id=request_id, hosted=True, engine=engine)
+            ans = explainer.answer(case["question"], request_id=request_id, hosted=True, engine=engine,
+                                  repair=True)
             ms = (time.perf_counter() - t0) * 1000.0
             latencies.append(ms)
             cost += ans.cost_usd
@@ -130,9 +136,10 @@ def evaluate_engine(explainer: Explainer, cases: list[dict[str, Any]], engine: s
                 "mode": ans.mode,
                 "expected_cited": bool(expected) and any(f"[{e}]" in ans.text for e in expected),
                 "fallback_reasons": [e["reason"] for e in mine if e.get("event", "").endswith("_fallback")],
-                "retries": sum(e.get("event") == "local_retry" for e in mine),
+                "retries": sum(e.get("event") in RETRY_EVENTS for e in mine),
                 "recovered_by_retry": any(
-                    e.get("event") == "local_generation" and e.get("attempts", 1) > 1 for e in mine
+                    (e.get("event") == "local_generation" and e.get("attempts", 1) > 1)
+                    or e.get("event") == "gemini_repair_succeeded" for e in mine
                 ),
                 "caveats_enforced": len(ans.caveats_enforced),
                 "latency_ms": round(ms, 2),
