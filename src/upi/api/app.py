@@ -16,6 +16,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
+from src.upi.clean.report_text import plain_quality_notes
 from src.upi.clean.uci import clean_transactions
 from src.upi.customer.cohorts import cohort_retention
 from src.upi.customer.metrics import default_cutoff, rfm_table
@@ -147,6 +148,8 @@ class UploadResponse(BaseModel):
     source: Literal["merchant_upload"]
     currency: Literal["INR"]
     data_quality_report: dict[str, Any]
+    # The same report in plain sentences for a shop owner: what we used, what we ignored and how to fix it.
+    data_quality_notes: list[str] = Field(default_factory=list)
     recommendations: list[Recommendation]
     row_ids: list[str]
 
@@ -705,6 +708,7 @@ def create_app(data_dir: Path | None = None, reports_dir: Path | None = None) ->
             source="merchant_upload",
             currency="INR",
             data_quality_report=report,
+            data_quality_notes=plain_quality_notes(report),
             recommendations=rows,
             row_ids=row_ids,
         )
