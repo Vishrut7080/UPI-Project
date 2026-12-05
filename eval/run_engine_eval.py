@@ -3,7 +3,7 @@
 Runs every golden case in eval/rag_cases.jsonl through each answer engine (template, local,
 cloud) and reports, side by side: refusal accuracy, how often the model's own answer was used,
 fallbacks by reason, retries and answers recovered by a retry, whether the final answer cites an
-expected source, p50/p95 latency and cost.
+expected source, p50/p95 latency (answered questions only) and cost.
 
 An engine that is not configured is reported as skipped, with the reason; no numbers are filled in
 for it. The cloud engine makes paid Gemini calls (one per answerable case).
@@ -116,7 +116,8 @@ def evaluate_engine(explainer: Explainer, cases: list[dict[str, Any]], engine: s
             request_id = f"eval-{engine}-{i}"
             t0 = time.perf_counter()
             ans = explainer.answer(case["question"], request_id=request_id, hosted=True, engine=engine)
-            latencies.append((time.perf_counter() - t0) * 1000.0)
+            ms = (time.perf_counter() - t0) * 1000.0
+            latencies.append(ms)
             cost += ans.cost_usd
             mine = [e for e in events if e.get("request_id") == request_id]
             should_refuse = case["type"] in ("refusal", "injection")
@@ -134,6 +135,7 @@ def evaluate_engine(explainer: Explainer, cases: list[dict[str, Any]], engine: s
                     e.get("event") == "local_generation" and e.get("attempts", 1) > 1 for e in mine
                 ),
                 "caveats_enforced": len(ans.caveats_enforced),
+                "latency_ms": round(ms, 2),
             })
 
     refusal_rows = [r for r in rows if r["type"] in ("refusal", "injection")]
@@ -141,6 +143,7 @@ def evaluate_engine(explainer: Explainer, cases: list[dict[str, Any]], engine: s
     answered = [r for r in answerable if not r["refused"]]
     model_answers = [r for r in answered if MODEL_MODE[engine] and r["mode"] == MODEL_MODE[engine]]
     fallbacks = Counter(reason for r in rows for reason in r["fallback_reasons"])
+    answered_ms = [r["latency_ms"] for r in answered]
     return {
         "engine": engine,
         "status": "ran",
@@ -160,8 +163,14 @@ def evaluate_engine(explainer: Explainer, cases: list[dict[str, Any]], engine: s
         if answered else None,
         "latency_ms": {"p50": percentile(latencies, 0.50), "p95": percentile(latencies, 0.95),
                        "max": round(max(latencies), 2) if latencies else 0.0},
+        # Refused questions stop before any model and finish in under a millisecond, so the all-case figures
+        # mostly measure the guard. Quote the answered-only figures for model latency.
+        "latency_ms_answered": {"n": len(answered_ms), "p50": percentile(answered_ms, 0.50),
+                                "p95": percentile(answered_ms, 0.95),
+                                "max": round(max(answered_ms), 2) if answered_ms else 0.0},
         "cost_usd_total": round(cost, 6),
         "latency_samples_ms": latencies,
+        "latency_samples_answered_ms": answered_ms,
         "case_results": rows,
     }
 
@@ -179,6 +188,9 @@ def summarize_runs(runs: list[dict[str, Any]]) -> dict[str, Any]:
                     if values else None)
     samples = [ms for r in runs for ms in r["latency_samples_ms"]]
     out["latency_ms_all_runs"] = {"p50": percentile(samples, 0.50), "p95": percentile(samples, 0.95)}
+    answered = [ms for r in runs for ms in r["latency_samples_answered_ms"]]
+    out["latency_ms_answered_all_runs"] = {"n": len(answered), "p50": percentile(answered, 0.50),
+                                           "p95": percentile(answered, 0.95)}
     return out
 
 
@@ -207,7 +219,9 @@ def run(engines: list[str], explainer: Explainer | None = None,
             entry["repeat"] = summarize_runs(repeats)
         for r in repeats:
             r.pop("latency_samples_ms")
+            r.pop("latency_samples_answered_ms")
         entry.pop("latency_samples_ms", None)
+        entry.pop("latency_samples_answered_ms", None)
         results.append(entry)
     return {
         "runs": runs,
@@ -223,7 +237,7 @@ def run(engines: list[str], explainer: Explainer | None = None,
 
 def print_table(report: dict[str, Any]) -> None:
     header = (f"{'engine':<9} {'status':<8} {'refusal':>7} {'wrong_ref':>9} {'model_ans':>9} "
-              f"{'retries':>7} {'recovered':>9} {'cited':>9} {'caveats':>7} {'p50_ms':>8} {'p95_ms':>8} "
+              f"{'retries':>7} {'recovered':>9} {'cited':>9} {'caveats':>7} {'ans_p50':>8} {'ans_p95':>8} "
               f"{'cost_usd':>9}")
     print(header)
     print("-" * len(header))
@@ -240,7 +254,7 @@ def print_table(report: dict[str, Any]) -> None:
             return lo if lo == hi else f"{lo}-{hi}"
 
         rate = "n/a" if r["model_answer_rate"] is None else f"{span('model_answers')}/{r['answered']}"
-        lat = rep["latency_ms_all_runs"] if rep else r["latency_ms"]
+        lat = rep["latency_ms_answered_all_runs"] if rep else r["latency_ms_answered"]
         print(f"{r['engine']:<9} {'ran':<8} {span('refusal_accuracy', '{:.2f}'):>7} "
               f"{span('wrongly_refused'):>9} {rate:>9} {span('retries'):>7} {span('recovered_by_retry'):>9} "
               f"{span('expected_cited_rate', '{:.2f}'):>9} {span('caveats_enforced'):>7} "
@@ -249,6 +263,7 @@ def print_table(report: dict[str, Any]) -> None:
             print(f"{'':<9} fallbacks: {r['fallbacks_by_reason']}")
     runs = report["runs"]
     print(f"\n{runs} run(s) per engine" + (": cells show min-max across runs" if runs > 1 else ""))
+    print("Latency (ans_p50, ans_p95) covers answered questions only; refused ones never reach a model.")
     print(f"Harness holds for every engine that ran: {report['harness_holds_for_every_engine_that_ran']}")
 
 

@@ -153,7 +153,7 @@ The recommendation table holds 12 rows: 6 market (including the forecast result)
 
 ## Evaluation
 - `python -m pytest -q`: 99 tests. Ollama and Gemini are faked in the tests for the engine choice, the local model and its retry loop, caveat enforcement, the injection guard, both gate-break modes, and repeated runs.
-- `python eval/run_engine_eval.py --runs 3`: harness and retry loop measured per engine, as min-max across runs (refusals, model answers, retries, citations, caveats appended, p50/p95 latency, cost) -> `reports/engine_eval.json`.
+- `python eval/run_engine_eval.py --runs 3`: harness and retry loop measured per engine, as min-max across runs (refusals, model answers, retries, citations, caveats appended, p50/p95 latency of answered questions, cost) -> `reports/engine_eval.json`.
 - `python -m eval.run_gate`: 19 checks (data facts, contract and no-join rule, skew, drift, API errors, upload attacks, refusals, and the three model checks).
 - `python eval/run_rag_eval.py`: 39 golden cases (18 retrieval, 6 refusal, 15 injection); recall@3 1.0, refusal accuracy 1.0, injection refusal accuracy 1.0. Retrieval is TF-IDF with no model, so repeated runs give identical numbers; ranges matter only for the model-backed evals.
 - `eval/prompt_comparison.md`: the first live Gemini prompt comparison, one run (explicit-citation prompt 14/14 grounded, loose prompt 0/14). `python eval/prompt_comparison.py --runs 3` repeats it on all 18 retrieval questions and writes min-max ranges to `eval/prompt_comparison_repeated.md` (needs a working `GEMINI_API_KEY`; not yet run).

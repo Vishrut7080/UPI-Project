@@ -118,3 +118,16 @@ def test_a_harness_failure_in_any_repeated_run_is_reported():
               "repeat": {"refusal_accuracy": {"min": 0.9, "max": 1, "mean": 0.95},
                          "wrongly_refused": {"min": 0, "max": 0, "mean": 0}}}
     assert not ee.harness_holds(result)
+
+
+def test_latency_is_also_reported_for_answered_questions_only(monkeypatch):
+    monkeypatch.setenv("OLLAMA_MODEL", "llama3.2:3b")
+    _fake_ollama(monkeypatch, [GOOD])
+    result = ee.evaluate_engine(_explainer(), CASES, "local")
+    answered_ms = [r["latency_ms"] for r in result["case_results"] if r["type"] == "retrieval"]
+    assert result["latency_ms_answered"]["n"] == 1      # the 2 refusals are left out
+    assert result["latency_ms_answered"]["p50"] == ee.percentile(answered_ms, 0.50)
+    report = ee.run(["local"], explainer=_explainer(), cases=CASES, runs=2)
+    entry = report["engines"][0]
+    assert entry["repeat"]["latency_ms_answered_all_runs"]["n"] == 2
+    assert "latency_samples_answered_ms" not in entry
