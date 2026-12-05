@@ -39,7 +39,7 @@
       "id": "RULE-01",
       "kind": "rule",
       "passed": true,
-      "detail": "validated 10 recommendations with strict track separation"
+      "detail": "validated 12 recommendations with strict track separation"
     },
     {
       "id": "RULE-02",

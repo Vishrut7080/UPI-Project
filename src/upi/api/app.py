@@ -19,7 +19,7 @@ from src.upi.clean.uci import clean_transactions
 from src.upi.customer.cohorts import cohort_retention
 from src.upi.customer.metrics import default_cutoff, rfm_table
 from src.upi.customer.pairs import top_pairs
-from src.upi.customer.pipeline import run_customer_pipeline
+from src.upi.customer.pipeline import repeat_model_row, run_customer_pipeline
 from src.upi.customer.repeat import repeat_by_segment
 from src.upi.customer.segments import assign_segments
 from src.upi.market import run_market_pipeline
@@ -210,6 +210,9 @@ class AppState:
         cohorts = cohort_retention(df)
         pairs = top_pairs(df, n=5)
         recs = run_customer_pipeline(df, source="uci", currency="GBP")
+        model_row = repeat_model_row(df)
+        if model_row is not None:
+            recs.append(model_row)
         self._uci_summary = {
             "cutoff_date": f"{cutoff:%Y-%m-%d}",
             "summary": summary,
@@ -237,7 +240,7 @@ class AppState:
         if pq_path.exists():
             uci, _ = self.get_uci_summary()
             rows.extend(uci["recommendations"])
-        table = RecommendationTable(rows=rows[:10])
+        table = RecommendationTable(rows=rows)
         self._recs = table.rows
         return self._recs, False
 
