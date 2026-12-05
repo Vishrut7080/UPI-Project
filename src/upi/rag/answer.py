@@ -7,11 +7,13 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 from functools import lru_cache
 from typing import Any, Literal
 
 from pydantic import BaseModel
 
+from src.upi.rag import local
 from src.upi.rag.docs import Doc, build_corpus
 from src.upi.rag.gemini import generate
 from src.upi.rag.guard import MAX_CONTEXT_TOKENS, MAX_DOCS, MIN_RETRIEVAL_SCORE, estimate_tokens, pre_check
@@ -46,7 +48,7 @@ class Answer(BaseModel):
     looked_up_numbers: dict[str, dict[str, Any]] = {}
     refused: bool = False
     reason: str = ""
-    mode: Literal["template", "llm"] = "template"
+    mode: Literal["template", "llm", "local"] = "template"
     context_tokens: int = 0
     cost_usd: float = 0.0
 
@@ -57,7 +59,8 @@ class Explainer:
         self.retriever = Retriever(build_corpus(table))
 
     def answer(
-        self, question: str, k: int = MAX_DOCS, request_id: str = "-", *, hosted: bool = False
+        self, question: str, k: int = MAX_DOCS, request_id: str = "-", *, hosted: bool = False,
+        engine: str = "auto",
     ) -> Answer:
         reason = pre_check(question)
         if reason:
@@ -91,11 +94,17 @@ class Explainer:
         if not parts:
             return self._refuse(question, "the answer would exceed the per-request cost cap")
 
-        generated, cost = (
-            generate(question, parts, {c.id for c in citations}, request_id=request_id)
-            if hosted else (None, 0.0)
-        )
-        mode = "llm" if generated else "template"
+        ids = {c.id for c in citations}
+        has_key = bool(os.getenv("GEMINI_API_KEY", "").strip())
+        use_cloud = hosted and (engine == "cloud" or (engine == "auto" and has_key))
+        use_local = hosted and (engine == "local" or (engine == "auto" and not has_key and local.enabled()))
+        generated, cost, mode = None, 0.0, "template"
+        if use_cloud:
+            generated, cost = generate(question, parts, ids, request_id=request_id)
+            mode = "llm" if generated else "template"
+        elif use_local:
+            generated, cost = local.generate(question, parts, ids, request_id=request_id)
+            mode = "local" if generated else "template"
         _log("rag_citations", request_id, citation_ids=[c.id for c in citations],
              context_tokens=used, cost_usd=cost, mode=mode)
         return Answer(question=question, text=generated or "\n".join(parts), citations=citations,
@@ -129,9 +138,9 @@ def default_explainer() -> Explainer:
     return Explainer(default_table())
 
 
-def answer(question: str, *, request_id: str = "-") -> dict[str, Any]:
+def answer(question: str, *, request_id: str = "-", engine: str = "auto") -> dict[str, Any]:
     """Contract agreed with Garima for src/upi/api/app.py: a plain dict."""
-    result = default_explainer().answer(question, request_id=request_id, hosted=True)
+    result = default_explainer().answer(question, request_id=request_id, hosted=True, engine=engine)
     return {
         "answer": result.text,
         "citations": [{"id": c.id, "source": c.source, "excerpt": c.excerpt} for c in result.citations],

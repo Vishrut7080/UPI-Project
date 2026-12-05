@@ -145,6 +145,7 @@ class UploadResponse(BaseModel):
 
 class AskRequest(BaseModel):
     question: str = Field(min_length=1, max_length=1000)
+    engine: Literal["auto", "cloud", "local", "template"] = "auto"
 
 
 class CitationItem(BaseModel):
@@ -159,7 +160,7 @@ class AskResponse(BaseModel):
     citations: list[CitationItem]
     looked_up_numbers: dict[str, Any]
     refused: bool
-    mode: Literal["template", "llm"]
+    mode: Literal["template", "llm", "local"]
     cost_usd: float
     latency_ms: float
 
@@ -350,6 +351,7 @@ def _call_explainer(
     request_id: str,
     market: dict[str, Any],
     recs: list[Recommendation],
+    engine: str = "auto",
 ) -> tuple[AskResponse, float, list[str]]:
     t0 = time.perf_counter()
     try:
@@ -370,10 +372,12 @@ def _call_explainer(
         return resp, 0.0, row_ids
 
     sig = inspect.signature(rag_answer)
+    kwargs: dict[str, Any] = {}
     if "request_id" in sig.parameters:
-        raw = rag_answer(question, request_id=request_id)
-    else:
-        raw = rag_answer(question)
+        kwargs["request_id"] = request_id
+    if "engine" in sig.parameters:
+        kwargs["engine"] = engine
+    raw = rag_answer(question, **kwargs)
     lat_ms = round((time.perf_counter() - t0) * 1000.0, 2)
 
     if isinstance(raw, str):
@@ -706,6 +710,7 @@ def create_app(data_dir: Path | None = None, reports_dir: Path | None = None) ->
             request_id=request.state.request_id,
             market=market,
             recs=recs,
+            engine=body.engine,
         )
         request.state.cost_usd = cost_usd
         request.state.row_ids = row_ids
