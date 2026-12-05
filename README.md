@@ -60,6 +60,22 @@ only retrieved IDs and use only numbers from the evidence; otherwise it falls ba
 - Sovereignty here means the data stays on the device. The model weights are not Indian-built and the prompts are
   English only; `OLLAMA_MODEL` accepts any model Ollama can run.
 
+**Measuring the harness and the loop together.** `python eval/run_engine_eval.py` (or `make engine-eval`)
+runs all 30 golden cases through each engine and writes `reports/engine_eval.json`:
+
+| Column | Meaning |
+|---|---|
+| `refusal` / `wrong_ref` | refusal and injection cases refused / answerable cases wrongly refused: the harness must hold for every engine |
+| `model_ans` | answers where the model's own text passed the checks (the rest fell back to the template) |
+| `retries` / `recovered` | local retries used / answers that passed only after a retry (the loop's measured benefit) |
+| `cited` | final answers that cite an expected source |
+| `p50_ms` / `p95_ms` / `cost_usd` | latency and cost per engine |
+
+Engines that are not configured are reported as skipped with the reason, never scored. The cloud engine makes
+one paid Gemini call per answerable case. The committed report was produced without Ollama or a Gemini key, so
+only `template` ran; rerun with `OLLAMA_MODEL` and/or `GEMINI_API_KEY` set to measure the other engines.
+The script exits 1 if any engine that ran broke a refusal or wrongly refused.
+
 `make gate` runs the API/data evaluation (19 checks) and the retrieval evaluation. It reads
 `reports/customer_model.json`, `reports/model_comparison.json` and `reports/volume_forecast.json`,
 so run the three model commands below first in a fresh clone. Run it without
@@ -123,7 +139,8 @@ Folders: `src/upi/` code, `scripts/` runnable helpers, `data/SOURCES.md` source 
 The recommendation table holds 12 rows: 6 market (including the forecast result) and 6 customer (including the repeat model). The gate checks that these reports are truthful (MODEL-01, MODEL-02, FCST-01); it does not require a model to win, so an honest negative result still passes.
 
 ## Evaluation
-- `python -m pytest -q`: 62 tests (18 cover the engine choice, the local model, its retry loop and the loopback-only host check, with Ollama faked).
+- `python -m pytest -q`: 68 tests (18 cover the engine choice, the local model, its retry loop and the loopback-only host check; 6 cover the engine eval; Ollama is faked).
+- `python eval/run_engine_eval.py`: harness and retry loop measured per engine (refusals, model answers, retries, citations, p50/p95 latency, cost) -> `reports/engine_eval.json`.
 - `python -m eval.run_gate`: 19 checks (data facts, contract and no-join rule, skew, drift, API errors, upload attacks, refusals, and the three model checks).
 - `python eval/run_rag_eval.py`: 30 golden cases; recall@3 1.0, refusal accuracy 1.0, injection refusal accuracy 1.0.
 - `eval/prompt_comparison.md`: live Gemini prompt comparison (explicit-citation prompt 14/14 grounded, loose prompt 0/14).
