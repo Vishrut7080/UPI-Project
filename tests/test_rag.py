@@ -2,10 +2,14 @@ import io
 import json
 from urllib.error import HTTPError
 
+from fastapi.testclient import TestClient
+
+from src.upi.api.app import create_app
 from src.upi.rag import gemini
 from src.upi.rag.answer import Explainer
 from src.upi.rag.table import lookup
 from src.upi.schema import Recommendation, RecommendationTable
+from src.upi.telemetry import metrics_store
 
 
 def _table() -> RecommendationTable:
@@ -95,6 +99,78 @@ def test_gemini_logs_http_failure_without_response_body(monkeypatch):
         "event": "gemini_fallback", "request_id": "http-test", "reason": "http_error",
         "model": gemini.MODEL, "status": 400,
     }]
+
+
+def _gemini_response(text):
+    payload = {
+        "candidates": [{"finishReason": "STOP", "content": {"parts": [{"text": text}]}}],
+        "usageMetadata": {"promptTokenCount": 100, "candidatesTokenCount": 20},
+    }
+    return io.BytesIO(json.dumps(payload).encode())
+
+
+def test_ask_repairs_missing_citation_and_records_both_costs(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(gemini, "MODEL", "gemini-3.5-flash-lite")
+    citation = "rec:national_avg_ticket_inr"
+    answer = f"The average UPI ticket was INR 1,259.53. [{citation}]"
+    responses = iter(["The average UPI ticket was INR 1,259.53.", answer])
+    calls, events = [], []
+
+    def respond(request, *, timeout):
+        calls.append((json.loads(request.data), timeout))
+        return _gemini_response(next(responses))
+
+    monkeypatch.setattr(gemini, "urlopen", respond)
+    monkeypatch.setattr(gemini.logger, "info", lambda line: events.append(json.loads(line)))
+    metrics_store.reset()
+    with TestClient(create_app()) as client:
+        response = client.post("/ask", json={"question": "How has the average UPI ticket size changed?"})
+        response.raise_for_status()
+        body = response.json()
+        assert body["mode"] == "llm"
+        assert body["answer"] == answer
+        assert body["cost_usd"] == 0.00016
+        assert client.get("/metrics").json()["estimated_cost_usd_total"] == 0.00016
+
+    first, second = calls
+    assert first[0]["contents"] == second[0]["contents"]
+    assert "previous attempt omitted citations" in second[0]["systemInstruction"]["parts"][0]["text"]
+    assert 0 < second[1] <= first[1]
+    assert [(event["event"], event["request_id"]) for event in events] == [
+        ("gemini_repair_started", response.headers["X-Request-ID"]),
+        ("gemini_repair_succeeded", response.headers["X-Request-ID"]),
+    ]
+
+
+def test_failed_repair_falls_back_after_two_calls(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(gemini, "MODEL", "gemini-3.5-flash-lite")
+    attempts = []
+
+    def respond(request, *, timeout):
+        attempts.append(request)
+        return _gemini_response("INR 9,999.99. [rec:national_avg_ticket_inr]")
+
+    monkeypatch.setattr(gemini, "urlopen", respond)
+    result = Explainer(_table()).answer("How has the average ticket size changed?", hosted=True, repair=True)
+    assert len(attempts) == 2
+    assert result.mode == "template"
+    assert result.cost_usd == 0.00016
+    assert "INR 1,350.50" in result.text
+
+
+def test_repair_skips_hosted_calls_without_a_key_or_for_refusals(monkeypatch):
+    def unexpected_call(*args, **kwargs):
+        raise AssertionError("Gemini should not be called")
+
+    monkeypatch.setattr(gemini, "urlopen", unexpected_call)
+    explainer = Explainer(_table())
+    result = explainer.answer("How has the average ticket size changed?", hosted=True, repair=True)
+    assert result.mode == "template" and result.cost_usd == 0
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    result = explainer.answer("How much did MCC 5411 grow inside Pune district?", hosted=True, repair=True)
+    assert result.refused and result.cost_usd == 0
 
 def test_api_contract_matches_garimas_adapter():
     from src.upi.rag import answer

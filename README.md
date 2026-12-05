@@ -26,7 +26,7 @@ The dashboard uses cited template answers by default. To enable hosted Gemini ge
 set `GEMINI_API_KEY` in the server environment. In Docker, pass the existing environment
 variable through with `docker run --rm -e GEMINI_API_KEY -p 18000:18000 upi-merchant-intelligence`.
 Only the question and retrieved project evidence are sent to Gemini. The response `mode`
-reports `llm` or `template`. Set `GEMINI_MODEL` before starting the server to override
+reports `llm`, `local`, or `template`. Set `GEMINI_MODEL` before starting the server to override
 the default `gemini-3.5-flash-lite`. Pass `-e GEMINI_MODEL` to Docker to use that
 override in a container. The cost metric estimates paid-tier text usage for Gemini
 2.5, 3.1, and 3.5 Flash-Lite. Other models report zero estimated cost until their
@@ -43,7 +43,13 @@ The merchant chooses how `/ask` answers, using the dropdown next to the Ask box 
 | `template` | cited template text built from the table, no model | no |
 
 The response `mode` reports what actually answered: `llm`, `local` or `template`. Every model answer must cite
-only retrieved IDs and use only numbers from the evidence; otherwise it falls back to the template.
+only retrieved IDs and use only numbers from the evidence. A rejected answer can get one repair attempt.
+If repair fails, the API returns the cited template.
+
+**Cloud repair.** A Gemini response with a missing citation, an unknown citation ID,
+or an unsupported number gets one repair attempt using the same evidence and
+remaining request time. Both attempts share a request ID and their estimated
+costs are added together. The prompt-comparison script still measures the first response from each prompt.
 
 **Local model (data sovereignty).** Run locally, outside Docker (the image does not include Ollama):
 
@@ -55,7 +61,7 @@ only retrieved IDs and use only numbers from the evidence; otherwise it falls ba
 - Each local answer logs `local_generation` with `"outbound_network": false`, and costs 0.
 - **Bounded self-correction loop:** if a local draft fails a check (no citation, unknown citation, unknown number),
   the model gets one retry with feedback naming the failure (`local_retry`). After 2 attempts it falls back to the
-  template (`local_fallback`). Connection errors are not retried. Gemini is never retried, to keep its cost cap.
+  template (`local_fallback`). Connection errors are not retried.
 - Use a non-"thinking" model such as `llama3.2:3b`; reasoning text fails the citation check.
 - Sovereignty here means the data stays on the device. The model weights are not Indian-built and the prompts are
   English only; `OLLAMA_MODEL` accepts any model Ollama can run.
