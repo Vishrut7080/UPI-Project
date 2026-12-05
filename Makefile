@@ -21,7 +21,7 @@ gate:
 	$(PYTHON) eval/run_rag_eval.py
 
 gate-break:
-	$(PYTHON) -m eval.run_gate --break-gate
+	$(PYTHON) -m eval.run_gate --break-gate all
 
 docker-build:
 	docker build -t upi-merchant-intelligence .
