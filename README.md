@@ -37,6 +37,41 @@ rates are configured in the adapter.
 so run the three model commands below first in a fresh clone. Run it without
 `GEMINI_API_KEY` for a deterministic check.
 
+## Run locally (without Docker)
+Python 3.12 and [uv](https://docs.astral.sh/uv/) are required.
+
+    uv sync                                          # install the locked environment
+    uv run python scripts/download_uci.py            # download & verify UCI Online Retail II
+    uv run python scripts/prepare_uci.py             # build data/processed/uci_clean.parquet
+    make reports PYTHON="uv run python"              # customer model, market + forecast, model comparison
+    uv run uvicorn src.upi.api.app:app --port 18000  # dashboard at http://localhost:18000
+
+Without `make` (e.g. on Windows), run `uv run python scripts/run_customer.py`,
+`uv run python scripts/run_market.py` and `uv run python eval/run_model_eval.py` instead of `make reports`.
+
+## API
+| Route | What it returns |
+|---|---|
+| `GET /health` | service status |
+| `GET /districts` | ranked PhonePe district opportunities (bad parameters return 422) |
+| `GET /categories` | NPCI merchant-category (MCC) growth, all-India only |
+| `GET /segments` | UCI customer segments, repeat rates, cohorts and product pairs |
+| `GET /recommendations` | the 12-row recommendation table (6 market, 6 customer) |
+| `POST /upload` | run the customer engine on a merchant's own sales CSV (10 MB cap; fewer than 5 customers returns 422) |
+| `POST /ask` | cited answer from the explainer, or a refusal with a reason |
+| `GET /checks` | PhonePe quarter-over-quarter drift and state subgroup checks |
+| `GET /metrics` | request counts, latency and estimated model cost per route |
+
+Bad input returns a 4xx, never a 500. Every response carries an `X-Request-ID` that also appears in the JSON logs.
+
+## Evaluation gate and deliberate failure
+    make test                     # pytest
+    make lint                     # ruff
+    make gate                     # 19 gate checks + retrieval/refusal/injection eval; exits 1 on any failure
+    make gate-break               # injects a GBP unit into a market row; the gate must FAIL (exit 1)
+
+`make gate-break` is the planned demonstration that the gate catches a broken rule (tracks must not mix).
+
 ## Commands
     python scripts/check_data.py             # verify all datasets in place
     python scripts/download_uci.py           # download & verify UCI Online Retail II
@@ -63,3 +98,20 @@ The recommendation table holds 12 rows: 6 market (including the forecast result)
 - `python -m eval.run_gate`: 19 checks (data facts, contract and no-join rule, skew, drift, API errors, upload attacks, refusals, and the three model checks).
 - `python eval/run_rag_eval.py`: 30 golden cases; recall@3 1.0, refusal accuracy 1.0, injection refusal accuracy 1.0.
 - `eval/prompt_comparison.md`: live Gemini prompt comparison (explicit-citation prompt 14/14 grounded, loose prompt 0/14).
+- `eval/RETRIEVAL_FAILURE.md`: two retrieval failures, diagnosed and fixed without lowering the 0.10 score floor.
+
+## Limitations
+- **No customer-level Indian UPI data is public.** The customer track runs on UCI Online Retail II, a UK online retailer (2009-2011, GBP). It demonstrates the method; a merchant's own sales file replaces it in real use.
+- **The tracks are never joined.** PhonePe, NPCI and UCI share no customer, geography or category key. They meet only as finished summary rows in the recommendation table.
+- **PhonePe is one payment app, not all UPI.** Registered users and merchants are cumulative registrations, not active counts. Blanks stay blank, never zero-filled.
+- **NPCI categories are all-India only,** and NPCI's statewise file leaves 44.35% of volume unclassified.
+- **The template explainer is not generation.** Without `GEMINI_API_KEY` it returns cited template text built from the table. With a key, Gemini answers are accepted only if every citation and number is grounded; the check does not verify that caveats are kept.
+- **The volume forecast lost to simple baselines** and is reported, not used.
+- **NPCI reuse terms are unverified** (see `data/SOURCES.md`): attribute the figures and do not republish bulk copies of the NPCI tables.
+
+## Should not be used for
+- Predicting Indian customer behaviour from the UCI results, or applying UCI-trained weights to any other data.
+- Claiming that a campaign, offer or discount caused a change in sales: the repeat model ranks customers, it does not measure effects.
+- Forecasting UPI volume, or any state, district or category forecast.
+- Category growth inside a district, competitor market share, margins or investment advice (the explainer refuses these).
+- Decisions about individual customers without the merchant's consent, or uploading real customer data to a public demo.
