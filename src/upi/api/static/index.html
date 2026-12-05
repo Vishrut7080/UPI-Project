@@ -363,6 +363,12 @@
           </div>
           <div class="controls">
             <input type="text" id="ask-input" aria-label="Question for the analyst" style="flex:1; min-width:240px;" placeholder="Ask about a district or recommendation" />
+            <select id="ask-engine" aria-label="How to answer">
+              <option value="auto">Auto</option>
+              <option value="cloud">Cloud AI (Gemini)</option>
+              <option value="local">On this device (local AI)</option>
+              <option value="template">No AI (cited facts only)</option>
+            </select>
             <button class="primary" onclick="submitAsk()">Ask</button>
           </div>
           <div id="ask-result" aria-live="polite" style="margin-top:10px;"></div>
@@ -626,7 +632,7 @@
       const resp = await fetch("/ask", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: q }),
+        body: JSON.stringify({ question: q, engine: document.getElementById("ask-engine").value }),
       }).catch(() => null);
       const d = await resp?.json().catch(() => null);
       if (!resp?.ok || !d) {

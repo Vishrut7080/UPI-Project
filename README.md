@@ -26,22 +26,50 @@ The dashboard uses cited template answers by default. To enable hosted Gemini ge
 set `GEMINI_API_KEY` in the server environment. In Docker, pass the existing environment
 variable through with `docker run --rm -e GEMINI_API_KEY -p 18000:18000 upi-merchant-intelligence`.
 Only the question and retrieved project evidence are sent to Gemini. The response `mode`
-reports `llm` or `template`. Set `GEMINI_MODEL` before starting the server to override
+reports `llm`, `local`, or `template`. Set `GEMINI_MODEL` before starting the server to override
 the default `gemini-3.5-flash-lite`. Pass `-e GEMINI_MODEL` to Docker to use that
 override in a container. The cost metric estimates paid-tier text usage for Gemini
 2.5, 3.1, and 3.5 Flash-Lite. Other models report zero estimated cost until their
 rates are configured in the adapter.
 
-For `/ask`, a Gemini response with a missing citation, an unknown citation ID,
+## Answer engines: cloud, local or no AI
+The merchant chooses how `/ask` answers, using the dropdown next to the Ask box (or `"engine"` in the `/ask` body):
+
+| Engine | What answers | Data leaves the machine? |
+|---|---|---|
+| `auto` (default) | Gemini if `GEMINI_API_KEY` is set, else the local model if `OLLAMA_MODEL` is set, else template | only with Gemini |
+| `cloud` | Gemini | yes (question + retrieved evidence) |
+| `local` | a local [Ollama](https://ollama.com) model on this machine | no |
+| `template` | cited template text built from the table, no model | no |
+
+The response `mode` reports what actually answered: `llm`, `local` or `template`. Every model answer must cite
+only retrieved IDs and use only numbers from the evidence. A rejected answer can get one repair attempt.
+If repair fails, the API returns the cited template.
+
+**Cloud repair.** A Gemini response with a missing citation, an unknown citation ID,
 or an unsupported number gets one repair attempt using the same evidence and
 remaining request time. Both attempts share a request ID and their estimated
-costs are added together. If repair fails, the API returns the cited template.
-The prompt-comparison script still measures the first response from each prompt.
+costs are added together. The prompt-comparison script still measures the first response from each prompt.
+
+**Local model (data sovereignty).** Run locally, outside Docker (the image does not include Ollama):
+
+    ollama pull llama3.2:3b
+    $env:OLLAMA_MODEL = "llama3.2:3b"           # PowerShell; use export OLLAMA_MODEL=... in bash
+    uv run uvicorn src.upi.api.app:app --port 18000
+
+- Only a loopback `OLLAMA_HOST` (`127.0.0.1`, `localhost`, `::1`) is accepted; any other host is refused and logged.
+- Each local answer logs `local_generation` with `"outbound_network": false`, and costs 0.
+- **Bounded self-correction loop:** if a local draft fails a check (no citation, unknown citation, unknown number),
+  the model gets one retry with feedback naming the failure (`local_retry`). After 2 attempts it falls back to the
+  template (`local_fallback`). Connection errors are not retried.
+- Use a non-"thinking" model such as `llama3.2:3b`; reasoning text fails the citation check.
+- Sovereignty here means the data stays on the device. The model weights are not Indian-built and the prompts are
+  English only; `OLLAMA_MODEL` accepts any model Ollama can run.
 
 `make gate` runs the API/data evaluation (19 checks) and the retrieval evaluation. It reads
 `reports/customer_model.json`, `reports/model_comparison.json` and `reports/volume_forecast.json`,
 so run the three model commands below first in a fresh clone. Run it without
-`GEMINI_API_KEY` for a deterministic check.
+`GEMINI_API_KEY` or `OLLAMA_MODEL` for a deterministic check.
 
 ## Run locally (without Docker)
 Python 3.12 and [uv](https://docs.astral.sh/uv/) are required.
@@ -61,22 +89,23 @@ Without `make` (e.g. on Windows), run `uv run python scripts/run_customer.py`,
 | `GET /health` | service status |
 | `GET /districts` | ranked PhonePe district opportunities (bad parameters return 422) |
 | `GET /categories` | NPCI merchant-category (MCC) growth, all-India only |
-| `GET /segments` | UCI customer segments, repeat rates, cohorts and product pairs |
+| `GET /segments` | UCI customer segments, repeat rates, product pairs, and the number of cohort months |
 | `GET /recommendations` | the 12-row recommendation table (6 market, 6 customer) |
 | `POST /upload` | run the customer engine on a merchant's own sales CSV (10 MB cap; fewer than 5 customers returns 422) |
 | `POST /ask` | cited answer from the explainer, or a refusal with a reason |
 | `GET /checks` | PhonePe quarter-over-quarter drift and state subgroup checks |
-| `GET /metrics` | request counts, latency and estimated model cost per route |
+| `GET /metrics` | overall request latency, plus request counts, errors, and estimated model cost by route |
 
-Bad input returns a 4xx, never a 500. Every response carries an `X-Request-ID` that also appears in the JSON logs.
+Invalid input returns a 4xx. Unexpected server errors return 500. Every response carries an `X-Request-ID` that also appears in the JSON logs.
 
 ## Evaluation gate and deliberate failure
     make test                     # pytest
     make lint                     # ruff
     make gate                     # 19 gate checks + retrieval/refusal/injection eval; exits 1 on any failure
-    make gate-break               # injects a GBP unit into a market row; the gate must FAIL (exit 1)
+    make gate-break               # injects a GBP unit into a market row and exits nonzero
 
-`make gate-break` is the planned demonstration that the gate catches a broken rule (tracks must not mix).
+`make gate-break` demonstrates that the gate catches a GBP unit on a market row.
+The underlying Python command exits with status 1 when it detects the injected violation.
 
 ## Commands
     python scripts/check_data.py             # verify all datasets in place
@@ -100,7 +129,7 @@ Folders: `src/upi/` code, `scripts/` runnable helpers, `data/SOURCES.md` source 
 The recommendation table holds 12 rows: 6 market (including the forecast result) and 6 customer (including the repeat model). The gate checks that these reports are truthful (MODEL-01, MODEL-02, FCST-01); it does not require a model to win, so an honest negative result still passes.
 
 ## Evaluation
-- `python -m pytest -q`: 44 tests.
+- `python -m pytest -q`: 62 tests (18 cover the engine choice, the local model, its retry loop and the loopback-only host check, with Ollama faked).
 - `python -m eval.run_gate`: 19 checks (data facts, contract and no-join rule, skew, drift, API errors, upload attacks, refusals, and the three model checks).
 - `python eval/run_rag_eval.py`: 30 golden cases; recall@3 1.0, refusal accuracy 1.0, injection refusal accuracy 1.0.
 - `eval/prompt_comparison.md`: live Gemini prompt comparison (explicit-citation prompt 14/14 grounded, loose prompt 0/14).
