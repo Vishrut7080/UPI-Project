@@ -169,6 +169,20 @@
     .history-list .link-btn { all: unset; cursor: pointer; color: var(--accent); font-weight: 600; font-size: .78rem; }
     .history-list .link-btn:focus-visible { outline: 3px solid #42a998; outline-offset: 2px; }
     details.operator { margin-top: 18px; }
+    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .hero button.ghost { background: transparent; color: #f8fafc; border: 1px solid #ffffff66; border-radius: 7px; padding: 8px 14px; font-weight: 600; font-size: .86rem; cursor: pointer; }
+    .hero button.ghost:hover { background: #ffffff1a; }
+    .rec-action-head { font-weight: 700; font-size: 1.02rem; margin: 2px 0 6px; }
+    .rec-why { font-size: .86rem; color: var(--muted); margin-bottom: 6px; }
+    .rec-caution { border: 2px solid var(--amber); }
+    .caution { background: var(--amber-soft); color: #92400e; border-radius: 8px; padding: 8px 10px; margin: 4px 0 8px; font-size: .84rem; }
+    .caution strong { display: block; }
+    .steps { margin: 6px 0 10px; padding-left: 20px; font-size: .86rem; }
+    .steps li { margin-bottom: 4px; }
+    .safe-list { list-style: none; padding: 0; margin: 0 0 12px; font-size: .84rem; color: var(--muted); display: grid; gap: 4px; }
+    .safe-list li::before { content: "✓ "; color: var(--green); font-weight: 700; }
+    .chip-group { font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--subtle); margin-top: 10px; }
+    .quality-notes { margin: 6px 0 0; padding-left: 18px; }
     details.operator > summary { cursor: pointer; font-weight: 650; color: var(--muted); }
     button, select, input, textarea { font-family: inherit; }
     button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid #42a998; outline-offset: 3px; }
@@ -214,7 +228,10 @@
       <div>
         <h1 id="dashboard-title">UPI Merchant<br>Intelligence</h1>
         <p>Explore district opportunities, compare India’s UPI merchant categories, and analyse your own store’s repeat customers.</p>
-        <button class="primary" type="button" id="open-districts">Explore districts</button>
+        <div class="hero-actions">
+          <button class="primary" type="button" id="open-districts">Explore districts</button>
+          <button class="ghost" type="button" id="open-ask">Ask a question</button>
+        </div>
       </div>
       <div class="snapshot">
         <h2>Leading merchant categories</h2>
@@ -250,7 +267,7 @@
       <button class="tab-btn" role="tab" id="tabbtn-districts" data-tab="districts" aria-controls="tab-districts" aria-selected="false" tabindex="-1">Districts</button>
       <button class="tab-btn" role="tab" id="tabbtn-categories" data-tab="categories" aria-controls="tab-categories" aria-selected="false" tabindex="-1">Categories</button>
       <button class="tab-btn" role="tab" id="tabbtn-upload" data-tab="upload" aria-controls="tab-upload" aria-selected="false" tabindex="-1">Customer analysis</button>
-      <button class="tab-btn" role="tab" id="tabbtn-ask" data-tab="ask" aria-controls="tab-ask" aria-selected="false" tabindex="-1">Ask the analyst</button>
+      <button class="tab-btn" role="tab" id="tabbtn-ask" data-tab="ask" aria-controls="tab-ask" aria-selected="false" tabindex="-1">Ask a question</button>
     </div>
 
     <!-- Tab 1: Recommendations -->
@@ -264,6 +281,7 @@
         </div>
         <div>
           <h3 class="track-title">Customer method · UCI Online Retail II</h3>
+          <div class="notice notice-info" role="note">You’re viewing <strong>demo data</strong>: a UK online shop, in pounds (£). <a href="#upload">Upload your own sales file</a> to see your numbers in rupees (₹).</div>
           <div id="recs-customer" aria-live="polite">Loading recommendations…</div>
         </div>
       </div>
@@ -338,13 +356,37 @@
     <!-- Tab 4: Customer analysis -->
     <section id="tab-upload" class="panel" role="tabpanel" aria-labelledby="tabbtn-upload" hidden>
       <h2 class="section-heading">Customer analysis</h2>
+      <div id="currency-banner" class="notice notice-info" role="note">On the right is <strong>demo data</strong>: a UK online shop, in pounds (£). Upload your own sales file on the left to see your numbers in rupees (₹).</div>
       <div class="grid-2">
         <div class="card">
-          <h3 style="margin-top:0;">Analyse your store’s sales file (INR)</h3>
-          <p class="kpi-sub">The file needs these column names in its first row: <code>Invoice, StockCode, Description, Quantity, InvoiceDate, Price, Customer ID, Country</code>, and at least 5 customers.</p>
-          <div class="controls">
+          <h3 style="margin-top:0;">Analyse your shop’s sales (₹)</h3>
+          <ol class="steps">
+            <li><button class="primary" type="button" id="download-template">Download the template</button> It is a filled-in example: keep the first row, replace the rest with your sales.</li>
+            <li>Choose your file, or paste it into the box.</li>
+            <li>Press <strong>Analyse customers</strong>. You need sales from at least 5 customers.</li>
+          </ol>
+          <details>
+            <summary>What goes in each column</summary>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Column</th><th>What to put</th><th>Example</th></tr></thead>
+                <tbody>
+                  <tr><td><code>Invoice</code></td><td class="wrap">Bill number. Start it with C for a cancelled bill or return.</td><td>5001</td></tr>
+                  <tr><td><code>StockCode</code></td><td class="wrap">Your product code</td><td>TEA1</td></tr>
+                  <tr><td><code>Description</code></td><td class="wrap">Product name</td><td>MASALA CHAI PACK</td></tr>
+                  <tr><td><code>Quantity</code></td><td class="wrap">How many items were sold</td><td>2</td></tr>
+                  <tr><td><code>InvoiceDate</code></td><td class="wrap">Date of the sale, year-month-day</td><td>2026-11-14</td></tr>
+                  <tr><td><code>Price</code></td><td class="wrap">Price of one item, in rupees</td><td>120</td></tr>
+                  <tr><td><code>Customer ID</code></td><td class="wrap">A number for each customer (for example a loyalty number). The same customer always gets the same number.</td><td>101</td></tr>
+                  <tr><td><code>Country</code></td><td class="wrap">Where the sale was made</td><td>India</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="kpi-sub">Column names must match exactly, including capitals and the space in “Customer ID”.</p>
+          </details>
+          <div class="controls" style="margin-top:10px;">
             <input type="file" id="csv-file" accept=".csv" aria-label="Choose a sales CSV file" />
-            <button class="secondary" type="button" id="load-sample">Load a sample Indian file</button>
+            <button class="secondary" type="button" id="load-sample">Load the example into the box</button>
           </div>
           <textarea id="csv-input" rows="7" aria-label="Sales CSV contents" style="width:100%; font-family:monospace; font-size:0.875rem;" placeholder="Paste CSV here or choose a file"></textarea>
           <div class="controls" style="margin-top:10px;">
@@ -381,9 +423,23 @@
 
     <!-- Tab 5: Ask -->
     <section id="tab-ask" class="panel" role="tabpanel" aria-labelledby="tabbtn-ask" hidden>
-      <h2 class="section-heading">Ask the analyst</h2>
+      <h2 class="section-heading">Ask a question</h2>
       <div class="card">
-        <p class="kpi-sub" style="margin-top:0;">Answers use only this project’s data and cite their sources. Try an example:</p>
+        <p style="margin-top:0;">Type a question in your own words, the way you would ask an advisor.</p>
+        <ul class="safe-list">
+          <li>Answers use only this dashboard’s data and show where each number comes from.</li>
+          <li>If the data cannot answer, it says so instead of guessing.</li>
+          <li>Your question is not stored on our server. If you choose Cloud AI, it is sent to Google to write the answer, so leave out customers’ names and phone numbers.</li>
+        </ul>
+        <p class="kpi-sub">Customer answers come from the demo UK shop (in £), not from a file you uploaded.</p>
+        <div class="chip-group">About customers</div>
+        <div class="chips">
+          <button class="chip" type="button" data-question="What share of revenue comes from my best customers?">How much do my best customers bring in?</button>
+          <button class="chip" type="button" data-question="Which customers are about to stop buying?">Which customers might stop buying?</button>
+          <button class="chip" type="button" data-question="How do I win back lost customers?">How do I win back lost customers?</button>
+          <button class="chip" type="button" data-question="Which products should I bundle?">Which products sell well together?</button>
+        </div>
+        <div class="chip-group">About the India market</div>
         <div class="chips">
           <button class="chip" type="button" data-question="Why is Tarn Taran flagged?">Why is Tarn Taran flagged?</button>
           <button class="chip" type="button" data-question="What happened to national ticket size on npci?">How has the average payment size changed?</button>
@@ -391,7 +447,7 @@
           <button class="chip" type="button" data-question="What is the profit margin of kirana stores in Pune?">Out of scope: profit margin</button>
         </div>
         <div class="controls">
-          <input type="text" id="ask-input" aria-label="Question for the analyst" style="flex:1; min-width:240px;" placeholder="Ask about a district, category or recommendation" maxlength="1000" />
+          <input type="text" id="ask-input" aria-label="Question for the analyst" style="flex:1; min-width:240px;" placeholder="For example: who are my best customers?" maxlength="1000" />
           <label>Answer with
             <select id="ask-engine">
               <option value="auto">Best available</option>
@@ -522,6 +578,12 @@
       const districtTab = $("tabbtn-districts");
       districtTab.focus({ preventScroll: true });
       districtTab.scrollIntoView({ block: "center" });
+    });
+
+    $("open-ask").addEventListener("click", () => {
+      goTab("ask");
+      $("ask-input").focus({ preventScroll: true });
+      $("ask-input").scrollIntoView({ block: "center" });
     });
 
     // ---------- Help (heuristic 10) ----------
@@ -679,20 +741,25 @@
         </li>`).join("") || "<li>No category data available.</li>";
     }
 
+    const SOURCE_LABEL = { phonepe: "PhonePe", npci: "NPCI", uci: "UK demo shop", merchant_upload: "your file" };
+
+    // The action is the headline; the finding is the reason; a low-confidence card warns before anything else.
     function recCard(r) {
+      const low = r.confidence === "low";
       return `
-        <div class="rec-card">
+        <div class="rec-card${low ? " rec-caution" : ""}">
+          ${low ? `<div class="caution" role="note"><strong>⚠ Treat this one with caution.</strong>The evidence behind it is weak${r.caveat ? `: ${esc(r.caveat)}` : "."} Check it before acting.</div>` : ""}
           <div class="rec-top">
             <div>
-              <span class="badge ${r.track === "market" ? "b-market" : "b-customer"}">${esc(r.track)} · ${esc(r.source)}</span>
+              <span class="badge ${r.track === "market" ? "b-market" : "b-customer"}">${esc(r.track)} · ${esc(SOURCE_LABEL[r.source] ?? r.source)}</span>
               <span class="badge b-${esc(r.confidence)}" title="How strongly the data supports this finding">${esc(r.confidence)} confidence</span>
             </div>
             <span class="kpi-sub">${esc(r.period)}</span>
           </div>
-          <div class="rec-finding">${esc(r.finding)}</div>
+          <div class="rec-action-head">${esc(r.action)}</div>
+          <div class="rec-why"><strong>Why:</strong> ${esc(r.finding)}</div>
           <div class="rec-meta"><span title="${esc(r.metric)}">${esc(humanize(r.metric))}</span>: <strong>${fmtValue(r.value, r.unit)}</strong> · track it with: ${esc(humanize(r.kpi))}</div>
-          <div class="rec-action"><strong>Action:</strong> ${esc(r.action)}</div>
-          ${r.caveat ? `<div class="rec-caveat">Caveat: ${esc(r.caveat)}</div>` : ""}
+          ${r.caveat && !low ? `<div class="rec-caveat">Caveat: ${esc(r.caveat)}</div>` : ""}
         </div>`;
     }
 
@@ -755,9 +822,7 @@
       if (f) $("csv-input").value = await f.text();
     });
 
-    $("load-sample").addEventListener("click", () => {
-      const box = $("csv-input");
-      if (box.value.trim() && !confirm("Replace the text in the box with the sample file?")) return;
+    function sampleCsv() {
       const lines = [REQUIRED_COLUMNS.join(",")];
       const months = ["2026-01-12", "2026-03-18", "2026-06-22", "2026-10-08", "2026-11-14"];
       let inv = 5001;
@@ -769,7 +834,21 @@
           inv++;
         }
       }
-      box.value = lines.join("\n");
+      return lines.join("\n") + "\n";
+    }
+
+    $("load-sample").addEventListener("click", () => {
+      const box = $("csv-input");
+      if (box.value.trim() && !confirm("Replace the text in the box with the example file?")) return;
+      box.value = sampleCsv();
+    });
+
+    $("download-template").addEventListener("click", () => {
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([sampleCsv()], { type: "text/csv" }));
+      link.download = "sales_template.csv";
+      link.click();
+      URL.revokeObjectURL(link.href);
     });
 
     function missingColumns(text) {
@@ -796,12 +875,16 @@
           else showUploadError(detail ? String(detail) : `The server answered ${resp.status}.`);
           return;
         }
-        const q = data.data_quality_report;
+        const notes = data.data_quality_notes ?? [];
         $("upload-result").innerHTML = `
           <div class="notice notice-ok" title="request_id: ${esc(data.request_id)}">
-            <strong>Analysis ready</strong> · ${fmtNum(q.clean_sales_rows)} sales rows · ${fmtNum(q.clean_unique_customers)} customers
+            <strong>Analysis ready.</strong> ${esc(notes[0] ?? "")}
           </div>
-          ${data.recommendations.map((r) => `<div class="rec-card"><div class="rec-finding">${esc(r.finding)}</div><div class="rec-meta"><span title="${esc(r.metric)}">${esc(humanize(r.metric))}</span>: <strong>${fmtValue(r.value, r.unit)}</strong></div><div class="rec-action"><strong>Action:</strong> ${esc(r.action)}</div></div>`).join("")}`;
+          ${notes.length > 1 ? `<div class="notice" role="note"><strong>Some rows were left out:</strong><ul class="quality-notes">${notes.slice(1).map((n) => `<li>${esc(n)}</li>`).join("")}</ul></div>` : ""}
+          <h4>What to do, from your file (₹)</h4>
+          ${data.recommendations.map(recCard).join("")}
+          <details><summary>Technical details</summary><pre>${esc(JSON.stringify(data.data_quality_report, null, 2))}</pre></details>`;
+        $("currency-banner").innerHTML = "Left: <strong>your file</strong>, in rupees (₹). Right: the demo UK shop, in pounds (£), shown only to illustrate the method.";
       } catch (err) {
         showUploadError("The service did not respond. Check that it is running and try again.");
       } finally {
