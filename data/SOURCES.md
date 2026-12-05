@@ -16,3 +16,9 @@ Caveats:
 - NPCI's MCC table covers all-India P2M transactions (not broken down by district); PhonePe covers districts (not broken down by MCC).
 - UCI is a UK retailer (2009-2011); it demonstrates the customer analytics method (RFM, retention, bundles, upload mode), not Indian customer behaviour.
 - Never join PhonePe, NPCI, and UCI into one transaction-level table: they share no customer, geography+category, or time key.
+
+### NPCI source and reuse terms
+
+NPCI publishes the aggregate UPI figures on its [Product Statistics](https://www.npci.org.in/product/upi/product-statistics) and [Ecosystem Statistics](https://www.npci.org.in/product/ecosystem-statistics/upi) pages. The project checked those sources on 2026-12-05 and did not verify an explicit open-data licence for the NPCI tables. The MIT labels in the national totals row refer to the third-party mirrors. They provide no evidence of an NPCI licence for the upstream tables.
+
+The capstone attributes the aggregate figures and analyses to their source. Confirm the applicable NPCI terms or obtain permission before publishing bulk copies of the source tables or reusing them commercially. NPCI's [MCC glossary and disclaimer](https://www.npci.org.in/what-we-do/upi/upi-ecosystem-statistics) state that acquiring banks assign the codes and NPCI publishes them as provided.
