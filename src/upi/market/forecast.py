@@ -4,7 +4,7 @@
 Market track only: NPCI's national monthly series, joined to nothing else. It extends recent growth and
 season; it does not explain why volume moves and makes no state, district or category forecast.
 
-Five candidate models are scored on 12 validation origins whose targets all fall on or before the first
+Eight candidate models are scored on 12 validation origins whose targets all fall on or before the first
 test origin; the one with the lowest validation MAPE is then scored on the 12 test origins and compared
 with the two baselines. Every candidate's validation and test MAPE is published, so the choice can be
 checked. The first model, one log trend plus month-of-year over all months, missed by about 40% because
@@ -80,6 +80,21 @@ class ModelSelection(BaseModel):
         return self
 
 
+class WalkForwardRun(BaseModel):
+    as_of: str                            # the last month the run could see
+    chosen: str
+    mape_model: float                     # mean over horizons 1-3 on that run's 12 test origins
+    mape_last_value: float
+    mape_seasonal_naive: float
+    beats_baseline: bool
+
+    @model_validator(mode="after")
+    def _flag_follows_mapes(self) -> Self:
+        if self.beats_baseline != (self.mape_model < min(self.mape_last_value, self.mape_seasonal_naive)):
+            raise ValueError("A walk-forward run's beats_baseline must follow from its MAPEs.")
+        return self
+
+
 class ForecastPoint(BaseModel):
     month: str
     horizon: int
@@ -104,6 +119,7 @@ class VolumeForecastReport(BaseModel):
     sensitivity_model: str | None = None
     sensitivity_horizons: list[HorizonScore] = Field(default_factory=list)
     sensitivity_forecast: list[ForecastPoint] = Field(default_factory=list)
+    walk_forward: list[WalkForwardRun] = Field(default_factory=list)
     beats_baseline: bool | None = None
     caveat: str = "One national series; no state, district or category forecast; not a causal claim."
 
@@ -168,6 +184,50 @@ def _seasonal_growth(s: pd.DataFrame, origin: int, horizon: int, years: int = 1)
     return np.exp(np.array(out))
 
 
+HOLT_GRID = [(a, b, phi) for a in (0.2, 0.4, 0.6, 0.8) for b in (0.05, 0.1, 0.2) for phi in (0.8, 0.9, 0.98)]
+
+
+def _holt_path(ly: np.ndarray, alpha: float, beta: float, phi: float) -> tuple[float, float, float]:
+    """Run Holt's damped trend over log volume; return the final level, trend and one-step squared error."""
+    level, trend, sse = ly[0], ly[1] - ly[0], 0.0
+    for y in ly[1:]:
+        pred = level + phi * trend
+        sse += (y - pred) ** 2
+        new_level = alpha * y + (1 - alpha) * pred
+        trend = beta * (new_level - level) + (1 - beta) * phi * trend
+        level = new_level
+    return level, trend, sse
+
+
+def _holt_damped(s: pd.DataFrame, origin: int, horizon: int) -> np.ndarray:
+    """Holt's damped trend on log volume (no season); parameters picked by one-step error on training months."""
+    ly = np.log(s["volume_mn"].to_numpy()[: origin + 1])
+    alpha, beta, phi = min(HOLT_GRID, key=lambda p: _holt_path(ly, *p)[2])
+    level, trend, _ = _holt_path(ly, alpha, beta, phi)
+    steps = np.cumsum([phi ** i for i in range(1, horizon + 1)])
+    return np.exp(level + steps * trend)
+
+
+def _ar_growth(s: pd.DataFrame, origin: int, horizon: int, months: int = 36) -> np.ndarray:
+    """Monthly log growth regressed on last month's growth and month-of-year, over the last `months` months."""
+    ly = np.log(s["volume_mn"].to_numpy()[: origin + 1])
+    cal = s["cal_month"].to_numpy()[: origin + 1]
+    g = np.diff(ly)[-(months + 1):]                   # growth into each month
+    gm = cal[1:][-(months + 1):]
+
+    def row(prev: float, month: int) -> list[float]:
+        return [1.0, prev] + [float(month == k) for k in range(2, 13)]
+
+    x = np.array([row(g[i - 1], gm[i]) for i in range(1, len(g))])
+    coef, *_ = np.linalg.lstsq(x, g[1:], rcond=None)
+    level, prev, out = ly[-1], g[-1], []
+    for h in range(1, horizon + 1):
+        prev = float(np.array(row(prev, (int(cal[-1]) - 1 + h) % 12 + 1)) @ coef)
+        level += prev
+        out.append(level)
+    return np.exp(np.array(out))
+
+
 # Candidates in order (a tie goes to the earlier one). Each sees only months up to its origin.
 CANDIDATES = {
     "trend_season": ("log trend plus month-of-year, fitted on all months", _trend_season),
@@ -177,6 +237,11 @@ CANDIDATES = {
     "seasonal_growth_1y": ("last value grown by each calendar month's growth a year earlier", _seasonal_growth),
     "seasonal_growth_2y": ("last value grown by each calendar month's average growth over the last 2 years",
                            lambda s, o, h: _seasonal_growth(s, o, h, years=2)),
+    "seasonal_growth_3y": ("last value grown by each calendar month's average growth over the last 3 years",
+                           lambda s, o, h: _seasonal_growth(s, o, h, years=3)),
+    "holt_damped": ("Holt's damped trend on log volume, no season", _holt_damped),
+    "ar_growth": ("monthly growth predicted from last month's growth and month-of-year, last 36 months",
+                  _ar_growth),
 }
 
 
@@ -279,6 +344,26 @@ def _evaluate(s: pd.DataFrame, model: str):
     return rows, scores, points, window
 
 
+WALK_FORWARD_RUNS = 6
+
+
+def walk_forward(s: pd.DataFrame, runs: int = WALK_FORWARD_RUNS) -> list[WalkForwardRun]:
+    """Repeat select-then-test as if run in each of the last `runs` months (the series cut k months earlier)."""
+    out = []
+    for k in range(runs - 1, -1, -1):
+        sub = s.iloc[: len(s) - k].reset_index(drop=True)
+        if _problem(sub) is not None:
+            continue
+        chosen = select_model(sub).chosen
+        _, scores, _, _ = _evaluate(sub, chosen)
+        model, lv, sn = (round(float(np.mean([getattr(h, f) for h in scores])), 4)
+                         for f in ("mape_model", "mape_last_value", "mape_seasonal_naive"))
+        out.append(WalkForwardRun(as_of=str(sub["month"].iloc[-1]), chosen=chosen, mape_model=model,
+                                  mape_last_value=lv, mape_seasonal_naive=sn,
+                                  beats_baseline=model < min(lv, sn)))
+    return out
+
+
 def fit_volume_forecast(nat_df: pd.DataFrame) -> VolumeForecastReport:
     s = prepare_series(nat_df)
     problem = _problem(s)
@@ -296,7 +381,7 @@ def fit_volume_forecast(nat_df: pd.DataFrame) -> VolumeForecastReport:
         backtest_window=window, model=selection.chosen, model_selection=selection,
         backtest=rows, horizons=scores, forecast=points,
         sensitivity_start=SENSITIVITY_START, sensitivity_model=sens_model,
-        sensitivity_horizons=sens_scores, sensitivity_forecast=sens_points,
+        sensitivity_horizons=sens_scores, sensitivity_forecast=sens_points, walk_forward=walk_forward(s),
         beats_baseline=all(h.beats_baseline for h in scores), caveat=caveat_for(len(s)),
     )
 

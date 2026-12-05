@@ -46,7 +46,7 @@ DEFINITIONS = {
     "mape": "MAPE is the average absolute percentage error: the typical size of a forecast's miss as a share of ",
     "forecast": "The national UPI volume forecast takes NPCI's latest all-India monthly volume and grows it by "
                 "each calendar month's growth a year earlier, 1 to 3 months ahead, with a range from past "
-                "backtest errors. It was chosen among 5 models on earlier months, then tested on later ones.",
+                "backtest errors. It was chosen among 8 models on earlier months, then tested on later ones.",
 }
 
 EXTRA_LIMITS = [

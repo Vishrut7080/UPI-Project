@@ -69,3 +69,26 @@ def test_one_trend_overshoots_when_growth_slows():
            for m in ("trend_season", "seasonal_growth_1y")}
     assert forecast_from(s, 44, model="trend_season")[0] > actual[0]
     assert err["seasonal_growth_1y"] < err["trend_season"]
+
+
+def test_walk_forward_runs_are_ordered_and_each_picks_its_own_winner(national):
+    from src.upi.market.forecast import WALK_FORWARD_RUNS, select_model
+
+    report = fit_volume_forecast(national)
+    runs = report.walk_forward
+    assert len(runs) == WALK_FORWARD_RUNS
+    assert [r.as_of for r in runs] == sorted(r.as_of for r in runs)
+    assert runs[-1].as_of == report.series_end and runs[-1].chosen == report.model
+    s = prepare_series(national)
+    first = s.iloc[: len(s) - (WALK_FORWARD_RUNS - 1)].reset_index(drop=True)
+    assert runs[0].chosen == select_model(first).chosen
+
+
+def test_holt_parameters_come_from_training_months_only(national):
+    s = prepare_series(national)
+    origin = len(s) - 8
+    changed = s.copy()
+    changed.loc[origin + 1:, "volume_mn"] *= 0.1
+    for model in ("holt_damped", "ar_growth", "seasonal_growth_3y"):
+        np.testing.assert_allclose(forecast_from(s, origin, model=model),
+                                   forecast_from(changed, origin, model=model))
