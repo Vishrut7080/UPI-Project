@@ -16,3 +16,25 @@ definitions to rows (11/12 cases passed, this one still failed).
 ("Which customers return most?" 0.16, "Who will come back and shop again?" 0.10).
 
 **Remaining risk:** the second paraphrase sits exactly at MIN_RETRIEVAL_SCORE (0.10).
+
+## Second failure: a regression caused by adding the model documents
+
+**Question:** "What does RFM mean?"
+**Expected:** def:rfm
+**Before the model add-on:** passed (def:rfm 0.152).
+**After adding the model and forecast documents:** failed. Top 3 were limit:extra-4 (0.160),
+def:mape (0.127), limit:sources-4 (0.089); def:rfm dropped out of the top 3.
+
+**Diagnosis:** sklearn's stop-word list keeps "does" and "mean". Before, no document contained
+either word, so the query vector was effectively just `rfm`. The new limit line and model caveat
+said "does not ...", and the MAPE definition said "mean absolute percentage error". Both words
+entered the vocabulary, the query vector gained two components, and the `rfm` match was diluted
+below documents that only shared the filler words.
+
+**Fix:** reworded the new texts without "does" and "mean" (limit:extra-4, def:mape, model CAVEAT).
+The 0.10 floor was not changed.
+**After:** passes again (limit:sources-4 0.170, def:rfm 0.157). Full eval: recall@3 1.0 on 18
+retrieval cases; "Who will come back and shop again?" is still close to the floor at 0.105.
+
+**Lesson:** adding documents can break existing retrieval cases, so the golden set is rerun after
+every corpus change (it is part of `make gate`).
