@@ -43,7 +43,9 @@ The merchant chooses how `/ask` answers, using the dropdown next to the Ask box 
 | `template` | cited template text built from the table, no model | no |
 
 The response `mode` reports what actually answered: `llm`, `local` or `template`. Every model answer must cite
-only retrieved IDs and use only numbers from the evidence; otherwise it falls back to the template.
+only retrieved IDs and use only numbers from the evidence; otherwise it falls back to the template. If a model
+answer drops the caveat of a row it cites (for example "UK online retailer ... not Indian UPI customer
+behaviour"), the caveat is appended in code and logged as `caveat_enforced`, so no model answer can lose it.
 
 **Local model (data sovereignty).** Run locally, outside Docker (the image does not include Ollama):
 
@@ -61,7 +63,9 @@ only retrieved IDs and use only numbers from the evidence; otherwise it falls ba
   English only; `OLLAMA_MODEL` accepts any model Ollama can run.
 
 **Measuring the harness and the loop together.** `python eval/run_engine_eval.py` (or `make engine-eval`)
-runs all 30 golden cases through each engine and writes `reports/engine_eval.json`:
+runs all 39 golden cases through each engine and writes `reports/engine_eval.json`. Models are not perfectly
+consistent, so `--runs N` repeats each engine N times and every cell shows the min-max across runs
+(`--out PATH` writes the report elsewhere):
 
 | Column | Meaning |
 |---|---|
@@ -69,6 +73,7 @@ runs all 30 golden cases through each engine and writes `reports/engine_eval.jso
 | `model_ans` | answers where the model's own text passed the checks (the rest fell back to the template) |
 | `retries` / `recovered` | local retries used / answers that passed only after a retry (the loop's measured benefit) |
 | `cited` | final answers that cite an expected source |
+| `caveats` | model answers whose dropped caveat was appended in code |
 | `p50_ms` / `p95_ms` / `cost_usd` | latency and cost per engine |
 
 Engines that are not configured are reported as skipped with the reason, never scored. The cloud engine makes
@@ -112,10 +117,18 @@ Invalid input returns a 4xx. Unexpected server errors return 500. Every response
     make test                     # pytest
     make lint                     # ruff
     make gate                     # 19 gate checks + retrieval/refusal/injection eval; exits 1 on any failure
-    make gate-break               # injects a GBP unit into a market row and exits nonzero
+    make gate-break               # injects two different deliberate failures and exits nonzero
 
-`make gate-break` demonstrates that the gate catches a GBP unit on a market row.
-The underlying Python command exits with status 1 when it detects the injected violation.
+`make gate-break` runs `python -m eval.run_gate --break-gate all`, which injects two different kinds of failure,
+and the gate must catch each with the check meant for it:
+
+| Mode | Deliberate failure | Check that must fail |
+|---|---|---|
+| `currency` | a GBP unit leaks onto a market row (data rule: the tracks never mix) | RULE-01 |
+| `overclaim` | the forecast report's `beats_baseline` claim is flipped so it contradicts its own MAPEs (model honesty) | FCST-01 |
+
+`--break-gate` alone (or `GATE_BREAK=1`) is the original `currency` demo; `--break-gate overclaim` runs the second
+one alone. The underlying Python command exits with status 1 whenever it detects an injected violation.
 
 ## Commands
     python scripts/check_data.py             # verify all datasets in place
@@ -139,11 +152,12 @@ Folders: `src/upi/` code, `scripts/` runnable helpers, `data/SOURCES.md` source 
 The recommendation table holds 12 rows: 6 market (including the forecast result) and 6 customer (including the repeat model). The gate checks that these reports are truthful (MODEL-01, MODEL-02, FCST-01); it does not require a model to win, so an honest negative result still passes.
 
 ## Evaluation
-- `python -m pytest -q`: 68 tests (18 cover the engine choice, the local model, its retry loop and the loopback-only host check; 6 cover the engine eval; Ollama is faked).
-- `python eval/run_engine_eval.py`: harness and retry loop measured per engine (refusals, model answers, retries, citations, p50/p95 latency, cost) -> `reports/engine_eval.json`.
+- `python -m pytest -q`: 99 tests. Ollama and Gemini are faked in the tests for the engine choice, the local model and its retry loop, caveat enforcement, the injection guard, both gate-break modes, and repeated runs.
+- `python eval/run_engine_eval.py --runs 3`: harness and retry loop measured per engine, as min-max across runs (refusals, model answers, retries, citations, caveats appended, p50/p95 latency, cost) -> `reports/engine_eval.json`.
 - `python -m eval.run_gate`: 19 checks (data facts, contract and no-join rule, skew, drift, API errors, upload attacks, refusals, and the three model checks).
-- `python eval/run_rag_eval.py`: 30 golden cases; recall@3 1.0, refusal accuracy 1.0, injection refusal accuracy 1.0.
-- `eval/prompt_comparison.md`: live Gemini prompt comparison (explicit-citation prompt 14/14 grounded, loose prompt 0/14).
+- `python eval/run_rag_eval.py`: 39 golden cases (18 retrieval, 6 refusal, 15 injection); recall@3 1.0, refusal accuracy 1.0, injection refusal accuracy 1.0. Retrieval is TF-IDF with no model, so repeated runs give identical numbers; ranges matter only for the model-backed evals.
+- `eval/prompt_comparison.md`: the first live Gemini prompt comparison, one run (explicit-citation prompt 14/14 grounded, loose prompt 0/14). `python eval/prompt_comparison.py --runs 3` repeats it on all 18 retrieval questions and writes min-max ranges to `eval/prompt_comparison_repeated.md` (needs a working `GEMINI_API_KEY`; not yet run).
+- `eval/INJECTION_REVIEW.md`: why the injection cases were widened from 6 to 15 varied tricks, and the stronger guard.
 - `eval/RETRIEVAL_FAILURE.md`: two retrieval failures, diagnosed and fixed without lowering the 0.10 score floor.
 
 ## Limitations
@@ -151,7 +165,7 @@ The recommendation table holds 12 rows: 6 market (including the forecast result)
 - **The tracks are never joined.** PhonePe, NPCI and UCI share no customer, geography or category key. They meet only as finished summary rows in the recommendation table.
 - **PhonePe is one payment app, not all UPI.** Registered users and merchants are cumulative registrations, not active counts. Blanks stay blank, never zero-filled.
 - **NPCI categories are all-India only,** and NPCI's statewise file leaves 44.35% of volume unclassified.
-- **The template explainer is not generation.** Without `GEMINI_API_KEY` it returns cited template text built from the table. With a key, Gemini answers are accepted only if every citation and number is grounded; the check does not verify that caveats are kept.
+- **The template explainer is not generation.** Without `GEMINI_API_KEY` it returns cited template text built from the table. With a key, Gemini answers are accepted only if every citation and number is grounded, and any dropped caveat of a cited row is appended in code. The caveat check is a text match, so a model that paraphrases a caveat gets the exact caveat appended as well.
 - **The volume forecast lost to simple baselines** and is reported, not used.
 - **NPCI reuse terms are unverified** (see `data/SOURCES.md`): attribute the figures and do not republish bulk copies of the NPCI tables.
 
