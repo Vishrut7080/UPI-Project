@@ -65,9 +65,12 @@ class Explainer:
             return self._refuse(question, reason)
 
         hits = self.retriever.search(question, k=k)
+        kept = [(d, s) for d, s in hits if s >= MIN_RETRIEVAL_SCORE]   # every hit must clear the floor, not just the top one
         _log("rag_retrieval", request_id,
-             row_ids=[d.id for d, _ in hits], scores=[round(s, 3) for _, s in hits])
-        if not hits or hits[0][1] < MIN_RETRIEVAL_SCORE:
+             row_ids=[d.id for d, _ in hits], scores=[round(s, 3) for _, s in hits],
+             kept_ids=[d.id for d, _ in kept])
+        hits = kept
+        if not hits:
             reason = "nothing in the project's findings, definitions or sources matches it"
             _log("rag_refused", request_id, reason=reason)
             return self._refuse(question, reason)
