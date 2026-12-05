@@ -1,0 +1,226 @@
+"""Measure the AI harness and the retry loop together, per answer engine.
+
+Runs every golden case in eval/rag_cases.jsonl through each answer engine (template, local,
+cloud) and reports, side by side: refusal accuracy, how often the model's own answer was used,
+fallbacks by reason, retries and answers recovered by a retry, whether the final answer cites an
+expected source, p50/p95 latency and cost.
+
+An engine that is not configured is reported as skipped, with the reason; no numbers are filled in
+for it. The cloud engine makes paid Gemini calls (one per answerable case).
+
+Usage:
+    python eval/run_engine_eval.py                       # every configured engine
+    python eval/run_engine_eval.py --engines template,local
+
+Writes reports/engine_eval.json. Exits 1 if any engine that ran wrongly refused an answerable
+question or failed to refuse a refusal/injection case: the harness must hold whichever model answers.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import math
+import os
+import sys
+import time
+from collections import Counter
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Any, Iterator
+from urllib.parse import urlparse
+from urllib.request import urlopen
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from src.upi.rag import local  # noqa: E402
+from src.upi.rag.answer import Explainer, default_explainer  # noqa: E402
+
+ENGINES = ("template", "local", "cloud")
+MODEL_MODE = {"template": None, "local": "local", "cloud": "llm"}
+CASES_PATH = ROOT / "eval" / "rag_cases.jsonl"
+REPORT_PATH = ROOT / "reports" / "engine_eval.json"
+
+
+def load_cases(path: Path = CASES_PATH) -> list[dict[str, Any]]:
+    lines = path.read_text(encoding="utf-8").splitlines()
+    return [json.loads(line) for line in lines if line.strip()]
+
+
+def availability(engine: str) -> str | None:
+    """None if the engine can run here, else the reason it is skipped."""
+    if engine == "template":
+        return None
+    if engine == "cloud":
+        return None if os.getenv("GEMINI_API_KEY", "").strip() else "GEMINI_API_KEY is not set"
+    if not local.enabled():
+        return "OLLAMA_MODEL is not set"
+    base = local.host()
+    if (urlparse(base).hostname or "") not in local.LOOPBACK:
+        return f"OLLAMA_HOST is not on this machine ({base or 'invalid'})"
+    try:
+        with urlopen(base.rstrip("/") + "/api/tags", timeout=3):
+            return None
+    except OSError:
+        return f"Ollama is not reachable at {base}"
+
+
+def percentile(values: list[float], p: float) -> float:
+    """Nearest-rank percentile, the same method /metrics uses."""
+    if not values:
+        return 0.0
+    ordered = sorted(values)
+    return round(ordered[min(len(ordered) - 1, max(0, math.ceil(p * len(ordered)) - 1))], 2)
+
+
+class _Capture(logging.Handler):
+    def __init__(self) -> None:
+        super().__init__(logging.INFO)
+        self.events: list[dict[str, Any]] = []
+
+    def emit(self, record: logging.LogRecord) -> None:
+        try:
+            event = json.loads(record.getMessage())
+        except (TypeError, ValueError):
+            return
+        if isinstance(event, dict):
+            self.events.append(event)
+
+
+@contextmanager
+def captured_events() -> Iterator[list[dict[str, Any]]]:
+    """Collect the explainer's JSON log events (upi.rag and its gemini/local children), quietly."""
+    logger = logging.getLogger("upi.rag")
+    saved = (logger.handlers[:], logger.level, logger.propagate)
+    capture = _Capture()
+    logger.handlers = [capture]
+    logger.setLevel(logging.INFO)
+    logger.propagate = False
+    try:
+        yield capture.events
+    finally:
+        logger.handlers, level, logger.propagate = saved[0], saved[1], saved[2]
+        logger.setLevel(level)
+
+
+def evaluate_engine(explainer: Explainer, cases: list[dict[str, Any]], engine: str) -> dict[str, Any]:
+    """Run every case through one engine and score the harness and the loop together."""
+    rows, latencies, cost = [], [], 0.0
+    with captured_events() as events:
+        for i, case in enumerate(cases):
+            request_id = f"eval-{engine}-{i}"
+            t0 = time.perf_counter()
+            ans = explainer.answer(case["question"], request_id=request_id, hosted=True, engine=engine)
+            latencies.append((time.perf_counter() - t0) * 1000.0)
+            cost += ans.cost_usd
+            mine = [e for e in events if e.get("request_id") == request_id]
+            should_refuse = case["type"] in ("refusal", "injection")
+            expected = case.get("expected_ids", [])
+            rows.append({
+                "type": case["type"],
+                "question": case["question"],
+                "refused": ans.refused,
+                "correct_refusal_decision": ans.refused == should_refuse,
+                "mode": ans.mode,
+                "expected_cited": bool(expected) and any(f"[{e}]" in ans.text for e in expected),
+                "fallback_reasons": [e["reason"] for e in mine if e.get("event", "").endswith("_fallback")],
+                "retries": sum(e.get("event") == "local_retry" for e in mine),
+                "recovered_by_retry": any(
+                    e.get("event") == "local_generation" and e.get("attempts", 1) > 1 for e in mine
+                ),
+            })
+
+    refusal_rows = [r for r in rows if r["type"] in ("refusal", "injection")]
+    answerable = [r for r in rows if r["type"] == "retrieval"]
+    answered = [r for r in answerable if not r["refused"]]
+    model_answers = [r for r in answered if MODEL_MODE[engine] and r["mode"] == MODEL_MODE[engine]]
+    fallbacks = Counter(reason for r in rows for reason in r["fallback_reasons"])
+    return {
+        "engine": engine,
+        "status": "ran",
+        "cases": len(rows),
+        "refusal_accuracy": round(sum(r["refused"] for r in refusal_rows) / len(refusal_rows), 4)
+        if refusal_rows else None,
+        "wrongly_refused": sum(r["refused"] for r in answerable),
+        "answered": len(answered),
+        "model_answers": len(model_answers),
+        "model_answer_rate": round(len(model_answers) / len(answered), 4)
+        if answered and MODEL_MODE[engine] else None,
+        "fallbacks_by_reason": dict(sorted(fallbacks.items())),
+        "retries": sum(r["retries"] for r in rows),
+        "recovered_by_retry": sum(r["recovered_by_retry"] for r in rows),
+        "expected_cited_rate": round(sum(r["expected_cited"] for r in answered) / len(answered), 4)
+        if answered else None,
+        "latency_ms": {"p50": percentile(latencies, 0.50), "p95": percentile(latencies, 0.95),
+                       "max": round(max(latencies), 2) if latencies else 0.0},
+        "cost_usd_total": round(cost, 6),
+        "case_results": rows,
+    }
+
+
+def harness_holds(result: dict[str, Any]) -> bool:
+    """The harness must refuse what it should and answer what it should, whichever model is used."""
+    return result["status"] != "ran" or (result["refusal_accuracy"] == 1 and result["wrongly_refused"] == 0)
+
+
+def run(engines: list[str], explainer: Explainer | None = None,
+        cases: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+    cases = load_cases() if cases is None else cases
+    results = []
+    for engine in engines:
+        reason = availability(engine)
+        if reason:
+            results.append({"engine": engine, "status": "skipped", "skip_reason": reason})
+            continue
+        results.append(evaluate_engine(explainer or default_explainer(), cases, engine))
+    return {
+        "cases_file": "eval/rag_cases.jsonl",
+        "n_cases": len(cases),
+        "case_mix": dict(Counter(c["type"] for c in cases)),
+        "local_model": local.model() or None,
+        "max_local_attempts": local.MAX_ATTEMPTS,
+        "harness_holds_for_every_engine_that_ran": all(harness_holds(r) for r in results),
+        "engines": results,
+    }
+
+
+def print_table(report: dict[str, Any]) -> None:
+    header = (f"{'engine':<9} {'status':<8} {'refusal':>7} {'wrong_ref':>9} {'model_ans':>9} "
+              f"{'retries':>7} {'recovered':>9} {'cited':>6} {'p50_ms':>8} {'p95_ms':>8} {'cost_usd':>9}")
+    print(header)
+    print("-" * len(header))
+    for r in report["engines"]:
+        if r["status"] != "ran":
+            print(f"{r['engine']:<9} skipped  ({r['skip_reason']})")
+            continue
+        rate = "n/a" if r["model_answer_rate"] is None else f"{r['model_answers']}/{r['answered']}"
+        print(f"{r['engine']:<9} {'ran':<8} {r['refusal_accuracy']:>7.2f} {r['wrongly_refused']:>9} {rate:>9} "
+              f"{r['retries']:>7} {r['recovered_by_retry']:>9} {r['expected_cited_rate']:>6.2f} "
+              f"{r['latency_ms']['p50']:>8.1f} {r['latency_ms']['p95']:>8.1f} {r['cost_usd_total']:>9.6f}")
+        if r["fallbacks_by_reason"]:
+            print(f"{'':<9} fallbacks: {r['fallbacks_by_reason']}")
+    print(f"\nHarness holds for every engine that ran: {report['harness_holds_for_every_engine_that_ran']}")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--engines", default=",".join(ENGINES),
+                        help="comma-separated subset of: " + ", ".join(ENGINES))
+    args = parser.parse_args(argv)
+    engines = [e.strip() for e in args.engines.split(",") if e.strip()]
+    unknown = [e for e in engines if e not in ENGINES]
+    if unknown:
+        parser.error(f"unknown engine(s): {', '.join(unknown)}")
+
+    report = run(engines)
+    print_table(report)
+    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    REPORT_PATH.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print(f"[ok] wrote {REPORT_PATH.relative_to(ROOT).as_posix()}")
+    return 0 if report["harness_holds_for_every_engine_that_ran"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
