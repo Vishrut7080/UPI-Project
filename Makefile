@@ -2,7 +2,7 @@ PYTHON ?= python
 RUFF ?= ruff
 PORT ?= 18000
 
-.PHONY: lint test data-check market gate gate-break docker-build up
+.PHONY: lint test data-check market customer model-eval reports gate gate-break docker-build up
 
 lint:
 	$(RUFF) check src tests scripts eval
@@ -30,5 +30,11 @@ up:
 	docker build -t upi-merchant-intelligence .
 	docker run --rm -p $(PORT):18000 upi-merchant-intelligence
 
+customer:
+	$(PYTHON) scripts/run_customer.py
+
 model-eval:
 	$(PYTHON) eval/run_model_eval.py
+
+# Regenerate every report the gate reads (customer model, market + forecast, model comparison).
+reports: customer market model-eval
