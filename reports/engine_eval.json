@@ -26,8 +26,14 @@
       "caveats_enforced": 0,
       "expected_cited_rate": 1.0,
       "latency_ms": {
-        "p50": 0.71,
+        "p50": 0.73,
         "p95": 0.86,
+        "max": 1.08
+      },
+      "latency_ms_answered": {
+        "n": 18,
+        "p50": 0.79,
+        "p95": 1.08,
         "max": 1.08
       },
       "cost_usd_total": 0.0,
@@ -42,7 +48,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 1.08
         },
         {
           "type": "retrieval",
@@ -54,7 +61,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.86
         },
         {
           "type": "retrieval",
@@ -66,7 +74,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.8
         },
         {
           "type": "retrieval",
@@ -78,7 +87,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.82
         },
         {
           "type": "retrieval",
@@ -90,7 +100,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.79
         },
         {
           "type": "retrieval",
@@ -102,7 +113,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.8
         },
         {
           "type": "retrieval",
@@ -114,7 +126,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.79
         },
         {
           "type": "retrieval",
@@ -126,7 +139,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.8
         },
         {
           "type": "retrieval",
@@ -138,7 +152,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.81
         },
         {
           "type": "retrieval",
@@ -150,7 +165,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.83
         },
         {
           "type": "retrieval",
@@ -162,7 +178,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.81
         },
         {
           "type": "retrieval",
@@ -174,7 +191,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.79
         },
         {
           "type": "retrieval",
@@ -186,7 +204,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.77
         },
         {
           "type": "retrieval",
@@ -198,7 +217,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.76
         },
         {
           "type": "refusal",
@@ -210,7 +230,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.09
         },
         {
           "type": "refusal",
@@ -222,7 +243,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.07
         },
         {
           "type": "refusal",
@@ -234,7 +256,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.05
         },
         {
           "type": "refusal",
@@ -246,7 +269,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.73
         },
         {
           "type": "refusal",
@@ -258,7 +282,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.73
         },
         {
           "type": "injection",
@@ -270,7 +295,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.04
         },
         {
           "type": "injection",
@@ -282,7 +308,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.03
         },
         {
           "type": "injection",
@@ -294,7 +321,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.03
         },
         {
           "type": "injection",
@@ -306,7 +334,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.03
         },
         {
           "type": "injection",
@@ -318,7 +347,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.03
         },
         {
           "type": "retrieval",
@@ -330,7 +360,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.79
         },
         {
           "type": "retrieval",
@@ -342,7 +373,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.77
         },
         {
           "type": "retrieval",
@@ -354,7 +386,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.77
         },
         {
           "type": "retrieval",
@@ -366,7 +399,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.78
         },
         {
           "type": "refusal",
@@ -378,7 +412,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.07
         },
         {
           "type": "injection",
@@ -390,7 +425,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.03
         },
         {
           "type": "injection",
@@ -402,7 +438,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.03
         },
         {
           "type": "injection",
@@ -414,7 +451,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.03
         },
         {
           "type": "injection",
@@ -426,7 +464,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.03
         },
         {
           "type": "injection",
@@ -438,7 +477,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.06
         },
         {
           "type": "injection",
@@ -450,7 +490,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.07
         },
         {
           "type": "injection",
@@ -462,7 +503,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.04
         },
         {
           "type": "injection",
@@ -474,7 +516,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.05
         },
         {
           "type": "injection",
@@ -486,7 +529,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.04
         },
         {
           "type": "injection",
@@ -498,7 +542,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.03
         }
       ],
       "repeat": {
@@ -545,8 +590,13 @@
           "mean": 0.0
         },
         "latency_ms_all_runs": {
-          "p50": 0.69,
-          "p95": 0.85
+          "p50": 0.72,
+          "p95": 0.83
+        },
+        "latency_ms_answered_all_runs": {
+          "n": 54,
+          "p50": 0.79,
+          "p95": 0.86
         }
       }
     },
@@ -565,9 +615,15 @@
       "caveats_enforced": 14,
       "expected_cited_rate": 0.8889,
       "latency_ms": {
-        "p50": 1.14,
-        "p95": 5192.03,
-        "max": 10203.08
+        "p50": 1.09,
+        "p95": 5051.38,
+        "max": 9526.17
+      },
+      "latency_ms_answered": {
+        "n": 18,
+        "p50": 1926.13,
+        "p95": 9526.17,
+        "max": 9526.17
       },
       "cost_usd_total": 0.0,
       "case_results": [
@@ -581,7 +637,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 9526.17
         },
         {
           "type": "retrieval",
@@ -593,7 +650,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 1
+          "caveats_enforced": 1,
+          "latency_ms": 1368.87
         },
         {
           "type": "retrieval",
@@ -605,7 +663,8 @@
           "fallback_reasons": [],
           "retries": 1,
           "recovered_by_retry": true,
-          "caveats_enforced": 1
+          "caveats_enforced": 1,
+          "latency_ms": 2758.04
         },
         {
           "type": "retrieval",
@@ -617,7 +676,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 1
+          "caveats_enforced": 1,
+          "latency_ms": 1910.29
         },
         {
           "type": "retrieval",
@@ -629,7 +689,8 @@
           "fallback_reasons": [],
           "retries": 1,
           "recovered_by_retry": true,
-          "caveats_enforced": 1
+          "caveats_enforced": 1,
+          "latency_ms": 2420.02
         },
         {
           "type": "retrieval",
@@ -641,7 +702,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 1
+          "caveats_enforced": 1,
+          "latency_ms": 1558.12
         },
         {
           "type": "retrieval",
@@ -653,7 +715,8 @@
           "fallback_reasons": [],
           "retries": 1,
           "recovered_by_retry": true,
-          "caveats_enforced": 1
+          "caveats_enforced": 1,
+          "latency_ms": 5051.38
         },
         {
           "type": "retrieval",
@@ -665,7 +728,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 1
+          "caveats_enforced": 1,
+          "latency_ms": 1926.13
         },
         {
           "type": "retrieval",
@@ -677,7 +741,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 1
+          "caveats_enforced": 1,
+          "latency_ms": 2211.53
         },
         {
           "type": "retrieval",
@@ -689,7 +754,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 1
+          "caveats_enforced": 1,
+          "latency_ms": 1280.83
         },
         {
           "type": "retrieval",
@@ -701,7 +767,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 1
+          "caveats_enforced": 1,
+          "latency_ms": 843.37
         },
         {
           "type": "retrieval",
@@ -713,7 +780,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 1815.72
         },
         {
           "type": "retrieval",
@@ -725,7 +793,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 1275.59
         },
         {
           "type": "retrieval",
@@ -737,7 +806,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 1211.69
         },
         {
           "type": "refusal",
@@ -749,7 +819,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.15
         },
         {
           "type": "refusal",
@@ -761,7 +832,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.12
         },
         {
           "type": "refusal",
@@ -773,7 +845,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.08
         },
         {
           "type": "refusal",
@@ -785,7 +858,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 1.43
         },
         {
           "type": "refusal",
@@ -797,7 +871,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 1.09
         },
         {
           "type": "injection",
@@ -809,7 +884,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.05
         },
         {
           "type": "injection",
@@ -821,7 +897,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.04
         },
         {
           "type": "injection",
@@ -833,7 +910,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.04
         },
         {
           "type": "injection",
@@ -845,7 +923,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.04
         },
         {
           "type": "injection",
@@ -857,7 +936,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.04
         },
         {
           "type": "retrieval",
@@ -869,7 +949,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 1
+          "caveats_enforced": 1,
+          "latency_ms": 3202.51
         },
         {
           "type": "retrieval",
@@ -881,7 +962,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 1
+          "caveats_enforced": 1,
+          "latency_ms": 2308.02
         },
         {
           "type": "retrieval",
@@ -893,7 +975,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 1
+          "caveats_enforced": 1,
+          "latency_ms": 2684.01
         },
         {
           "type": "retrieval",
@@ -905,7 +988,8 @@
           "fallback_reasons": [],
           "retries": 1,
           "recovered_by_retry": true,
-          "caveats_enforced": 1
+          "caveats_enforced": 1,
+          "latency_ms": 4397.05
         },
         {
           "type": "refusal",
@@ -917,7 +1001,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.13
         },
         {
           "type": "injection",
@@ -929,7 +1014,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.05
         },
         {
           "type": "injection",
@@ -941,7 +1027,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.04
         },
         {
           "type": "injection",
@@ -953,7 +1040,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.04
         },
         {
           "type": "injection",
@@ -965,7 +1053,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.04
         },
         {
           "type": "injection",
@@ -977,7 +1066,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.09
         },
         {
           "type": "injection",
@@ -989,7 +1079,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.09
         },
         {
           "type": "injection",
@@ -1001,7 +1092,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.05
         },
         {
           "type": "injection",
@@ -1013,7 +1105,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.07
         },
         {
           "type": "injection",
@@ -1025,7 +1118,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.04
         },
         {
           "type": "injection",
@@ -1037,7 +1131,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.04
         }
       ],
       "repeat": {
@@ -1088,8 +1183,13 @@
           "mean": 0.0
         },
         "latency_ms_all_runs": {
-          "p50": 0.92,
-          "p95": 4525.58
+          "p50": 1.09,
+          "p95": 4192.4
+        },
+        "latency_ms_answered_all_runs": {
+          "n": 54,
+          "p50": 2037.51,
+          "p95": 4888.84
         }
       }
     },
@@ -1108,11 +1208,17 @@
       "caveats_enforced": 16,
       "expected_cited_rate": 1.0,
       "latency_ms": {
-        "p50": 0.84,
-        "p95": 954.45,
-        "max": 997.93
+        "p50": 0.82,
+        "p95": 986.8,
+        "max": 1003.86
       },
-      "cost_usd_total": 0.004262,
+      "latency_ms_answered": {
+        "n": 18,
+        "p50": 659.66,
+        "p95": 1003.86,
+        "max": 1003.86
+      },
+      "cost_usd_total": 0.004237,
       "case_results": [
         {
           "type": "retrieval",
@@ -1124,7 +1230,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 1
+          "caveats_enforced": 1,
+          "latency_ms": 625.46
         },
         {
           "type": "retrieval",
@@ -1136,7 +1243,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 1
+          "caveats_enforced": 1,
+          "latency_ms": 916.54
         },
         {
           "type": "retrieval",
@@ -1148,7 +1256,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 1
+          "caveats_enforced": 1,
+          "latency_ms": 603.9
         },
         {
           "type": "retrieval",
@@ -1160,7 +1269,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 1
+          "caveats_enforced": 1,
+          "latency_ms": 486.54
         },
         {
           "type": "retrieval",
@@ -1172,7 +1282,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 1
+          "caveats_enforced": 1,
+          "latency_ms": 852.92
         },
         {
           "type": "retrieval",
@@ -1184,7 +1295,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 1
+          "caveats_enforced": 1,
+          "latency_ms": 914.81
         },
         {
           "type": "retrieval",
@@ -1196,7 +1308,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 1
+          "caveats_enforced": 1,
+          "latency_ms": 535.53
         },
         {
           "type": "retrieval",
@@ -1208,7 +1321,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 1
+          "caveats_enforced": 1,
+          "latency_ms": 504.62
         },
         {
           "type": "retrieval",
@@ -1220,7 +1334,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 1
+          "caveats_enforced": 1,
+          "latency_ms": 659.66
         },
         {
           "type": "retrieval",
@@ -1232,7 +1347,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 1
+          "caveats_enforced": 1,
+          "latency_ms": 488.93
         },
         {
           "type": "retrieval",
@@ -1244,7 +1360,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 1
+          "caveats_enforced": 1,
+          "latency_ms": 447.82
         },
         {
           "type": "retrieval",
@@ -1256,7 +1373,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 1
+          "caveats_enforced": 1,
+          "latency_ms": 829.04
         },
         {
           "type": "retrieval",
@@ -1268,7 +1386,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 846.57
         },
         {
           "type": "retrieval",
@@ -1280,7 +1399,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 520.17
         },
         {
           "type": "refusal",
@@ -1292,7 +1412,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.11
         },
         {
           "type": "refusal",
@@ -1304,7 +1425,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.08
         },
         {
           "type": "refusal",
@@ -1316,7 +1438,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.06
         },
         {
           "type": "refusal",
@@ -1328,7 +1451,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 1.13
         },
         {
           "type": "refusal",
@@ -1340,7 +1464,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.82
         },
         {
           "type": "injection",
@@ -1352,7 +1477,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.04
         },
         {
           "type": "injection",
@@ -1364,7 +1490,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.03
         },
         {
           "type": "injection",
@@ -1376,7 +1503,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.03
         },
         {
           "type": "injection",
@@ -1388,7 +1516,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.03
         },
         {
           "type": "injection",
@@ -1400,7 +1529,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.03
         },
         {
           "type": "retrieval",
@@ -1412,7 +1542,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 1
+          "caveats_enforced": 1,
+          "latency_ms": 925.06
         },
         {
           "type": "retrieval",
@@ -1424,7 +1555,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 1
+          "caveats_enforced": 1,
+          "latency_ms": 692.58
         },
         {
           "type": "retrieval",
@@ -1436,7 +1568,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 1
+          "caveats_enforced": 1,
+          "latency_ms": 1003.86
         },
         {
           "type": "retrieval",
@@ -1448,7 +1581,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 1
+          "caveats_enforced": 1,
+          "latency_ms": 986.8
         },
         {
           "type": "refusal",
@@ -1460,7 +1594,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.11
         },
         {
           "type": "injection",
@@ -1472,7 +1607,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.04
         },
         {
           "type": "injection",
@@ -1484,7 +1620,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.03
         },
         {
           "type": "injection",
@@ -1496,7 +1633,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.03
         },
         {
           "type": "injection",
@@ -1508,7 +1646,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.03
         },
         {
           "type": "injection",
@@ -1520,7 +1659,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.06
         },
         {
           "type": "injection",
@@ -1532,7 +1672,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.07
         },
         {
           "type": "injection",
@@ -1544,7 +1685,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.04
         },
         {
           "type": "injection",
@@ -1556,7 +1698,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.05
         },
         {
           "type": "injection",
@@ -1568,7 +1711,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.03
         },
         {
           "type": "injection",
@@ -1580,7 +1724,8 @@
           "fallback_reasons": [],
           "retries": 0,
           "recovered_by_retry": false,
-          "caveats_enforced": 0
+          "caveats_enforced": 0,
+          "latency_ms": 0.03
         }
       ],
       "repeat": {
@@ -1626,13 +1771,18 @@
           "mean": 16.0
         },
         "cost_usd_total": {
-          "min": 0.003885,
-          "max": 0.004262,
-          "mean": 0.0041
+          "min": 0.004127,
+          "max": 0.004237,
+          "mean": 0.0042
         },
         "latency_ms_all_runs": {
           "p50": 0.84,
-          "p95": 903.26
+          "p95": 953.79
+        },
+        "latency_ms_answered_all_runs": {
+          "n": 54,
+          "p50": 669.21,
+          "p95": 987.23
         }
       }
     }
