@@ -32,6 +32,12 @@ override in a container. The cost metric estimates paid-tier text usage for Gemi
 2.5, 3.1, and 3.5 Flash-Lite. Other models report zero estimated cost until their
 rates are configured in the adapter.
 
+For `/ask`, a Gemini response with a missing citation, an unknown citation ID,
+or an unsupported number gets one repair attempt using the same evidence and
+remaining request time. Both attempts share a request ID and their estimated
+costs are added together. If repair fails, the API returns the cited template.
+The prompt-comparison script still measures the first response from each prompt.
+
 `make gate` runs the API/data evaluation (19 checks) and the retrieval evaluation. It reads
 `reports/customer_model.json`, `reports/model_comparison.json` and `reports/volume_forecast.json`,
 so run the three model commands below first in a fresh clone. Run it without

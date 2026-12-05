@@ -57,7 +57,8 @@ class Explainer:
         self.retriever = Retriever(build_corpus(table))
 
     def answer(
-        self, question: str, k: int = MAX_DOCS, request_id: str = "-", *, hosted: bool = False
+        self, question: str, k: int = MAX_DOCS, request_id: str = "-", *,
+        hosted: bool = False, repair: bool = False,
     ) -> Answer:
         reason = pre_check(question)
         if reason:
@@ -92,7 +93,7 @@ class Explainer:
             return self._refuse(question, "the answer would exceed the per-request cost cap")
 
         generated, cost = (
-            generate(question, parts, {c.id for c in citations}, request_id=request_id)
+            generate(question, parts, {c.id for c in citations}, request_id=request_id, repair=repair)
             if hosted else (None, 0.0)
         )
         mode = "llm" if generated else "template"
@@ -131,7 +132,7 @@ def default_explainer() -> Explainer:
 
 def answer(question: str, *, request_id: str = "-") -> dict[str, Any]:
     """Contract agreed with Garima for src/upi/api/app.py: a plain dict."""
-    result = default_explainer().answer(question, request_id=request_id, hosted=True)
+    result = default_explainer().answer(question, request_id=request_id, hosted=True, repair=True)
     return {
         "answer": result.text,
         "citations": [{"id": c.id, "source": c.source, "excerpt": c.excerpt} for c in result.citations],
