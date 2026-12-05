@@ -157,6 +157,17 @@
     }
     .chip:hover { border-color: var(--accent); color: var(--accent); }
     .engine-note { font-size: 0.8rem; color: var(--amber); background: var(--amber-soft); border-radius: 8px; padding: 6px 10px; margin: 6px 0; }
+    .history { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 12px; }
+    .history-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .history-head h3 { margin: 0; font-size: 1rem; }
+    .history-list { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 8px; max-height: 420px; overflow-y: auto; }
+    .history-list li { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .history-q { font-weight: 600; margin-bottom: 4px; }
+    .history-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: .76rem; color: var(--subtle); }
+    .history-list details { margin-top: 6px; font-size: .84rem; }
+    .history-list summary { cursor: pointer; color: var(--accent); }
+    .history-list .link-btn { all: unset; cursor: pointer; color: var(--accent); font-weight: 600; font-size: .78rem; }
+    .history-list .link-btn:focus-visible { outline: 3px solid #42a998; outline-offset: 2px; }
     details.operator { margin-top: 18px; }
     details.operator > summary { cursor: pointer; font-weight: 650; color: var(--muted); }
     button, select, input, textarea { font-family: inherit; }
@@ -390,8 +401,17 @@
             </select>
           </label>
           <button class="primary" type="button" id="ask-btn">Ask</button>
+          <button class="secondary" type="button" id="history-toggle" aria-expanded="false" aria-controls="history-panel">History (0)</button>
         </div>
         <div id="ask-result" aria-live="polite" style="margin-top:10px;"></div>
+        <section id="history-panel" class="history" aria-labelledby="history-title" hidden>
+          <div class="history-head">
+            <h3 id="history-title">Past questions</h3>
+            <button class="secondary" type="button" id="history-clear">Clear all</button>
+          </div>
+          <p class="kpi-sub">Saved in this browser only; nothing is sent to the server. Newest first, up to 50.</p>
+          <ol id="history-list" class="history-list"></ol>
+        </section>
       </div>
 
       <details class="operator card" id="operator-view">
@@ -421,6 +441,7 @@
         <dt>Demand outpacing merchants (acquisition gap)</dt><dd>Payments are growing faster than merchant sign-ups.</dd>
         <dt>Merchants signed up but little used (activation gap)</dt><dd>Many users per merchant, but few payments per merchant.</dd>
         <dt>Answer options</dt><dd>Cloud AI (Gemini) sends the question and the retrieved facts to Google. On-device AI runs on this computer; nothing leaves it. Cited facts uses no AI. Every AI answer is checked: each number and source must match the data, or the cited facts are shown instead.</dd>
+        <dt>History</dt><dd>Questions you ask are kept in this browser only (up to 50), with their answers. “Clear all” deletes them.</dd>
         <dt>Caveat</dt><dd>The limit of a finding: what it does not show. Read it before acting.</dd>
         <dt>Confidence</dt><dd>High, medium or low, based on how much data supports the finding and whether a model beat simple baselines.</dd>
       </dl>
@@ -852,10 +873,15 @@
         const d = await resp?.json().catch(() => null);
         if (!resp?.ok || !d) {
           const why = !resp ? "The service did not respond." : (typeof d?.detail === "string" ? d.detail : `The server answered ${resp.status}.`);
+          addHistory({ question: q, at: new Date().toISOString(), engine: chosen, status: "failed", answer: why });
           result.innerHTML = `<div class="notice notice-error"><strong>The analyst could not answer.</strong> ${esc(why)} Try rephrasing the question, or choose “Cited facts (no AI)”.</div>`;
           return;
         }
         const note = engineNote(chosen, d);
+        addHistory({
+          question: q, at: new Date().toISOString(), engine: chosen, mode: d.mode,
+          status: d.refused ? "refused" : "answered", answer: d.answer,
+        });
         result.innerHTML = `
           <div class="rec-card" title="request_id: ${esc(d.request_id)} · ${esc(d.latency_ms)} ms">
             <div class="rec-top">
@@ -873,6 +899,68 @@
         refreshOps();
       }
     }
+
+    // ---------- Question history (kept in this browser only) ----------
+    const HISTORY_KEY = "upi-ask-history";
+    const HISTORY_MAX = 50;
+    const STATUS_LABEL = { answered: ["Answered", "b-high"], refused: ["Not answered", "b-refused"], failed: ["Failed", "b-refused"] };
+
+    function readHistory() {
+      try {
+        const items = JSON.parse(localStorage.getItem(HISTORY_KEY) ?? "[]");
+        return Array.isArray(items) ? items : [];
+      } catch { return []; }
+    }
+    function saveHistory(items) {
+      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(items.slice(0, HISTORY_MAX))); } catch { /* storage blocked: keep going */ }
+      renderHistory();
+    }
+    const addHistory = (entry) => saveHistory([entry, ...readHistory()]);
+
+    function renderHistory() {
+      const items = readHistory();
+      $("history-toggle").textContent = `History (${items.length})`;
+      $("history-clear").hidden = !items.length;
+      $("history-list").innerHTML = items.length ? items.map((h, i) => {
+        const [label, cls] = STATUS_LABEL[h.status] ?? ["", ""];
+        const when = new Date(h.at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+        const by = h.mode ? MODE_LABEL[h.mode] ?? h.mode : `asked: ${ENGINE_LABEL[h.engine] ?? h.engine}`;
+        return `<li>
+          <div class="history-q">${esc(h.question)}</div>
+          <div class="history-meta">
+            <span class="badge ${cls}">${esc(label)}</span><span>${esc(by)}</span><span>${esc(when)}</span>
+            <button class="link-btn" type="button" data-history-ask="${i}">Ask again</button>
+          </div>
+          ${h.answer ? `<details><summary>Show answer</summary><div>${esc(h.answer)}</div></details>` : ""}
+        </li>`;
+      }).join("") : `<li class="kpi-sub">No questions yet. Questions you ask appear here.</li>`;
+    }
+
+    $("history-toggle").addEventListener("click", () => {
+      const panel = $("history-panel");
+      panel.hidden = !panel.hidden;
+      $("history-toggle").setAttribute("aria-expanded", String(!panel.hidden));
+      if (!panel.hidden) renderHistory();
+    });
+    $("history-clear").addEventListener("click", () => {
+      const n = readHistory().length;
+      if (!n || !confirm(`Delete all ${n} past question${n === 1 ? "" : "s"}? This cannot be undone.`)) return;
+      try { localStorage.removeItem(HISTORY_KEY); } catch { /* ignore */ }
+      renderHistory();
+      $("history-toggle").focus();
+    });
+    $("history-list").addEventListener("click", (e) => {
+      const again = e.target.closest("[data-history-ask]");
+      if (!again) return;
+      const h = readHistory()[Number(again.dataset.historyAsk)];
+      if (!h) return;
+      $("ask-input").value = h.question;
+      const opt = [...$("ask-engine").options].find((o) => o.value === h.engine && !o.disabled);
+      if (opt) $("ask-engine").value = h.engine;
+      $("ask-input").focus();
+      $("ask-input").scrollIntoView({ block: "center" });
+    });
+    renderHistory();
 
     // ---------- Operator view (heuristic 8) ----------
     async function refreshOps() {

@@ -34,3 +34,10 @@ def test_page_speaks_to_merchants_not_developers():
     assert "Rejected:" not in page
     assert "Demand outpacing merchants" in page          # readable flag name, not the raw code
     assert "(not set up)" in page                        # engines missing on the server are labelled
+
+
+def test_page_has_question_history_with_clear_all():
+    page = TestClient(create_app()).get("/").text
+    assert 'id="history-toggle"' in page and 'aria-controls="history-panel"' in page
+    assert 'id="history-panel"' in page and 'id="history-clear"' in page
+    assert "localStorage" in page                         # kept in the browser, never sent to the server
