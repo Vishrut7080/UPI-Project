@@ -1,0 +1,142 @@
+{
+  "seed": 0,
+  "rule": "Recommend hist_gradient_boosting only if it beats logistic_regression by at least 0.01 AUC on every evaluated cutoff; otherwise logistic_regression.",
+  "recommended_model": "logistic_regression",
+  "beats_baseline_by_cutoff": {
+    "2011-09-10": true,
+    "2011-08-11": true,
+    "2011-07-12": true,
+    "2011-06-12": true
+  },
+  "cutoffs": [
+    {
+      "offset_days": 0,
+      "test_cutoff": "2011-09-10",
+      "train_cutoff": "2011-06-12",
+      "evaluated": true,
+      "reason": "",
+      "n_train": 4976,
+      "n_test": 5281,
+      "base_rate": 0.4336,
+      "models": {
+        "logistic_regression": {
+          "auc": 0.7934,
+          "precision_top10": 0.9093,
+          "brier": 0.198
+        },
+        "hist_gradient_boosting": {
+          "auc": 0.7773,
+          "precision_top10": 0.9036,
+          "brier": 0.2064
+        },
+        "champions_rule": {
+          "auc": 0.6785,
+          "precision_top10": 0.7883,
+          "brier": null
+        },
+        "recency_only": {
+          "auc": 0.7633,
+          "precision_top10": 0.7769,
+          "brier": null
+        }
+      }
+    },
+    {
+      "offset_days": 30,
+      "test_cutoff": "2011-08-11",
+      "train_cutoff": "2011-05-13",
+      "evaluated": true,
+      "reason": "",
+      "n_train": 4881,
+      "n_test": 5179,
+      "base_rate": 0.3922,
+      "models": {
+        "logistic_regression": {
+          "auc": 0.8069,
+          "precision_top10": 0.9015,
+          "brier": 0.1751
+        },
+        "hist_gradient_boosting": {
+          "auc": 0.7928,
+          "precision_top10": 0.8919,
+          "brier": 0.1818
+        },
+        "champions_rule": {
+          "auc": 0.6943,
+          "precision_top10": 0.7606,
+          "brier": null
+        },
+        "recency_only": {
+          "auc": 0.771,
+          "precision_top10": 0.7317,
+          "brier": null
+        }
+      }
+    },
+    {
+      "offset_days": 60,
+      "test_cutoff": "2011-07-12",
+      "train_cutoff": "2011-04-13",
+      "evaluated": true,
+      "reason": "",
+      "n_train": 4767,
+      "n_test": 5069,
+      "base_rate": 0.351,
+      "models": {
+        "logistic_regression": {
+          "auc": 0.8205,
+          "precision_top10": 0.8994,
+          "brier": 0.1586
+        },
+        "hist_gradient_boosting": {
+          "auc": 0.7984,
+          "precision_top10": 0.8698,
+          "brier": 0.1669
+        },
+        "champions_rule": {
+          "auc": 0.7083,
+          "precision_top10": 0.7456,
+          "brier": null
+        },
+        "recency_only": {
+          "auc": 0.7768,
+          "precision_top10": 0.6923,
+          "brier": null
+        }
+      }
+    },
+    {
+      "offset_days": 90,
+      "test_cutoff": "2011-06-12",
+      "train_cutoff": "2011-03-14",
+      "evaluated": true,
+      "reason": "",
+      "n_train": 4608,
+      "n_test": 4976,
+      "base_rate": 0.3219,
+      "models": {
+        "logistic_regression": {
+          "auc": 0.8153,
+          "precision_top10": 0.8635,
+          "brier": 0.156
+        },
+        "hist_gradient_boosting": {
+          "auc": 0.7979,
+          "precision_top10": 0.8614,
+          "brier": 0.1617
+        },
+        "champions_rule": {
+          "auc": 0.7126,
+          "precision_top10": 0.6867,
+          "brier": null
+        },
+        "recency_only": {
+          "auc": 0.7763,
+          "precision_top10": 0.6526,
+          "brier": null
+        }
+      }
+    }
+  ],
+  "caveat": "UCI is a UK online retailer (2009-2011), in GBP: method demo, not Indian customer behaviour. The model ranks customers by likelihood to buy again; it shows no campaign effect."
+}

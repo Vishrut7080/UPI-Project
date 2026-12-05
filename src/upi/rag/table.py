@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.upi.customer.pipeline import run_customer_pipeline
+from src.upi.customer.pipeline import run_customer_pipeline, repeat_model_row
 from src.upi.market.pipeline import market_recommendations
 from src.upi.schema import Recommendation, RecommendationTable
 
@@ -21,7 +21,10 @@ def build_table(customer_df: pd.DataFrame | None = None) -> RecommendationTable:
     rows = market_recommendations()
     if customer_df is not None:
         rows += run_customer_pipeline(customer_df)
-    return RecommendationTable(rows=rows)   # validates 1 to 10 rows
+        model_row = repeat_model_row(customer_df)
+        if model_row is not None:
+            rows.append(model_row)
+    return RecommendationTable(rows=rows)   # validates 1 to 12 rows
 
 
 @lru_cache(maxsize=1)

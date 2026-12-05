@@ -5,6 +5,7 @@ from typing import Literal
 
 import pandas as pd
 
+from src.upi.customer.model import fit_repeat_model
 from src.upi.customer.cohorts import cohort_retention
 from src.upi.customer.metrics import REPEAT_WINDOW_DAYS, default_cutoff, rfm_table
 from src.upi.customer.pairs import top_pairs
@@ -86,3 +87,25 @@ def run_customer_pipeline(
         ))
 
     return rows
+
+def repeat_model_row(df: pd.DataFrame, source: Literal["uci", "merchant_upload"] = "uci") -> Recommendation | None:
+    """One row for the repeat-purchase model, or None if it cannot be fitted. Kept out of
+    run_customer_pipeline so that function still returns its five rows."""
+    report = fit_repeat_model(df)
+    if not report.fitted:
+        return None
+    best = max(report.baseline_auc_champions, report.baseline_auc_recency)
+    return Recommendation(
+        finding=(f"On a later 90-day period it never saw, a logistic-regression model ranked customers by chance "
+                 f"of buying again with AUC {report.auc:.2f}, against {best:.2f} for the best simple baseline; "
+                 f"{report.precision_top10:.0%} of its top 10% bought again."),
+        source=source, track="customer",
+        period=(f"labels {report.cutoff_train} to {report.cutoff_test} for training; "
+                f"tested on the 90 days from {report.cutoff_test}"),
+        metric="repeat_model_auc", value=report.auc, unit="ratio",
+        action=("Use the ranking to order a retention contact list; measure any offer against a held-out "
+                "group before crediting it with sales."),
+        confidence="medium" if report.beats_baseline else "low",
+        kpi="AUC on a later period against the Champions and recency baselines",
+        caveat=report.caveat,
+    )

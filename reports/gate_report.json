@@ -1,7 +1,7 @@
 {
   "break_gate_mode": false,
-  "total": 16,
-  "passed": 16,
+  "total": 19,
+  "passed": 19,
   "failed": 0,
   "all_passed": true,
   "results": [
@@ -39,7 +39,7 @@
       "id": "RULE-01",
       "kind": "rule",
       "passed": true,
-      "detail": "validated 10 recommendations with strict track separation"
+      "detail": "validated 12 recommendations with strict track separation"
     },
     {
       "id": "RULE-02",
@@ -100,6 +100,24 @@
       "kind": "ask_refusal",
       "passed": true,
       "detail": "district_mcc_cross_claim: refused=True"
+    },
+    {
+      "id": "MODEL-01",
+      "kind": "model",
+      "passed": true,
+      "detail": "training labels 2011-06-12 to 2011-09-10 end at the test cutoff; features ignore later purchases"
+    },
+    {
+      "id": "MODEL-02",
+      "kind": "model",
+      "passed": true,
+      "detail": "beats_baseline=True matches its AUCs; recommended_model=logistic_regression follows its rule"
+    },
+    {
+      "id": "FCST-01",
+      "kind": "forecast",
+      "passed": true,
+      "detail": "36 backtest forecasts use only months up to their origin; beats_baseline=False matches the MAPEs"
     }
   ]
 }

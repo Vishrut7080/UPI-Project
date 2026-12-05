@@ -37,12 +37,23 @@ DEFINITIONS = {
     "mcc": "An MCC (merchant category code) classifies the type of merchant, such as groceries or restaurants. "
            "NPCI publishes MCC volumes for all of India only.",
     "ticket_size": "Average ticket size is total UPI value divided by the number of UPI transactions.",
+    "auc": "AUC (area under the ROC curve) is the chance that a randomly chosen customer who bought again "
+           "is ranked above one who did not: 0.5 is a coin flip, 1.0 is a perfect ranking.",
+    "baseline": "A baseline is a simple rule a model must beat to earn a claim: for the repeat model, the "
+                "Champions rule and recency alone; for the volume forecast, same month last year and last value.",
+    "logistic_regression": "Logistic regression turns a few numbers per customer (recency, frequency, spend) "
+                           "into a probability between 0 and 1.",
+    "mape": "MAPE is the average absolute percentage error: the typical size of a forecast's miss as a share of ",
+    "forecast": "The national UPI volume forecast extends the log trend and month-of-year pattern of NPCI's "
+                "all-India monthly volume 1 to 3 months ahead, with a range from past backtest errors.",
 }
 
 EXTRA_LIMITS = [
     "No customer-level Indian UPI data is public, so the customer track proves the method, not Indian behaviour.",
     "No margins, competitor share or causal ROI: repeat rates show who returns, not what a campaign caused.",
     "NPCI categories are all-India only: category growth cannot be claimed inside a district.",
+    "The repeat-purchase model ranks customers; it shows no campaign effect. The volume forecast extends "
+    "past trend and season; it cannot explain why volume moves.",
 ]
 
 # Plain-language phrasings for each row. The rows are written in analyst language
@@ -51,6 +62,8 @@ ALIASES = {
     "repeat_rate_90d_champions": "Which customers are likely to buy again, come back or return.",
     "top_pair_lift": "Products bought together, bundles, cross-sell.",
     "users_per_merchant_upm": "Merchants signed up but not used.",
+    "repeat_model_auc": "How accurate is the model; model accuracy; how well we predict repeat buyers; prediction score.",
+    "volume_forecast_mape": "Will UPI volume keep growing; future UPI volume next month and next three months; forecast.",
 }
 
 def _slug(text: str) -> str:

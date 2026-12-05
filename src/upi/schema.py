@@ -17,4 +17,4 @@ class Recommendation(BaseModel):
     caveat: str = ""                                                    # optional explicit limit for the explainer
     
 class RecommendationTable(BaseModel):
-    rows: list[Recommendation] = Field(min_length=1, max_length=10)
+    rows: list[Recommendation] = Field(min_length=1, max_length=12)
