@@ -31,4 +31,4 @@ Cohort retention groups customers by the month of their first purchase and measu
 
 ## Conclusion
 
-_Which prompt we keep and why, in 2-3 sentences, using the ranges above._
+We keep A1_explicit (the production prompt). Over 3 runs on all 18 retrieval questions it passed the grounding check every time (18/18 in each run), while A0, which asks for citations less explicitly, varied from 15 to 17 (5 missing citations and 2 unknown citations in total), and the loose prompt B failed all 54 answers. Gemini dropped the row caveat in 16 of 18 answers in every run, so caveats are now added back in code rather than left to the model. These figures measure the first response; in production a rejected answer gets one repair attempt.
