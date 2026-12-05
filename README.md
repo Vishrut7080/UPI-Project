@@ -43,3 +43,12 @@ rates are configured in the adapter.
     bash scripts/download_phonepe.sh         # re-download and re-flatten PhonePe
 
 Folders: `src/upi/` code, `scripts/` runnable helpers, `data/SOURCES.md` source register, `data/processed/` cleaned tables, `reports/` outputs.
+
+## Models (method demos, each against simple baselines)
+    python scripts/run_customer.py      # customer tables + reports/customer_model.json
+    python scripts/run_market.py        # market reports + reports/volume_forecast.json
+    make model-eval                     # model comparison -> reports/model_comparison.json
+
+- **Repeat-purchase model** (UCI UK retailer, GBP: method demo, not Indian customer behaviour): on a later 90 days it never saw, logistic regression on RFM ranked customers with AUC 0.793 (95% CI 0.784-0.807), ahead of recency alone (0.763) and the Champions rule (0.679). It ranks customers; it does not show what a campaign causes.
+- **Model comparison:** TODO after `make model-eval`.
+- **National volume forecast** (NPCI all-India monthly only): TODO after `run_market.py`. It extends past trend and season and does not explain why volume moves.

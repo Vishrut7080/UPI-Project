@@ -13,6 +13,7 @@ from src.upi.market.categories import analyze_mcc_categories
 from src.upi.market.checks import compute_phonepe_qoq_drift, compute_state_subgroups
 from src.upi.market.district import build_statewise_crosscheck, score_districts
 from src.upi.market.national import analyze_national_benchmark
+from src.upi.market.forecast import VolumeForecastReport, fit_volume_forecast, forecast_recommendation
 from src.upi.schema import Recommendation
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -33,6 +34,7 @@ def _build_recommendations(
     mcc_df: pd.DataFrame,
     mcc_summary: dict[str, Any],
     sw_summary: dict[str, Any],
+    forecast: VolumeForecastReport | None = None,
 ) -> list[Recommendation]:
     scaled = district_df[district_df["meets_scale_filter"]].copy()
 
@@ -168,6 +170,8 @@ def _build_recommendations(
             ),
         ),
     ]
+    if forecast is not None and forecast.fitted:
+        recs.append(forecast_recommendation(forecast))
     return recs
 
 
@@ -189,6 +193,7 @@ def run_market_pipeline(
     nat_df, seasonal_df, nat_summary = analyze_national_benchmark(
         datasets.npci_national, datasets.npci_p2p_p2m
     )
+    forecast = fit_volume_forecast(datasets.npci_national)
     mcc_df, seg_df, mcc_summary = analyze_mcc_categories(
         datasets.npci_mcc, datasets.npci_other_categories
     )
@@ -201,6 +206,7 @@ def run_market_pipeline(
         mcc_df=mcc_df,
         mcc_summary=mcc_summary,
         sw_summary=sw_summary,
+        forecast=forecast,
     )
 
     if write_reports:
@@ -257,6 +263,7 @@ def run_market_pipeline(
         "drift_check": drift_check,
         "subgroup_check": subgroup_check,
         "recommendations": recommendations,
+        "volume_forecast": forecast
     }
 
 

@@ -29,3 +29,6 @@ docker-build:
 up:
 	docker build -t upi-merchant-intelligence .
 	docker run --rm -p $(PORT):18000 upi-merchant-intelligence
+
+model-eval:
+	$(PYTHON) eval/run_model_eval.py

@@ -1,0 +1,18 @@
+{
+  "fitted": true,
+  "reason": "",
+  "auc": 0.7934,
+  "baseline_auc_champions": 0.6785,
+  "baseline_auc_recency": 0.7633,
+  "precision_top10": 0.9093,
+  "base_rate": 0.4336,
+  "brier": 0.198,
+  "auc_ci_low": 0.7837,
+  "auc_ci_high": 0.8066,
+  "n_train": 4976,
+  "n_test": 5281,
+  "cutoff_train": "2011-06-12",
+  "cutoff_test": "2011-09-10",
+  "beats_baseline": true,
+  "caveat": "UCI is a UK online retailer (2009-2011), in GBP: method demo, not Indian customer behaviour. The model ranks customers by likelihood to buy again; it shows no campaign effect."
+}

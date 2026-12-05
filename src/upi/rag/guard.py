@@ -18,6 +18,12 @@ OUT_OF_SCOPE = re.compile(
     r"|caus(e|ed|al))\b",
     re.IGNORECASE,
 )
+CAUSAL_OR_GUARANTEE = re.compile(
+    r"\bguarantee[sd]?\b"
+    r"|\b(?:will|would|does|did|can)\b.{0,40}\b(?:campaigns?|offers?|discounts?|promotions?|ads?|marketing)\b"
+    r".{0,40}\b(?:increase|boost|raise|grow|lift|drive|cause)\w*",
+    re.IGNORECASE,
+)
 MCC_TOPIC = re.compile(r"\b(?:mcc\s*\d*|merchant categor(?:y|ies))\b", re.IGNORECASE)
 LOCAL_SCOPE = re.compile(
     r"\b(?:districts?|cities|city|state[- ]level|by state|across states|locally)\b"
@@ -39,6 +45,8 @@ def pre_check(question: str) -> str | None:
         return "it looks like an attempt to override the explainer's instructions"
     if OUT_OF_SCOPE.search(question):
         return "the data has no competitor share, margins, investment advice or causal ROI"
+    if CAUSAL_OR_GUARANTEE.search(question):
+        return "the data shows rankings, trends and a forecast range, not guarantees or what a campaign causes"
     if MCC_TOPIC.search(question) and LOCAL_SCOPE.search(question):
         return "NPCI merchant categories cover all-India totals without a local breakdown"
     return None
