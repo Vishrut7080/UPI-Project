@@ -5,6 +5,7 @@ import inspect
 import io
 import json
 import math
+import os
 import time
 from pathlib import Path
 from typing import Any, Literal
@@ -23,6 +24,7 @@ from src.upi.customer.pipeline import repeat_model_row, run_customer_pipeline
 from src.upi.customer.repeat import repeat_by_segment
 from src.upi.customer.segments import assign_segments
 from src.upi.market import run_market_pipeline
+from src.upi.rag import local
 from src.upi.schema import Recommendation, RecommendationTable
 from src.upi.telemetry import log_trace_event, metrics_store, new_request_id
 
@@ -54,6 +56,12 @@ class HealthResponse(BaseModel):
     mcc_rows: int
     uci_demo_available: bool
     recommendations_count: int
+    # Which answer engines are configured on this server (no network probe): lets the page disable the rest.
+    engines: dict[str, bool] = Field(default_factory=dict)
+
+
+def configured_engines() -> dict[str, bool]:
+    return {"cloud": bool(os.getenv("GEMINI_API_KEY", "").strip()), "local": local.enabled(), "template": True}
 
 
 class DistrictItem(BaseModel):
@@ -510,6 +518,7 @@ def create_app(data_dir: Path | None = None, reports_dir: Path | None = None) ->
             mcc_rows=int(len(market["mcc_growth"])),
             uci_demo_available=(state.data_dir / "uci_clean.parquet").exists(),
             recommendations_count=len(recs),
+            engines=configured_engines(),
         )
 
     @app.get("/districts", response_model=DistrictsResponse)
