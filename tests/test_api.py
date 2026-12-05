@@ -56,7 +56,11 @@ def test_core_get_endpoints_and_cache_metrics() -> None:
 
     r4 = client.get("/recommendations")
     assert r4.status_code == 200
-    assert 5 <= r4.json()["count"] <= 10
+    recommendations = r4.json()
+    assert recommendations["count"] == 12
+    assert {"top_pair_lift", "repeat_model_auc", "volume_forecast_mape"} <= {
+        row["metric"] for row in recommendations["rows"]
+    }
 
     r5 = client.get("/checks")
     assert r5.status_code == 200
