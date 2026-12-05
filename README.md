@@ -151,10 +151,23 @@ Folders: `src/upi/` code, `scripts/` runnable helpers, `data/SOURCES.md` source 
     python scripts/run_market.py        # market reports + reports/volume_forecast.json
     make model-eval                     # model comparison -> reports/model_comparison.json
                                         # (without make: python eval/run_model_eval.py)
+    make plots PYTHON="uv run python"   # graphs comparing the models -> plots/ (git-ignored; needs uv sync)
 
 - **Repeat-purchase model** (UCI UK retailer, GBP: method demo, not Indian customer behaviour): on a later 90 days it never saw, logistic regression on RFM ranked customers with AUC 0.793 (95% CI 0.784-0.807), ahead of recency alone (0.763) and the Champions rule (0.679); 90.9% of its top 10% bought again, against a 43.4% base rate. It ranks customers; it does not show what a campaign causes.
-- **Model comparison:** on 4 test cutoffs (2011-06-12 to 2011-09-10), logistic regression (AUC 0.793-0.821) beat gradient boosting (0.777-0.798) every time and beat both baselines every time, so the harness keeps logistic regression. The challenger is recommended only if it wins by at least 0.01 AUC on every cutoff.
-- **National volume forecast** (NPCI all-India monthly only). The first model, one log trend plus month-of-year over 2020-2026, did **not** beat the baselines: it missed by 39-45% 1 to 3 months ahead, because UPI growth has slowed and one fixed growth rate overshoots. The forecast now **chooses among 5 models on earlier months only** (12 validation origins, 2024-07 to 2025-06, whose targets end before the test window), then tests the winner on the 12 later backtest origins (2025-09 to 2026-08) it never saw. The winner, last value grown by each calendar month's growth a year earlier, missed by 1.7-2.0% 1 to 3 months ahead, against 3.7-4.9% for last value carried forward and 19-20% for same month last year, so it beats both baselines at every horizon; refitting from 2021-01 chooses the same model. Every candidate's validation and test error is in `reports/volume_forecast.json`:
+- **Model comparison:** 5 models on 12 monthly test cutoffs (2010-10-15 to 2011-09-10); random forest and gradient boosting run with 5 seeds each (seed spread at most 0.001 AUC). A challenger replaces logistic regression only if it wins by at least 0.01 AUC on every cutoff, so the harness keeps logistic regression:
+
+  | Model | AUC range (mean) | Precision top 10% (mean) | Brier (mean) | Logistic regression higher on |
+  |---|---|---|---|---|
+  | **logistic regression (kept)** | 0.726-0.821 (0.787) | 0.867 | 0.189 | - |
+  | Gaussian naive Bayes | 0.722-0.818 (0.786) | 0.862 | 0.207 | 9 of 12 |
+  | random forest | 0.721-0.818 (0.783) | 0.870 | 0.190 | 11 of 12 |
+  | k-nearest neighbours | 0.725-0.816 (0.782) | 0.866 | 0.191 | 12 of 12 |
+  | gradient boosting | 0.699-0.798 (0.764) | 0.850 | 0.200 | 12 of 12 |
+  | baseline: recency only | 0.646-0.777 (0.735) | 0.672 | - | 12 of 12 |
+  | baseline: Champions rule | 0.625-0.713 (0.684) | 0.715 | - | 12 of 12 |
+
+  The four learned models are within about 0.005 AUC of each other on average: with three features (recency, frequency, spend), the simplest model is as good as the flexible ones.
+- **National volume forecast** (NPCI all-India monthly only). The first model, one log trend plus month-of-year over 2020-2026, did **not** beat the baselines: it missed by 39-45% 1 to 3 months ahead, because UPI growth has slowed and one fixed growth rate overshoots. The forecast now **chooses among 8 models on earlier months only** (12 validation origins, 2024-07 to 2025-06, whose targets end before the test window), then tests the winner on the 12 later backtest origins (2025-09 to 2026-08) it never saw. The winner, last value grown by each calendar month's growth a year earlier, missed by 1.7-2.0% 1 to 3 months ahead, against 3.7-4.9% for last value carried forward and 19-20% for same month last year, so it beats both baselines at every horizon; refitting from 2021-01 chooses the same model. Every candidate's validation and test error is in `reports/volume_forecast.json`:
 
   | Candidate | Validation MAPE (chooses) | Test MAPE |
   |---|---|---|
@@ -163,13 +176,16 @@ Folders: `src/upi/` code, `scripts/` runnable helpers, `data/SOURCES.md` source 
   | drift, last 12 months | 4.1% | 3.0% |
   | **seasonal growth, 1 year (chosen)** | **2.1%** | **1.8%** |
   | seasonal growth, 2 years | 2.4% | 2.0% |
+  | seasonal growth, 3 years | 3.4% | 2.6% |
+  | Holt's damped trend | 3.2% | 2.5% |
+  | AR model of monthly growth | 3.3% | 2.7% |
 
-  The gate rejects a report whose model is not its own validation winner. One national series of 78 months is small; the forecast extends recent growth and season and does not explain why volume moves.
+  **Walk-forward (6 runs):** repeating select-then-test as if run in each month from 2026-06 to 2026-11, the chosen model beat both baselines every time (1.8-2.5% against 4.3-4.5% for last value); seasonal growth was chosen 5 times, Holt's damped trend once. The gate rejects a report whose model is not its own validation winner. One national series of 78 months is small; the forecast extends recent growth and season and does not explain why volume moves.
 
 The recommendation table holds 12 rows: 6 market (including the forecast result) and 6 customer (including the repeat model). The gate checks that these reports are truthful (MODEL-01, MODEL-02, FCST-01); it does not require a model to win, so an honest negative result would still pass.
 
 ## Evaluation
-- `python -m pytest -q`: 115 tests. Ollama and Gemini are faked in the tests for the engine choice, the local model and its retry loop, Gemini repair, caveat enforcement, the injection guard, both gate-break modes, repeated runs, and forecast model selection.
+- `python -m pytest -q`: 125 tests. Ollama and Gemini are faked in the tests for the engine choice, the local model and its retry loop, Gemini repair, caveat enforcement, the injection guard, both gate-break modes, repeated runs, forecast model selection, and the comparison graphs.
 - `python eval/run_engine_eval.py --runs 3`: harness and retry loop measured per engine, as min-max across runs (refusals, model answers, retries, citations, caveats appended, p50/p95 latency of answered questions, cost) -> `reports/engine_eval.json`.
 - `python -m eval.run_gate`: 19 checks (data facts, contract and no-join rule, skew, drift, API errors, upload attacks, refusals, and the three model checks).
 - `python eval/run_rag_eval.py`: 39 golden cases (18 retrieval, 6 refusal, 15 injection); recall@3 1.0, refusal accuracy 1.0, injection refusal accuracy 1.0. Retrieval is TF-IDF with no model, so repeated runs give identical numbers; ranges matter only for the model-backed evals.
