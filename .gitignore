@@ -44,3 +44,6 @@ desktop.ini
 
 
 pdf/*
+
+# --- Local model comparison graphs (regenerate: python scripts/make_plots.py) ---
+plots/
