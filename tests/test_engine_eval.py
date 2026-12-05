@@ -98,3 +98,23 @@ def test_harness_failure_is_reported():
     assert not ee.harness_holds({"status": "ran", "refusal_accuracy": 0.5, "wrongly_refused": 0})
     assert not ee.harness_holds({"status": "ran", "refusal_accuracy": 1, "wrongly_refused": 1})
     assert ee.harness_holds({"status": "skipped"})
+
+
+def test_repeated_runs_report_the_range_not_one_number(monkeypatch):
+    monkeypatch.setenv("OLLAMA_MODEL", "llama3.2:3b")
+    _fake_ollama(monkeypatch, [BAD_NUMBER, GOOD, GOOD])   # run 1 needs a retry, run 2 does not
+    report = ee.run(["local"], explainer=_explainer(), cases=CASES, runs=2)
+    rep = report["engines"][0]["repeat"]
+    assert report["runs"] == 2 and rep["runs"] == 2
+    assert rep["retries"] == {"min": 0, "max": 1, "mean": 0.5}
+    assert rep["model_answer_rate"] == {"min": 1.0, "max": 1.0, "mean": 1.0}
+    assert rep["refusal_accuracy"]["min"] == 1
+    assert "latency_samples_ms" not in report["engines"][0]
+    assert ee.harness_holds(report["engines"][0])
+
+
+def test_a_harness_failure_in_any_repeated_run_is_reported():
+    result = {"status": "ran", "refusal_accuracy": 1, "wrongly_refused": 0,
+              "repeat": {"refusal_accuracy": {"min": 0.9, "max": 1, "mean": 0.95},
+                         "wrongly_refused": {"min": 0, "max": 0, "mean": 0}}}
+    assert not ee.harness_holds(result)

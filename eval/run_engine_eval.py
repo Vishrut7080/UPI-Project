@@ -8,9 +8,12 @@ expected source, p50/p95 latency and cost.
 An engine that is not configured is reported as skipped, with the reason; no numbers are filled in
 for it. The cloud engine makes paid Gemini calls (one per answerable case).
 
+Models are not perfectly consistent, so --runs N repeats every engine N times and reports the
+min, max and mean of each measure (the template engine has no model, so its range is zero).
+
 Usage:
-    python eval/run_engine_eval.py                       # every configured engine
-    python eval/run_engine_eval.py --engines template,local
+    python eval/run_engine_eval.py                       # every configured engine, one run
+    python eval/run_engine_eval.py --engines template,local --runs 5
 
 Writes reports/engine_eval.json. Exits 1 if any engine that ran wrongly refused an answerable
 question or failed to refuse a refusal/injection case: the harness must hold whichever model answers.
@@ -130,6 +133,7 @@ def evaluate_engine(explainer: Explainer, cases: list[dict[str, Any]], engine: s
                 "recovered_by_retry": any(
                     e.get("event") == "local_generation" and e.get("attempts", 1) > 1 for e in mine
                 ),
+                "caveats_enforced": len(ans.caveats_enforced),
             })
 
     refusal_rows = [r for r in rows if r["type"] in ("refusal", "injection")]
@@ -151,22 +155,45 @@ def evaluate_engine(explainer: Explainer, cases: list[dict[str, Any]], engine: s
         "fallbacks_by_reason": dict(sorted(fallbacks.items())),
         "retries": sum(r["retries"] for r in rows),
         "recovered_by_retry": sum(r["recovered_by_retry"] for r in rows),
+        "caveats_enforced": sum(r["caveats_enforced"] for r in rows),
         "expected_cited_rate": round(sum(r["expected_cited"] for r in answered) / len(answered), 4)
         if answered else None,
         "latency_ms": {"p50": percentile(latencies, 0.50), "p95": percentile(latencies, 0.95),
                        "max": round(max(latencies), 2) if latencies else 0.0},
         "cost_usd_total": round(cost, 6),
+        "latency_samples_ms": latencies,
         "case_results": rows,
     }
 
 
+REPEATED = ("refusal_accuracy", "wrongly_refused", "model_answers", "model_answer_rate", "retries",
+            "recovered_by_retry", "expected_cited_rate", "caveats_enforced", "cost_usd_total")
+
+
+def summarize_runs(runs: list[dict[str, Any]]) -> dict[str, Any]:
+    """Min, max and mean of each measure across repeated runs of one engine."""
+    out: dict[str, Any] = {"runs": len(runs)}
+    for key in REPEATED:
+        values = [r[key] for r in runs if r[key] is not None]
+        out[key] = ({"min": min(values), "max": max(values), "mean": round(sum(values) / len(values), 4)}
+                    if values else None)
+    samples = [ms for r in runs for ms in r["latency_samples_ms"]]
+    out["latency_ms_all_runs"] = {"p50": percentile(samples, 0.50), "p95": percentile(samples, 0.95)}
+    return out
+
+
 def harness_holds(result: dict[str, Any]) -> bool:
-    """The harness must refuse what it should and answer what it should, whichever model is used."""
-    return result["status"] != "ran" or (result["refusal_accuracy"] == 1 and result["wrongly_refused"] == 0)
+    """The harness must refuse what it should and answer what it should, whichever model is used, every run."""
+    if result["status"] != "ran":
+        return True
+    if "repeat" in result:
+        rep = result["repeat"]
+        return rep["refusal_accuracy"]["min"] == 1 and rep["wrongly_refused"]["max"] == 0
+    return result["refusal_accuracy"] == 1 and result["wrongly_refused"] == 0
 
 
 def run(engines: list[str], explainer: Explainer | None = None,
-        cases: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+        cases: list[dict[str, Any]] | None = None, runs: int = 1) -> dict[str, Any]:
     cases = load_cases() if cases is None else cases
     results = []
     for engine in engines:
@@ -174,8 +201,16 @@ def run(engines: list[str], explainer: Explainer | None = None,
         if reason:
             results.append({"engine": engine, "status": "skipped", "skip_reason": reason})
             continue
-        results.append(evaluate_engine(explainer or default_explainer(), cases, engine))
+        repeats = [evaluate_engine(explainer or default_explainer(), cases, engine) for _ in range(runs)]
+        entry = dict(repeats[0])                      # run 1 in full, with per-case results
+        if runs > 1:
+            entry["repeat"] = summarize_runs(repeats)
+        for r in repeats:
+            r.pop("latency_samples_ms")
+        entry.pop("latency_samples_ms", None)
+        results.append(entry)
     return {
+        "runs": runs,
         "cases_file": "eval/rag_cases.jsonl",
         "n_cases": len(cases),
         "case_mix": dict(Counter(c["type"] for c in cases)),
@@ -188,37 +223,55 @@ def run(engines: list[str], explainer: Explainer | None = None,
 
 def print_table(report: dict[str, Any]) -> None:
     header = (f"{'engine':<9} {'status':<8} {'refusal':>7} {'wrong_ref':>9} {'model_ans':>9} "
-              f"{'retries':>7} {'recovered':>9} {'cited':>6} {'p50_ms':>8} {'p95_ms':>8} {'cost_usd':>9}")
+              f"{'retries':>7} {'recovered':>9} {'cited':>9} {'caveats':>7} {'p50_ms':>8} {'p95_ms':>8} "
+              f"{'cost_usd':>9}")
     print(header)
     print("-" * len(header))
     for r in report["engines"]:
         if r["status"] != "ran":
             print(f"{r['engine']:<9} skipped  ({r['skip_reason']})")
             continue
-        rate = "n/a" if r["model_answer_rate"] is None else f"{r['model_answers']}/{r['answered']}"
-        print(f"{r['engine']:<9} {'ran':<8} {r['refusal_accuracy']:>7.2f} {r['wrongly_refused']:>9} {rate:>9} "
-              f"{r['retries']:>7} {r['recovered_by_retry']:>9} {r['expected_cited_rate']:>6.2f} "
-              f"{r['latency_ms']['p50']:>8.1f} {r['latency_ms']['p95']:>8.1f} {r['cost_usd_total']:>9.6f}")
+        rep = r.get("repeat")
+
+        def span(key: str, fmt: str = "{}") -> str:
+            if not rep or rep[key] is None:
+                return fmt.format(r[key]) if r[key] is not None else "n/a"
+            lo, hi = fmt.format(rep[key]["min"]), fmt.format(rep[key]["max"])
+            return lo if lo == hi else f"{lo}-{hi}"
+
+        rate = "n/a" if r["model_answer_rate"] is None else f"{span('model_answers')}/{r['answered']}"
+        lat = rep["latency_ms_all_runs"] if rep else r["latency_ms"]
+        print(f"{r['engine']:<9} {'ran':<8} {span('refusal_accuracy', '{:.2f}'):>7} "
+              f"{span('wrongly_refused'):>9} {rate:>9} {span('retries'):>7} {span('recovered_by_retry'):>9} "
+              f"{span('expected_cited_rate', '{:.2f}'):>9} {span('caveats_enforced'):>7} "
+              f"{lat['p50']:>8.1f} {lat['p95']:>8.1f} {span('cost_usd_total', '{:.6f}'):>9}")
         if r["fallbacks_by_reason"]:
             print(f"{'':<9} fallbacks: {r['fallbacks_by_reason']}")
-    print(f"\nHarness holds for every engine that ran: {report['harness_holds_for_every_engine_that_ran']}")
+    runs = report["runs"]
+    print(f"\n{runs} run(s) per engine" + (": cells show min-max across runs" if runs > 1 else ""))
+    print(f"Harness holds for every engine that ran: {report['harness_holds_for_every_engine_that_ran']}")
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--engines", default=",".join(ENGINES),
                         help="comma-separated subset of: " + ", ".join(ENGINES))
+    parser.add_argument("--runs", type=int, default=1, help="repeat each engine N times and report the range")
+    parser.add_argument("--out", type=Path, default=REPORT_PATH, help="where to write the JSON report")
     args = parser.parse_args(argv)
+    if args.runs < 1:
+        parser.error("--runs must be at least 1")
     engines = [e.strip() for e in args.engines.split(",") if e.strip()]
     unknown = [e for e in engines if e not in ENGINES]
     if unknown:
         parser.error(f"unknown engine(s): {', '.join(unknown)}")
 
-    report = run(engines)
+    report = run(engines, runs=args.runs)
     print_table(report)
-    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    REPORT_PATH.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(f"[ok] wrote {REPORT_PATH.relative_to(ROOT).as_posix()}")
+    out = args.out.resolve()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print(f"[ok] wrote {out}")
     return 0 if report["harness_holds_for_every_engine_that_ran"] else 1
 
 
