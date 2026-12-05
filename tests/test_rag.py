@@ -103,3 +103,12 @@ def test_api_contract_matches_garimas_adapter():
     assert not out["refused"]
     assert all({"id", "source", "excerpt"} <= set(c) for c in out["citations"])
     assert "rec:national_avg_ticket_inr" in out["looked_up_numbers"]
+
+def test_weak_hits_below_floor_are_dropped():
+    from src.upi.rag.answer import default_explainer
+    from src.upi.rag.guard import MIN_RETRIEVAL_SCORE
+    ans = default_explainer().answer("How has the average UPI ticket size changed?")
+    ids = [c.id for c in ans.citations]
+    assert "rec:national_avg_ticket_inr" in ids
+    assert "rec:month1_retention" not in ids          # UK cohort row scored 0.067 before the floor
+    assert all(c.score >= MIN_RETRIEVAL_SCORE for c in ans.citations)
