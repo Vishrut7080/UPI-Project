@@ -83,22 +83,23 @@ Without `make` (e.g. on Windows), run `uv run python scripts/run_customer.py`,
 | `GET /health` | service status |
 | `GET /districts` | ranked PhonePe district opportunities (bad parameters return 422) |
 | `GET /categories` | NPCI merchant-category (MCC) growth, all-India only |
-| `GET /segments` | UCI customer segments, repeat rates, cohorts and product pairs |
+| `GET /segments` | UCI customer segments, repeat rates, product pairs, and the number of cohort months |
 | `GET /recommendations` | the 12-row recommendation table (6 market, 6 customer) |
 | `POST /upload` | run the customer engine on a merchant's own sales CSV (10 MB cap; fewer than 5 customers returns 422) |
 | `POST /ask` | cited answer from the explainer, or a refusal with a reason |
 | `GET /checks` | PhonePe quarter-over-quarter drift and state subgroup checks |
-| `GET /metrics` | request counts, latency and estimated model cost per route |
+| `GET /metrics` | overall request latency, plus request counts, errors, and estimated model cost by route |
 
-Bad input returns a 4xx, never a 500. Every response carries an `X-Request-ID` that also appears in the JSON logs.
+Invalid input returns a 4xx. Unexpected server errors return 500. Every response carries an `X-Request-ID` that also appears in the JSON logs.
 
 ## Evaluation gate and deliberate failure
     make test                     # pytest
     make lint                     # ruff
     make gate                     # 19 gate checks + retrieval/refusal/injection eval; exits 1 on any failure
-    make gate-break               # injects a GBP unit into a market row; the gate must FAIL (exit 1)
+    make gate-break               # injects a GBP unit into a market row and exits nonzero
 
-`make gate-break` is the planned demonstration that the gate catches a broken rule (tracks must not mix).
+`make gate-break` demonstrates that the gate catches a GBP unit on a market row.
+The underlying Python command exits with status 1 when it detects the injected violation.
 
 ## Commands
     python scripts/check_data.py             # verify all datasets in place
