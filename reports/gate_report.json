@@ -117,7 +117,7 @@
       "id": "FCST-01",
       "kind": "forecast",
       "passed": true,
-      "detail": "36 backtest forecasts use only months up to their origin; beats_baseline=False matches the MAPEs"
+      "detail": "36 backtest forecasts use only months up to their origin; beats_baseline=True matches the MAPEs"
     }
   ]
 }

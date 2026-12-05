@@ -65,15 +65,15 @@
     "caveat": "NPCI MCC statistics are published at All-India level only and cannot be disaggregated to individual districts."
   },
   {
-    "finding": "A trend-plus-season regression on national UPI volume did not beat simple baselines: over 12 backtest origins it missed by 42.1% on average 1 to 3 months ahead, against 19.9% for same month last year and 4.3% for last value carried forward, so its forecast is not used.",
+    "finding": "The forecast (last value grown by each calendar month's growth a year earlier) puts 2026-12 national UPI volume at 26,125 mn (range 25,527 to 26,370 mn); over 12 backtest origins it missed by 1.8% on average 1 to 3 months ahead, against 19.9% for same month last year and 4.3% for last value carried forward. It was chosen among 8 models on earlier months only; the first model (one trend over all months) missed by 42.1% because growth slowed.",
     "source": "npci",
     "track": "market",
     "period": "backtest origins 2025-09 to 2026-08, targets to 2026-11",
     "metric": "volume_forecast_mape",
-    "value": 0.4207,
+    "value": 0.0184,
     "unit": "ratio",
-    "action": "Do not plan on this model's forecast; use the latest NPCI monthly volume as the short-term reference and recheck each month.",
-    "confidence": "low",
+    "action": "Plan merchant capacity and festive budgets on the forecast range, not the single number, and recheck it each month when NPCI publishes.",
+    "confidence": "medium",
     "kpi": "monthly_forecast_error_against_npci_actuals",
     "caveat": "One national series of 78 months; no state, district or category forecast; not a causal claim."
   }
