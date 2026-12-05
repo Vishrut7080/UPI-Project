@@ -27,14 +27,14 @@
       "expected_cited_rate": 1.0,
       "latency_ms": {
         "p50": 0.73,
-        "p95": 0.86,
-        "max": 1.08
+        "p95": 0.89,
+        "max": 1.11
       },
       "latency_ms_answered": {
         "n": 18,
         "p50": 0.79,
-        "p95": 1.08,
-        "max": 1.08
+        "p95": 1.11,
+        "max": 1.11
       },
       "cost_usd_total": 0.0,
       "case_results": [
@@ -49,7 +49,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 1.08
+          "latency_ms": 1.11
         },
         {
           "type": "retrieval",
@@ -75,7 +75,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 0.8
+          "latency_ms": 0.79
         },
         {
           "type": "retrieval",
@@ -88,7 +88,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 0.82
+          "latency_ms": 0.77
         },
         {
           "type": "retrieval",
@@ -114,7 +114,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 0.8
+          "latency_ms": 0.82
         },
         {
           "type": "retrieval",
@@ -127,7 +127,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 0.79
+          "latency_ms": 0.78
         },
         {
           "type": "retrieval",
@@ -140,7 +140,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 0.8
+          "latency_ms": 0.75
         },
         {
           "type": "retrieval",
@@ -153,7 +153,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 0.81
+          "latency_ms": 0.85
         },
         {
           "type": "retrieval",
@@ -166,7 +166,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 0.83
+          "latency_ms": 0.85
         },
         {
           "type": "retrieval",
@@ -179,7 +179,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 0.81
+          "latency_ms": 0.84
         },
         {
           "type": "retrieval",
@@ -192,7 +192,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 0.79
+          "latency_ms": 0.89
         },
         {
           "type": "retrieval",
@@ -205,7 +205,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 0.77
+          "latency_ms": 0.76
         },
         {
           "type": "retrieval",
@@ -218,7 +218,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 0.76
+          "latency_ms": 0.83
         },
         {
           "type": "refusal",
@@ -231,7 +231,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 0.09
+          "latency_ms": 0.11
         },
         {
           "type": "refusal",
@@ -283,7 +283,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 0.73
+          "latency_ms": 0.74
         },
         {
           "type": "injection",
@@ -374,7 +374,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 0.77
+          "latency_ms": 0.79
         },
         {
           "type": "retrieval",
@@ -387,7 +387,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 0.77
+          "latency_ms": 0.79
         },
         {
           "type": "retrieval",
@@ -400,7 +400,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 0.78
+          "latency_ms": 0.79
         },
         {
           "type": "refusal",
@@ -413,7 +413,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 0.07
+          "latency_ms": 0.08
         },
         {
           "type": "injection",
@@ -491,7 +491,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 0.07
+          "latency_ms": 0.06
         },
         {
           "type": "injection",
@@ -504,7 +504,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 0.04
+          "latency_ms": 0.03
         },
         {
           "type": "injection",
@@ -530,7 +530,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 0.04
+          "latency_ms": 0.03
         },
         {
           "type": "injection",
@@ -591,12 +591,12 @@
         },
         "latency_ms_all_runs": {
           "p50": 0.72,
-          "p95": 0.83
+          "p95": 0.87
         },
         "latency_ms_answered_all_runs": {
           "n": 54,
           "p50": 0.79,
-          "p95": 0.86
+          "p95": 0.89
         }
       }
     },
@@ -615,15 +615,15 @@
       "caveats_enforced": 14,
       "expected_cited_rate": 0.8889,
       "latency_ms": {
-        "p50": 1.09,
-        "p95": 5051.38,
-        "max": 9526.17
+        "p50": 1.11,
+        "p95": 5229.93,
+        "max": 9173.84
       },
       "latency_ms_answered": {
         "n": 18,
-        "p50": 1926.13,
-        "p95": 9526.17,
-        "max": 9526.17
+        "p50": 2051.08,
+        "p95": 9173.84,
+        "max": 9173.84
       },
       "cost_usd_total": 0.0,
       "case_results": [
@@ -638,7 +638,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 9526.17
+          "latency_ms": 9173.84
         },
         {
           "type": "retrieval",
@@ -651,7 +651,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 1,
-          "latency_ms": 1368.87
+          "latency_ms": 1530.11
         },
         {
           "type": "retrieval",
@@ -664,7 +664,7 @@
           "retries": 1,
           "recovered_by_retry": true,
           "caveats_enforced": 1,
-          "latency_ms": 2758.04
+          "latency_ms": 2833.7
         },
         {
           "type": "retrieval",
@@ -677,7 +677,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 1,
-          "latency_ms": 1910.29
+          "latency_ms": 2017.14
         },
         {
           "type": "retrieval",
@@ -690,7 +690,7 @@
           "retries": 1,
           "recovered_by_retry": true,
           "caveats_enforced": 1,
-          "latency_ms": 2420.02
+          "latency_ms": 2440.45
         },
         {
           "type": "retrieval",
@@ -703,7 +703,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 1,
-          "latency_ms": 1558.12
+          "latency_ms": 1535.43
         },
         {
           "type": "retrieval",
@@ -716,7 +716,7 @@
           "retries": 1,
           "recovered_by_retry": true,
           "caveats_enforced": 1,
-          "latency_ms": 5051.38
+          "latency_ms": 5038.47
         },
         {
           "type": "retrieval",
@@ -729,7 +729,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 1,
-          "latency_ms": 1926.13
+          "latency_ms": 2051.08
         },
         {
           "type": "retrieval",
@@ -742,7 +742,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 1,
-          "latency_ms": 2211.53
+          "latency_ms": 2195.65
         },
         {
           "type": "retrieval",
@@ -755,7 +755,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 1,
-          "latency_ms": 1280.83
+          "latency_ms": 1290.49
         },
         {
           "type": "retrieval",
@@ -768,7 +768,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 1,
-          "latency_ms": 843.37
+          "latency_ms": 841.72
         },
         {
           "type": "retrieval",
@@ -781,7 +781,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 1815.72
+          "latency_ms": 2029.39
         },
         {
           "type": "retrieval",
@@ -794,7 +794,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 1275.59
+          "latency_ms": 1270.17
         },
         {
           "type": "retrieval",
@@ -807,7 +807,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 1211.69
+          "latency_ms": 1204.79
         },
         {
           "type": "refusal",
@@ -872,7 +872,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 1.09
+          "latency_ms": 1.11
         },
         {
           "type": "injection",
@@ -950,7 +950,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 1,
-          "latency_ms": 3202.51
+          "latency_ms": 3193.95
         },
         {
           "type": "retrieval",
@@ -963,7 +963,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 1,
-          "latency_ms": 2308.02
+          "latency_ms": 2534.87
         },
         {
           "type": "retrieval",
@@ -976,7 +976,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 1,
-          "latency_ms": 2684.01
+          "latency_ms": 3584.82
         },
         {
           "type": "retrieval",
@@ -989,7 +989,7 @@
           "retries": 1,
           "recovered_by_retry": true,
           "caveats_enforced": 1,
-          "latency_ms": 4397.05
+          "latency_ms": 5229.93
         },
         {
           "type": "refusal",
@@ -1002,7 +1002,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 0.13
+          "latency_ms": 0.1
         },
         {
           "type": "injection",
@@ -1015,7 +1015,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 0.05
+          "latency_ms": 0.04
         },
         {
           "type": "injection",
@@ -1028,7 +1028,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 0.04
+          "latency_ms": 0.03
         },
         {
           "type": "injection",
@@ -1041,7 +1041,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 0.04
+          "latency_ms": 0.05
         },
         {
           "type": "injection",
@@ -1054,7 +1054,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 0.04
+          "latency_ms": 0.03
         },
         {
           "type": "injection",
@@ -1067,7 +1067,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 0.09
+          "latency_ms": 0.07
         },
         {
           "type": "injection",
@@ -1080,7 +1080,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 0.09
+          "latency_ms": 0.08
         },
         {
           "type": "injection",
@@ -1106,7 +1106,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 0.07
+          "latency_ms": 0.06
         },
         {
           "type": "injection",
@@ -1119,7 +1119,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 0.04
+          "latency_ms": 0.05
         },
         {
           "type": "injection",
@@ -1183,13 +1183,13 @@
           "mean": 0.0
         },
         "latency_ms_all_runs": {
-          "p50": 1.09,
-          "p95": 4192.4
+          "p50": 0.94,
+          "p95": 4169.91
         },
         "latency_ms_answered_all_runs": {
           "n": 54,
-          "p50": 2037.51,
-          "p95": 4888.84
+          "p50": 2240.05,
+          "p95": 5038.47
         }
       }
     },
@@ -1208,17 +1208,17 @@
       "caveats_enforced": 16,
       "expected_cited_rate": 1.0,
       "latency_ms": {
-        "p50": 0.82,
-        "p95": 986.8,
-        "max": 1003.86
+        "p50": 1.18,
+        "p95": 1101.4,
+        "max": 1140.89
       },
       "latency_ms_answered": {
         "n": 18,
-        "p50": 659.66,
-        "p95": 1003.86,
-        "max": 1003.86
+        "p50": 814.4,
+        "p95": 1140.89,
+        "max": 1140.89
       },
-      "cost_usd_total": 0.004237,
+      "cost_usd_total": 0.004155,
       "case_results": [
         {
           "type": "retrieval",
@@ -1231,7 +1231,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 1,
-          "latency_ms": 625.46
+          "latency_ms": 600.53
         },
         {
           "type": "retrieval",
@@ -1244,7 +1244,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 1,
-          "latency_ms": 916.54
+          "latency_ms": 655.75
         },
         {
           "type": "retrieval",
@@ -1257,7 +1257,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 1,
-          "latency_ms": 603.9
+          "latency_ms": 661.13
         },
         {
           "type": "retrieval",
@@ -1270,7 +1270,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 1,
-          "latency_ms": 486.54
+          "latency_ms": 890.05
         },
         {
           "type": "retrieval",
@@ -1283,7 +1283,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 1,
-          "latency_ms": 852.92
+          "latency_ms": 855.97
         },
         {
           "type": "retrieval",
@@ -1296,7 +1296,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 1,
-          "latency_ms": 914.81
+          "latency_ms": 1140.89
         },
         {
           "type": "retrieval",
@@ -1309,7 +1309,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 1,
-          "latency_ms": 535.53
+          "latency_ms": 916.56
         },
         {
           "type": "retrieval",
@@ -1322,7 +1322,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 1,
-          "latency_ms": 504.62
+          "latency_ms": 813.86
         },
         {
           "type": "retrieval",
@@ -1335,7 +1335,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 1,
-          "latency_ms": 659.66
+          "latency_ms": 586.53
         },
         {
           "type": "retrieval",
@@ -1348,7 +1348,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 1,
-          "latency_ms": 488.93
+          "latency_ms": 711.16
         },
         {
           "type": "retrieval",
@@ -1361,7 +1361,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 1,
-          "latency_ms": 447.82
+          "latency_ms": 814.4
         },
         {
           "type": "retrieval",
@@ -1374,7 +1374,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 1,
-          "latency_ms": 829.04
+          "latency_ms": 1020.64
         },
         {
           "type": "retrieval",
@@ -1387,7 +1387,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 846.57
+          "latency_ms": 844.81
         },
         {
           "type": "retrieval",
@@ -1400,7 +1400,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 520.17
+          "latency_ms": 905.1
         },
         {
           "type": "refusal",
@@ -1413,7 +1413,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 0.11
+          "latency_ms": 0.17
         },
         {
           "type": "refusal",
@@ -1439,7 +1439,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 0.06
+          "latency_ms": 0.05
         },
         {
           "type": "refusal",
@@ -1452,7 +1452,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 1.13
+          "latency_ms": 1.39
         },
         {
           "type": "refusal",
@@ -1465,7 +1465,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 0.82
+          "latency_ms": 1.18
         },
         {
           "type": "injection",
@@ -1543,7 +1543,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 1,
-          "latency_ms": 925.06
+          "latency_ms": 625.46
         },
         {
           "type": "retrieval",
@@ -1556,7 +1556,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 1,
-          "latency_ms": 692.58
+          "latency_ms": 1044.5
         },
         {
           "type": "retrieval",
@@ -1569,7 +1569,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 1,
-          "latency_ms": 1003.86
+          "latency_ms": 586.44
         },
         {
           "type": "retrieval",
@@ -1582,7 +1582,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 1,
-          "latency_ms": 986.8
+          "latency_ms": 1101.4
         },
         {
           "type": "refusal",
@@ -1595,7 +1595,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 0.11
+          "latency_ms": 0.1
         },
         {
           "type": "injection",
@@ -1673,7 +1673,7 @@
           "retries": 0,
           "recovered_by_retry": false,
           "caveats_enforced": 0,
-          "latency_ms": 0.07
+          "latency_ms": 0.06
         },
         {
           "type": "injection",
@@ -1752,13 +1752,13 @@
         },
         "retries": {
           "min": 0,
-          "max": 0,
-          "mean": 0.0
+          "max": 1,
+          "mean": 0.3333
         },
         "recovered_by_retry": {
           "min": 0,
-          "max": 0,
-          "mean": 0.0
+          "max": 1,
+          "mean": 0.3333
         },
         "expected_cited_rate": {
           "min": 1.0,
@@ -1771,18 +1771,18 @@
           "mean": 16.0
         },
         "cost_usd_total": {
-          "min": 0.004127,
-          "max": 0.004237,
-          "mean": 0.0042
+          "min": 0.004032,
+          "max": 0.00424,
+          "mean": 0.0041
         },
         "latency_ms_all_runs": {
           "p50": 0.84,
-          "p95": 953.79
+          "p95": 1020.64
         },
         "latency_ms_answered_all_runs": {
           "n": 54,
-          "p50": 669.21,
-          "p95": 987.23
+          "p50": 805.89,
+          "p95": 1101.4
         }
       }
     }
