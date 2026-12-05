@@ -2,10 +2,17 @@
 
 Executes all fixed checks in eval/cases.jsonl and exits non-zero on any failure.
 Supports --break-gate (or GATE_BREAK=1) to demonstrate deliberate failure catching (AIP2 L12).
+Two kinds of deliberate failure can be injected:
+  currency  - a GBP unit leaks onto a market row (data rule: tracks never mix); RULE-01 must fail
+  overclaim - the forecast report's beats_baseline claim is flipped, so it contradicts its own
+              MAPEs (today: claims a win the backtest shows it lost; model honesty); FCST-01 must fail
+  all       - both at once
 
 Usage:
     python -m eval.run_gate
-    python -m eval.run_gate --break-gate
+    python -m eval.run_gate --break-gate              # currency (the original demo)
+    python -m eval.run_gate --break-gate overclaim
+    python -m eval.run_gate --break-gate all
 """
 from __future__ import annotations
 
@@ -61,6 +68,22 @@ def _run_fact_case(case: dict[str, Any]) -> tuple[bool, str]:
         ok = abs(actual - float(case["expected"])) <= float(case.get("tol", 1e-6))
         return ok, f"{case['column']}={actual} (expected {case['expected']})"
     return False, f"unknown fact check {check}"
+
+
+BREAK_MODES = ("currency", "overclaim")
+
+
+def break_modes(break_gate: bool | str | None) -> set[str]:
+    """Which deliberate failures to inject. True (and GATE_BREAK=1) keep the original currency demo."""
+    if not break_gate:
+        return set()
+    if break_gate is True or break_gate == "currency":
+        return {"currency"}
+    if break_gate == "all":
+        return set(BREAK_MODES)
+    if break_gate in BREAK_MODES:
+        return {break_gate}
+    raise ValueError(f"unknown break mode {break_gate!r}; use one of {', '.join(BREAK_MODES)} or all")
 
 
 def _run_rule_case(
@@ -171,10 +194,13 @@ def _run_model_case(case: dict[str, Any]) -> tuple[bool, str]:
     return False, f"unknown model check {check}"
 
 
-def _run_forecast_case(case: dict[str, Any]) -> tuple[bool, str]:
+def _run_forecast_case(case: dict[str, Any], overclaim: bool = False) -> tuple[bool, str]:
     rep = _read_report("volume_forecast.json")
     if rep is None:
         return False, "needs reports/volume_forecast.json (run scripts/run_market.py)"
+    if overclaim:
+        # Deliberate violation: flip the claim so it contradicts the report's own MAPEs
+        rep = {**rep, "beats_baseline": not rep.get("beats_baseline")}
     try:
         report = VolumeForecastReport.model_validate(rep)
     except ValidationError as exc:
@@ -189,7 +215,8 @@ def _run_forecast_case(case: dict[str, Any]) -> tuple[bool, str]:
     return True, (f"{len(report.backtest)} backtest forecasts use only months up to their origin; "
                   f"beats_baseline={report.beats_baseline} matches the MAPEs")
 
-def run_gate(cases_path: Path = CASES_PATH, break_gate: bool = False) -> dict[str, Any]:
+def run_gate(cases_path: Path = CASES_PATH, break_gate: bool | str = False) -> dict[str, Any]:
+    modes = break_modes(break_gate)
     app = create_app()
     client = TestClient(app)
 
@@ -206,7 +233,7 @@ def run_gate(cases_path: Path = CASES_PATH, break_gate: bool = False) -> dict[st
         if kind == "fact_csv":
             ok, detail = _run_fact_case(case)
         elif kind == "rule":
-            ok, detail = _run_rule_case(case, client, break_gate=break_gate)
+            ok, detail = _run_rule_case(case, client, break_gate="currency" in modes)
         elif kind == "skew":
             ok, detail = _run_skew_case(client)
         elif kind == "drift":
@@ -234,7 +261,7 @@ def run_gate(cases_path: Path = CASES_PATH, break_gate: bool = False) -> dict[st
         elif kind == "model":
             ok, detail = _run_model_case(case)
         elif kind == "forecast":
-            ok, detail = _run_forecast_case(case)
+            ok, detail = _run_forecast_case(case, overclaim="overclaim" in modes)
         else:
             ok, detail = False, f"unknown case kind {kind}"
 
@@ -243,7 +270,7 @@ def run_gate(cases_path: Path = CASES_PATH, break_gate: bool = False) -> dict[st
         results.append({"id": case["id"], "kind": kind, "passed": ok, "detail": detail})
 
     summary = {
-        "break_gate_mode": break_gate,
+        "break_gate_mode": ",".join(sorted(modes)) or False,
         "total": len(cases),
         "passed": passed,
         "failed": len(cases) - passed,
@@ -257,11 +284,14 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Run UPI Merchant Intelligence evaluation gate.")
     parser.add_argument(
         "--break-gate",
-        action="store_true",
-        help="Inject a deliberate rule violation to verify the gate fails non-zero.",
+        nargs="?",
+        const="currency",
+        default=None,
+        choices=[*BREAK_MODES, "all"],
+        help="Inject a deliberate failure (currency, overclaim or all) to verify the gate fails non-zero.",
     )
     args = parser.parse_args()
-    break_mode = args.break_gate or os.environ.get("GATE_BREAK") == "1"
+    break_mode = args.break_gate or ("currency" if os.environ.get("GATE_BREAK") == "1" else None)
 
     summary = run_gate(break_gate=break_mode)
     for r in summary["results"]:

@@ -129,7 +129,9 @@ def test_ask_repairs_missing_citation_and_records_both_costs(monkeypatch):
         response.raise_for_status()
         body = response.json()
         assert body["mode"] == "llm"
-        assert body["answer"] == answer
+        # The repaired text, then the row's caveat, which the model dropped and the caveat check appends.
+        caveat = "National aggregate across all P2P and P2M UPI transactions."
+        assert body["answer"] == f"{answer} Caveat: {caveat} [{citation}]"
         assert body["cost_usd"] == 0.00016
         assert client.get("/metrics").json()["estimated_cost_usd_total"] == 0.00016
 

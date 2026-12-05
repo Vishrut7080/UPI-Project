@@ -2,7 +2,7 @@ PYTHON ?= python
 RUFF ?= ruff
 PORT ?= 18000
 
-.PHONY: lint test data-check market customer model-eval reports gate gate-break docker-build up
+.PHONY: lint test data-check market customer model-eval reports engine-eval gate gate-break docker-build up
 
 lint:
 	$(RUFF) check src tests scripts eval
@@ -21,7 +21,7 @@ gate:
 	$(PYTHON) eval/run_rag_eval.py
 
 gate-break:
-	$(PYTHON) -m eval.run_gate --break-gate
+	$(PYTHON) -m eval.run_gate --break-gate all
 
 docker-build:
 	docker build -t upi-merchant-intelligence .
@@ -38,3 +38,7 @@ model-eval:
 
 # Regenerate every report the gate reads (customer model, market + forecast, model comparison).
 reports: customer market model-eval
+
+# Measure the harness and the retry loop per answer engine (skips engines that are not configured).
+engine-eval:
+	$(PYTHON) eval/run_engine_eval.py
