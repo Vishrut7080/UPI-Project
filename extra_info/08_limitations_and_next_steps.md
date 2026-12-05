@@ -27,9 +27,3 @@
 | Context recall, precision and faithfulness in the engine eval | Measures how much of the retrieved evidence the answer actually used | Small |
 | Clean-clone and Docker rehearsal | Prove a fresh machine can build and run everything from the README | Small, but needed before the demo |
 | Merge `vishrut/merchant-friendly` | After Garima reviews the `index.html` changes | – |
-
-## Security note
-A Gemini API key was pasted into a chat log during development.
-- **Revoke it and create a new one.**
-- **Set keys only in the server environment.** In PowerShell, use `Read-Host -MaskInput` so the key is not shown on screen.
-- **Never commit a key** or paste it into logs.
