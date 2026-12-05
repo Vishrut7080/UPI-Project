@@ -26,7 +26,7 @@ The dashboard uses cited template answers by default. To enable hosted Gemini ge
 set `GEMINI_API_KEY` in the server environment. In Docker, pass the existing environment
 variable through with `docker run --rm -e GEMINI_API_KEY -p 18000:18000 upi-merchant-intelligence`.
 Only the question and retrieved project evidence are sent to Gemini. The response `mode`
-reports `llm` or `template`. Set `GEMINI_MODEL` before starting the server to override
+reports `llm`, `local`, or `template`. Set `GEMINI_MODEL` before starting the server to override
 the default `gemini-3.5-flash-lite`. Pass `-e GEMINI_MODEL` to Docker to use that
 override in a container. The cost metric estimates paid-tier text usage for Gemini
 2.5, 3.1, and 3.5 Flash-Lite. Other models report zero estimated cost until their
@@ -43,9 +43,15 @@ The merchant chooses how `/ask` answers, using the dropdown next to the Ask box 
 | `template` | cited template text built from the table, no model | no |
 
 The response `mode` reports what actually answered: `llm`, `local` or `template`. Every model answer must cite
-only retrieved IDs and use only numbers from the evidence; otherwise it falls back to the template. If a model
-answer drops the caveat of a row it cites (for example "UK online retailer ... not Indian UPI customer
-behaviour"), the caveat is appended in code and logged as `caveat_enforced`, so no model answer can lose it.
+only retrieved IDs and use only numbers from the evidence. A rejected answer can get one repair attempt.
+If repair fails, the API returns the cited template. If a model answer drops the caveat of a row it cites (for
+example "UK online retailer ... not Indian UPI customer behaviour"), the caveat is appended in code and logged as
+`caveat_enforced`, so no model answer can lose it.
+
+**Cloud repair.** A Gemini response with a missing citation, an unknown citation ID,
+or an unsupported number gets one repair attempt using the same evidence and
+remaining request time. Both attempts share a request ID and their estimated
+costs are added together. The prompt-comparison script still measures the first response from each prompt.
 
 **Local model (data sovereignty).** Run locally, outside Docker (the image does not include Ollama):
 
@@ -57,7 +63,7 @@ behaviour"), the caveat is appended in code and logged as `caveat_enforced`, so 
 - Each local answer logs `local_generation` with `"outbound_network": false`, and costs 0.
 - **Bounded self-correction loop:** if a local draft fails a check (no citation, unknown citation, unknown number),
   the model gets one retry with feedback naming the failure (`local_retry`). After 2 attempts it falls back to the
-  template (`local_fallback`). Connection errors are not retried. Gemini is never retried, to keep its cost cap.
+  template (`local_fallback`). Connection errors are not retried.
 - Use a non-"thinking" model such as `llama3.2:3b`; reasoning text fails the citation check.
 - Sovereignty here means the data stays on the device. The model weights are not Indian-built and the prompts are
   English only; `OLLAMA_MODEL` accepts any model Ollama can run.
@@ -71,14 +77,15 @@ consistent, so `--runs N` repeats each engine N times and every cell shows the m
 |---|---|
 | `refusal` / `wrong_ref` | refusal and injection cases refused / answerable cases wrongly refused: the harness must hold for every engine |
 | `model_ans` | answers where the model's own text passed the checks (the rest fell back to the template) |
-| `retries` / `recovered` | local retries used / answers that passed only after a retry (the loop's measured benefit) |
+| `retries` / `recovered` | second attempts used (local retry or Gemini repair) / answers that passed only after one (the loop's measured benefit) |
 | `cited` | final answers that cite an expected source |
 | `caveats` | model answers whose dropped caveat was appended in code |
-| `p50_ms` / `p95_ms` / `cost_usd` | latency and cost per engine |
+| `ans_p50` / `ans_p95` / `cost_usd` | latency of answered questions (refused ones never reach a model) and cost per engine |
 
 Engines that are not configured are reported as skipped with the reason, never scored. The cloud engine makes
-one paid Gemini call per answerable case. The committed report was produced without Ollama or a Gemini key, so
-only `template` ran; rerun with `OLLAMA_MODEL` and/or `GEMINI_API_KEY` set to measure the other engines.
+one paid Gemini call per answerable case (two when a repair is needed). Every engine runs with repair on, as `/ask`
+does. Set `OLLAMA_MODEL` and/or `GEMINI_API_KEY` to measure the local and cloud engines; rerun after any change
+to the answer code, because the committed report reflects the code it was run on.
 The script exits 1 if any engine that ran broke a refusal or wrongly refused.
 
 `make gate` runs the API/data evaluation (19 checks) and the retrieval evaluation. It reads
@@ -152,11 +159,11 @@ Folders: `src/upi/` code, `scripts/` runnable helpers, `data/SOURCES.md` source 
 The recommendation table holds 12 rows: 6 market (including the forecast result) and 6 customer (including the repeat model). The gate checks that these reports are truthful (MODEL-01, MODEL-02, FCST-01); it does not require a model to win, so an honest negative result still passes.
 
 ## Evaluation
-- `python -m pytest -q`: 99 tests. Ollama and Gemini are faked in the tests for the engine choice, the local model and its retry loop, caveat enforcement, the injection guard, both gate-break modes, and repeated runs.
+- `python -m pytest -q`: 104 tests. Ollama and Gemini are faked in the tests for the engine choice, the local model and its retry loop, Gemini repair, caveat enforcement, the injection guard, both gate-break modes, and repeated runs.
 - `python eval/run_engine_eval.py --runs 3`: harness and retry loop measured per engine, as min-max across runs (refusals, model answers, retries, citations, caveats appended, p50/p95 latency of answered questions, cost) -> `reports/engine_eval.json`.
 - `python -m eval.run_gate`: 19 checks (data facts, contract and no-join rule, skew, drift, API errors, upload attacks, refusals, and the three model checks).
 - `python eval/run_rag_eval.py`: 39 golden cases (18 retrieval, 6 refusal, 15 injection); recall@3 1.0, refusal accuracy 1.0, injection refusal accuracy 1.0. Retrieval is TF-IDF with no model, so repeated runs give identical numbers; ranges matter only for the model-backed evals.
-- `eval/prompt_comparison.md`: the first live Gemini prompt comparison, one run (explicit-citation prompt 14/14 grounded, loose prompt 0/14). `python eval/prompt_comparison.py --runs 3` repeats it on all 18 retrieval questions and writes min-max ranges to `eval/prompt_comparison_repeated.md` (needs a working `GEMINI_API_KEY`; not yet run).
+- `eval/prompt_comparison.md`: the first live Gemini prompt comparison, one run (explicit-citation prompt 14/14 grounded, loose prompt 0/14). `python eval/prompt_comparison.py --runs 3` repeats it on all 18 retrieval questions and writes min-max ranges to `eval/prompt_comparison_repeated.md` (needs a working `GEMINI_API_KEY`).
 - `eval/INJECTION_REVIEW.md`: why the injection cases were widened from 6 to 15 varied tricks, and the stronger guard.
 - `eval/RETRIEVAL_FAILURE.md`: two retrieval failures, diagnosed and fixed without lowering the 0.10 score floor.
 

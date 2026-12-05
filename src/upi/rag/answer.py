@@ -79,8 +79,8 @@ class Explainer:
         self.retriever = Retriever(build_corpus(table))
 
     def answer(
-        self, question: str, k: int = MAX_DOCS, request_id: str = "-", *, hosted: bool = False,
-        engine: str = "auto",
+        self, question: str, k: int = MAX_DOCS, request_id: str = "-", *,
+        hosted: bool = False, engine: str = "auto", repair: bool = False,
     ) -> Answer:
         reason = pre_check(question)
         if reason:
@@ -122,7 +122,7 @@ class Explainer:
         use_local = hosted and (engine == "local" or (engine == "auto" and not has_key and local.enabled()))
         generated, cost, mode = None, 0.0, "template"
         if use_cloud:
-            generated, cost = generate(question, parts, ids, request_id=request_id)
+            generated, cost = generate(question, parts, ids, request_id=request_id, repair=repair)
             mode = "llm" if generated else "template"
         elif use_local:
             generated, cost = local.generate(question, parts, ids, request_id=request_id)
@@ -168,7 +168,9 @@ def default_explainer() -> Explainer:
 
 def answer(question: str, *, request_id: str = "-", engine: str = "auto") -> dict[str, Any]:
     """Contract agreed with Garima for src/upi/api/app.py: a plain dict."""
-    result = default_explainer().answer(question, request_id=request_id, hosted=True, engine=engine)
+    result = default_explainer().answer(
+        question, request_id=request_id, hosted=True, engine=engine, repair=True,
+    )
     return {
         "answer": result.text,
         "citations": [{"id": c.id, "source": c.source, "excerpt": c.excerpt} for c in result.citations],
