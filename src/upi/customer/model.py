@@ -13,7 +13,9 @@ import numpy as np
 import pandas as pd
 from pydantic import BaseModel, model_validator
 from sklearn.linear_model import LogisticRegression
-from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
+from sklearn.naive_bayes import GaussianNB
+from sklearn.neighbors import KNeighborsClassifier
 from sklearn.metrics import brier_score_loss, roc_auc_score
 from sklearn.preprocessing import StandardScaler
 
@@ -151,10 +153,23 @@ def fit_repeat_model(df: pd.DataFrame, seed: int = 0) -> ModelReport:
 # ---------------------------------------------------------------------------
 # Challenger and evaluation harness (several time-split cutoffs).
 # ---------------------------------------------------------------------------
-EVAL_OFFSETS_DAYS = (0, 30, 60, 90)
+EVAL_OFFSETS_DAYS = tuple(range(0, 360, 30))      # 12 monthly test cutoffs
+N_SEEDS = 5                                         # runs per cutoff for models with randomness
 CHALLENGER_MARGIN = 0.01
-HARNESS_RULE = (f"Recommend hist_gradient_boosting only if it beats logistic_regression by at least "
-                f"{CHALLENGER_MARGIN} AUC on every evaluated cutoff; otherwise logistic_regression.")
+BASELINE_NAMES = ("champions_rule", "recency_only")
+HARNESS_RULE = (f"Recommend a challenger only if it beats logistic_regression by at least {CHALLENGER_MARGIN} "
+                f"AUC on every evaluated cutoff (if several do, the highest mean AUC); otherwise "
+                f"logistic_regression.")
+
+# Challengers: (needs scaled features, uses a random seed, builder). Logistic regression is the incumbent.
+CHALLENGERS = {
+    "hist_gradient_boosting": (False, True,
+                               lambda seed: HistGradientBoostingClassifier(random_state=seed, early_stopping=False)),
+    "random_forest": (False, True, lambda seed: RandomForestClassifier(
+        n_estimators=200, min_samples_leaf=20, random_state=seed, n_jobs=-1)),
+    "gaussian_naive_bayes": (True, False, lambda seed: GaussianNB()),
+    "k_nearest_neighbours": (True, False, lambda seed: KNeighborsClassifier(n_neighbors=50)),
+}
 
 
 def _precision_top10(y: np.ndarray, score: np.ndarray) -> float:
@@ -187,10 +202,9 @@ def evaluate_cutoff(df: pd.DataFrame, test_cutoff: pd.Timestamp, seed: int = 0) 
 
     x_tr, x_te = x_train[FEATURES].to_numpy(), x_test[FEATURES].to_numpy()
     scaler = StandardScaler().fit(x_tr)
-    logistic = LogisticRegression(random_state=seed, max_iter=1000).fit(scaler.transform(x_tr), y_train)
-    challenger = HistGradientBoostingClassifier(random_state=seed, early_stopping=False).fit(x_tr, y_train)
-    p_logistic = logistic.predict_proba(scaler.transform(x_te))[:, 1]
-    p_challenger = challenger.predict_proba(x_te)[:, 1]
+    xs_tr, xs_te = scaler.transform(x_tr), scaler.transform(x_te)
+    logistic = LogisticRegression(random_state=seed, max_iter=1000).fit(xs_tr, y_train)
+    p_logistic = logistic.predict_proba(xs_te)[:, 1]
     segments = assign_segments(rfm_table(visible, test_cutoff)).loc[x_test.index, "segment"]
     champions = (segments == "Champions").astype(int).to_numpy()
     recency = -x_test["recency_days"].to_numpy()
@@ -202,12 +216,25 @@ def evaluate_cutoff(df: pd.DataFrame, test_cutoff: pd.Timestamp, seed: int = 0) 
             "brier": round(float(brier_score_loss(y_test, s)), 4) if is_probability else None,
         }
 
+    def challenger_score(scaled: bool, seeded: bool, build) -> dict:
+        tr, te = (xs_tr, xs_te) if scaled else (x_tr, x_te)
+        runs = [score(build(seed + k).fit(tr, y_train).predict_proba(te)[:, 1], True)
+                for k in range(N_SEEDS if seeded else 1)]
+        aucs = [r["auc"] for r in runs]
+        return {
+            "auc": round(float(np.mean(aucs)), 4),
+            "precision_top10": round(float(np.mean([r["precision_top10"] for r in runs])), 4),
+            "brier": round(float(np.mean([r["brier"] for r in runs])), 4),
+            "runs": len(runs), "auc_sd": round(float(np.std(aucs)), 4),
+            "auc_min": min(aucs), "auc_max": max(aucs),
+        }
+
     return {
         **head, "evaluated": True, "reason": "",
         "n_train": len(y_train), "n_test": len(y_test), "base_rate": round(float(y_test.mean()), 4),
         "models": {
             "logistic_regression": score(p_logistic, True),
-            "hist_gradient_boosting": score(p_challenger, True),
+            **{name: challenger_score(*spec) for name, spec in CHALLENGERS.items()},
             "champions_rule": score(champions, False),
             "recency_only": score(recency, False),
         },
@@ -218,9 +245,14 @@ def recommend_model(cutoffs: list[dict]) -> str | None:
     done = [c for c in cutoffs if c["evaluated"]]
     if not done:
         return None
-    gaps = [round(c["models"]["hist_gradient_boosting"]["auc"] - c["models"]["logistic_regression"]["auc"], 4)
-            for c in done]
-    return "hist_gradient_boosting" if all(g >= CHALLENGER_MARGIN for g in gaps) else "logistic_regression"
+    winners = []
+    for name in done[0]["models"]:
+        if name == "logistic_regression" or name in BASELINE_NAMES:
+            continue
+        gaps = [round(c["models"][name]["auc"] - c["models"]["logistic_regression"]["auc"], 4) for c in done]
+        if all(g >= CHALLENGER_MARGIN for g in gaps):
+            winners.append((float(np.mean([c["models"][name]["auc"] for c in done])), name))
+    return max(winners)[1] if winners else "logistic_regression"
 
 
 def beats_baselines(cutoff: dict, model: str) -> bool:
@@ -234,6 +266,7 @@ def run_harness(df: pd.DataFrame, offsets: tuple[int, ...] = EVAL_OFFSETS_DAYS, 
     recommended = recommend_model(cutoffs)
     return {
         "seed": seed,
+        "seeds_per_random_model": N_SEEDS,
         "rule": HARNESS_RULE,
         "recommended_model": recommended,
         "beats_baseline_by_cutoff": {c["test_cutoff"]: beats_baselines(c, recommended)
