@@ -429,9 +429,12 @@
         <ul class="safe-list">
           <li>Answers use only this dashboard’s data and show where each number comes from.</li>
           <li>If the data cannot answer, it says so instead of guessing.</li>
-          <li>Your question is not stored on our server. If you choose Cloud AI, it is sent to Google to write the answer, so leave out customers’ names and phone numbers.</li>
+          <li>Your question is not stored on our server. If you choose Cloud AI, it is sent to Google with the matching findings (summaries such as segment shares or top product names from your file, never the file itself), so leave out customers’ names and phone numbers.</li>
         </ul>
-        <p class="kpi-sub">Customer answers come from the demo UK shop (in £), not from a file you uploaded.</p>
+        <div class="controls">
+          <p id="ask-source-note" class="kpi-sub" style="margin:0;">Customer answers come from the demo UK shop (in £). Upload your sales file in Customer analysis to get answers about your own customers.</p>
+          <button class="secondary" type="button" id="remove-upload" hidden>Remove my file</button>
+        </div>
         <div class="chip-group">About customers</div>
         <div class="chips">
           <button class="chip" type="button" data-question="What share of revenue comes from my best customers?">How much do my best customers bring in?</button>
@@ -879,12 +882,13 @@
         $("upload-result").innerHTML = `
           <div class="notice notice-ok" title="request_id: ${esc(data.request_id)}">
             <strong>Analysis ready.</strong> ${esc(notes[0] ?? "")}
+            <div style="margin-top:4px;">“Ask a question” now answers customer questions from this file. It is kept in the server’s memory only, until you remove it or the server restarts.</div>
           </div>
           ${notes.length > 1 ? `<div class="notice" role="note"><strong>Some rows were left out:</strong><ul class="quality-notes">${notes.slice(1).map((n) => `<li>${esc(n)}</li>`).join("")}</ul></div>` : ""}
           <h4>What to do, from your file (₹)</h4>
           ${data.recommendations.map(recCard).join("")}
           <details><summary>Technical details</summary><pre>${esc(JSON.stringify(data.data_quality_report, null, 2))}</pre></details>`;
-        $("currency-banner").innerHTML = "Left: <strong>your file</strong>, in rupees (₹). Right: the demo UK shop, in pounds (£), shown only to illustrate the method.";
+        setUploadState(true);
       } catch (err) {
         showUploadError("The service did not respond. Check that it is running and try again.");
       } finally {
@@ -982,6 +986,31 @@
         refreshOps();
       }
     }
+
+    // ---------- Uploaded file: what "Ask a question" answers from ----------
+    function setUploadState(active) {
+      $("ask-source-note").textContent = active
+        ? "Customer answers now come from your uploaded file (₹), never mixed with the demo shop. Market answers are unchanged."
+        : "Customer answers come from the demo UK shop (in £). Upload your sales file in Customer analysis to get answers about your own customers.";
+      $("remove-upload").hidden = !active;
+      $("currency-banner").innerHTML = active
+        ? "Left: <strong>your file</strong>, in rupees (₹); “Ask a question” uses it too. Right: the demo UK shop, in pounds (£), shown only to illustrate the method."
+        : "On the right is <strong>demo data</strong>: a UK online shop, in pounds (£). Upload your own sales file on the left to see your numbers in rupees (₹).";
+    }
+
+    $("remove-upload").addEventListener("click", async () => {
+      if (!confirm("Remove your file? Customer answers will come from the demo shop again.")) return;
+      const btn = $("remove-upload");
+      btn.disabled = true;
+      try {
+        await readJson("/upload", { method: "DELETE" });
+        setUploadState(false);
+      } catch (err) {
+        $("ask-source-note").textContent = "Could not remove the file. Check that the service is running and try again.";
+      } finally {
+        btn.disabled = false;
+      }
+    });
 
     // ---------- Question history (kept in this browser only) ----------
     const HISTORY_KEY = "upi-ask-history";
@@ -1101,6 +1130,7 @@
       hp.textContent = health?.status === "ok" ? "Service online" : "Service unavailable";
       hp.classList.toggle("pill-ok", health?.status === "ok");
       engines = health?.engines ?? {};
+      setUploadState(Boolean(health?.merchant_upload));
       applyEngines();
       $("kpi-districts").textContent = health ? fmtNum(health.market_districts) : "N/A";
 

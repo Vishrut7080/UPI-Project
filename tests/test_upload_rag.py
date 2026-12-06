@@ -108,3 +108,10 @@ def test_with_upload_keeps_market_rows_and_drops_every_demo_row():
             assert r.source in ("phonepe", "npci") and r.unit != "GBP"
         else:
             assert r.source == "merchant_upload"
+
+
+def test_page_says_which_data_answers_and_offers_removal():
+    page = TestClient(create_app()).get("/").text
+    assert 'id="remove-upload"' in page and 'id="ask-source-note"' in page
+    assert "Customer answers now come from your uploaded file" in page
+    assert "never the file itself" in page                       # what Cloud AI receives is stated honestly
