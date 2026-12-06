@@ -39,50 +39,52 @@ The first forecast fitted one log-linear trend plus month-of-year effects to all
 That result was recorded honestly rather than hidden. The gate only requires reports to be truthful, not to win.
 
 ### What we changed, and why this way
-**Rule:** choose the model on earlier months, then test it on later months it never saw. Picking the model with the best test score would be fitting to the test.
+**Why "approaches", not "models":** most candidates are fixed forecasting rules (grow the last value by last year's growth, carry the trend forward), not learned models, so the code, reports and text call them approaches. The customer track's classifiers are learned models and keep that name.
+
+**Rule:** choose the approach on earlier months, then test it on later months it never saw. Picking the approach with the best test score would be fitting to the test.
 
 **8 candidates:**
-1. trend + season, all months (the first model);
+1. trend + season, all months (the first approach);
 2. trend + season, last 24 months;
 3. drift (average growth) over the last 12 months;
 4. seasonal growth over 1 year: last value grown by each calendar month's growth a year earlier;
 5. seasonal growth over 2 years;
 6. seasonal growth over 3 years;
 7. Holt's damped trend (a small grid of smoothing settings);
-8. an AR model of monthly growth.
+8. autoregression on monthly growth (AR).
 
 **Two windows:**
-- **Validation (chooses the model):** 12 origins, 2024-07 to 2025-06. Their targets all end before the test window.
+- **Validation (chooses the approach):** 12 origins, 2024-07 to 2025-06. Their targets all end before the test window.
 - **Test (never used for choosing):** 12 backtest origins, 2025-09 to 2026-08, forecasting 1, 2 and 3 months ahead.
 
-**Choice:** the lowest mean validation error (MAPE). The code validates that `chosen` really is that minimum and that the report's model equals `chosen`.
+**Choice:** the lowest mean validation error (MAPE). The code validates that `chosen` really is that minimum and that the report's approach equals `chosen`.
 
 **Leak check:** every candidate, at every origin, is checked to use only months up to its origin (gate check FCST-01, 36 forecasts).
 
 ### Result
 | Candidate | Validation MAPE | Test MAPE |
 |---|---|---|
-| trend + season, all months (first model) | 30.7% | 42.1% |
+| trend + season, all months (first approach) | 30.7% | 42.1% |
 | trend + season, last 24 months | 4.6% | 3.2% |
 | drift, last 12 months | 4.1% | 3.0% |
 | **seasonal growth, 1 year (chosen)** | **2.1%** | **1.8%** |
 | seasonal growth, 2 years | 2.4% | 2.0% |
 | seasonal growth, 3 years | 3.4% | 2.6% |
 | Holt's damped trend | 3.2% | 2.5% |
-| AR model of monthly growth | 3.3% | 2.7% |
+| autoregression on monthly growth (AR) | 3.3% | 2.7% |
 
-By horizon, the chosen model missed by 1.8 / 1.7 / 2.0% at 1 / 2 / 3 months ahead. The baselines missed by:
+By horizon, the chosen approach missed by 1.8 / 1.7 / 2.0% at 1 / 2 / 3 months ahead. The baselines missed by:
 - last value: 3.7 / 4.3 / 4.9%;
 - same month last year: 20.2 / 20.1 / 19.5%.
 
-It beats both baselines at every horizon. Refitting from 2021-01 instead chooses the same model.
+It beats both baselines at every horizon. Refitting from 2021-01 instead chooses the same approach.
 
 ### Walk-forward check
 **Why:** one select-then-test split could be lucky.
 
 **How:** the whole procedure was repeated as if run in each month from 2026-06 to 2026-11 (6 runs).
 
-**Result:** the chosen model beat both baselines in all 6 runs (1.8-2.5% against 4.3-4.5% for last value). Seasonal growth was chosen 5 times and Holt's damped trend once.
+**Result:** the chosen approach beat both baselines in all 6 runs (1.8-2.5% against 4.3-4.5% for last value). Seasonal growth was chosen 5 times and Holt's damped trend once.
 
 ### Effect on the recommendation
 The forecast row changed:

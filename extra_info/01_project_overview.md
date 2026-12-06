@@ -28,7 +28,7 @@ confidence, KPI and caveat (`src/upi/schema.py`, a shared Pydantic model).
 - PhonePe, NPCI and UCI are never joined.
 - UCI is a method demo, never described as Indian behaviour. Its currency (GBP) never appears on a market row.
 - Blanks stay blank (never filled with zero). Gate check RULE-02 verifies this.
-- No causal claims: the models rank and forecast; they do not say what a campaign causes.
+- No causal claims: the customer models rank and the forecasting approaches extend trends; neither says what a campaign causes.
 
 ## How the code is laid out
 | Folder | Contents |

@@ -9,7 +9,8 @@
 | `GET /segments` | UCI demo segments, repeat rates, product pairs |
 | `GET /recommendations` | The 12-row recommendation table |
 | `POST /upload` | The customer engine on a merchant's CSV; (added) `data_quality_notes` in plain sentences |
-| `POST /ask` | Cited answer or refusal, with `mode`, cost and latency |
+| `POST /ask` | Cited answer or refusal, with `mode`, cost and latency; customer answers use the uploaded file if one is active |
+| `DELETE /upload` | Forget the uploaded file; customer answers go back to the demo |
 | `GET /checks` | Drift and state-subgroup checks |
 | `GET /metrics` | Latency, request counts, errors, estimated model cost |
 
@@ -61,6 +62,29 @@
 | 7 | A blank box intimidates | Starter questions in two groups: "About customers" and "About the India market" | A test checks each customer starter question is answered with a cited finding |
 
 **Decisions worth knowing:**
-- **The Ask box answers from the demo shop and market data, not from an uploaded file.** So it is labelled "Ask a question", not "Ask about your customers", and the page says so.
+- **The Ask box now answers from an uploaded file** (branch `vishrut/upload-rag`, below).
 - **Two proposed starter questions were replaced.** "What sells well together?" was refused, and "Which customers should I target this week?" only returned a definition.
 - **No current finding is low confidence** (6 high, 6 medium), so the caution box appears only if a model stops beating its baseline.
+
+## Ask from your own file (branch `vishrut/upload-rag`)
+**Why:** merchants want to ask about their own customers, but `/ask` could only use the UK demo shop.
+
+**Two gaps found in the code:**
+1. `/upload` returned its findings and never stored them.
+2. `/ask` always used one explainer built at startup (`@lru_cache`), so its evidence never changed.
+
+**What changed and how:**
+| Piece | Change |
+|---|---|
+| `rag/table.py` | `with_upload(base, rows)`: market rows stay, **every demo-shop row leaves**, the upload's rows join. At most 12 rows, one per metric |
+| `rag/answer.py` | `answer(..., explainer=None)`: without an explainer it behaves exactly as before |
+| `api/app.py` | A successful upload builds one explainer and keeps it on the app's state; `/ask` uses it; `DELETE /upload` forgets it; `/health` reports `merchant_upload` |
+| `static/index.html` | The Ask tab says which data answers; a "Remove my file" button; the Cloud AI line says matching findings from your file (summaries, never the file) go to Google |
+
+**Decisions:**
+- **Replace, never stack.** The table allows at most 12 rows, and upload rows share metric names with the demo rows, so stacking would fail validation and make citations ambiguous. A second upload replaces the first; a rejected one keeps the previous file.
+- **No mixing.** A small file can produce only some findings (an 8-customer sample gave 2 of 5). If the missing ones fell back to the demo, one answer could mix £ demo numbers with the merchant's ₹ numbers, and the merchant would read both as theirs. So all demo rows leave while a file is active.
+- **Stored per app, not in a global.** Each running app (and each test) has its own upload, so nothing leaks between them.
+- **`/recommendations` is unchanged.** The published table, the gate and the README keep their 12 rows.
+- **The gate's track rule still holds.** RULE-01 separates rows by track and source, not by currency, so INR upload rows on the customer track pass.
+

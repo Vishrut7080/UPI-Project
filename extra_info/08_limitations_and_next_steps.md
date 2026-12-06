@@ -8,7 +8,7 @@
 - **The forecast** rests on one national series (78 months) and 12 test origins, covers 1-3 months ahead only, and does not explain why volume moves.
 - **The repeat model ranks customers.** It does not show what a campaign or discount causes.
 - **The caveat check is a text match.** A model that paraphrases a caveat still gets the exact caveat appended.
-- **The Ask box answers from the demo and market data, not from a merchant's uploaded file.**
+- **One uploaded file per running server, in memory only.** Two merchants on the same instance would replace each other's file; this suits the single-merchant demo, not multi-merchant production.
 - **Question history is per browser.** A different browser or private window starts empty.
 - **NPCI reuse terms are unverified.** Attribute the figures and do not republish bulk copies.
 
@@ -22,7 +22,7 @@
 ## Open work
 | Item | Why it matters | Rough size |
 |---|---|---|
-| Ask questions about the uploaded file | The natural next step for "ask about your customers": index the upload's rows per session | Medium: backend and retrieval change |
+| Per-merchant uploads | One shared upload per server is fine for the demo; real use needs a file per merchant session | Medium |
 | Structured JSON output from Gemini and Ollama | Parse citations and numbers from fields instead of text, so fewer answers fail on format | Small to medium |
 | Context recall, precision and faithfulness in the engine eval | Measures how much of the retrieved evidence the answer actually used | Small |
 | Clean-clone and Docker rehearsal | Prove a fresh machine can build and run everything from the README | Small, but needed before the demo |

@@ -3,7 +3,7 @@
 ## Why so much evaluation
 The project makes claims about money and customers. Every claim needs a check that fails when the claim is false. We also deliberately break the system to show those checks actually catch problems.
 
-## 1. Tests: `tests/` (135 passing)
+## 1. Tests: `tests/` (142 passing)
 - **What they cover:**
   - cleaning and leakage;
   - RFM, segments, repeat check, cohorts, pairs;
@@ -13,7 +13,8 @@ The project makes claims about money and customers. Every claim needs a check th
   - engine choice, local retry loop, Gemini repair, caveat enforcement;
   - injection guard;
   - both gate-break modes;
-  - forecast model selection;
+  - forecast approach selection;
+  - answering from an uploaded file (replaces the demo, never mixes, never leaks between apps);
   - customer model comparison;
   - plots;
   - the dashboard page;
@@ -32,7 +33,7 @@ The project makes claims about money and customers. Every claim needs a check th
 | API-01, API-02 | Good request returns 200; bad parameters return 422 | API contract |
 | ATK-01..05 | Bad upload rejected; fewer than 5 customers rejected; out-of-scope, injection and district-MCC questions refused | Abuse and scope |
 | MODEL-01, MODEL-02 | Repeat model has no leakage; its "beats baseline" claim matches its own AUCs; recommended model follows the rule | Model honesty |
-| FCST-01 | 36 backtest forecasts use only past months; "beats baseline" matches the MAPEs; reported model is the validation winner | Forecast honesty |
+| FCST-01 | 36 backtest forecasts use only past months; "beats baseline" matches the MAPEs; reported approach is the validation winner | Forecast honesty |
 
 The gate does **not** require a model to win. An honest negative result passes; a dishonest positive one fails.
 

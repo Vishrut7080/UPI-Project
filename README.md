@@ -117,18 +117,27 @@ finding opens with a "treat this one with caution" warning. The upload screen of
 (`sales_template.csv`) and a column guide, and `/upload` returns `data_quality_notes`: the cleaning report as plain
 sentences (what was used, what was ignored and how to fix the file). A banner says the demo customer data is a UK
 shop in GBP and that an upload is shown in INR. "Ask a question" is on the front page, says what is safe to ask,
-and offers starter questions that a test checks are answered. Customer answers come from the demo data, not the upload.
+and offers starter questions that a test checks are answered.
+
+**Asking about your own file.** After a successful upload, "Ask a question" answers customer questions from the
+merchant's file instead of the UCI demo: every demo-shop row leaves the table it answers from, so an answer never
+mixes the UK shop's numbers with the merchant's own (a small file may produce only some findings), and market
+answers are unchanged. A second upload replaces the first; a rejected upload keeps the previous one; `DELETE /upload`
+(the page's "Remove my file") goes back to the demo. The explainer is rebuilt once per upload, never per question.
+`/recommendations` stays the published 12-row table. The file is held in the server's memory only, one per running
+server (see Limitations).
 
 ## API
 | Route | What it returns |
 |---|---|
-| `GET /health` | service status |
+| `GET /health` | service status, configured answer engines, and whether an upload is active |
 | `GET /districts` | ranked PhonePe district opportunities (bad parameters return 422) |
 | `GET /categories` | NPCI merchant-category (MCC) growth, all-India only |
 | `GET /segments` | UCI customer segments, repeat rates, product pairs, and the number of cohort months |
 | `GET /recommendations` | the 12-row recommendation table (6 market, 6 customer) |
 | `POST /upload` | run the customer engine on a merchant's own sales CSV (10 MB cap; fewer than 5 customers returns 422) |
-| `POST /ask` | cited answer from the explainer, or a refusal with a reason |
+| `POST /ask` | cited answer from the explainer, or a refusal with a reason (customer answers use the uploaded file, if any) |
+| `DELETE /upload` | forget the uploaded file; customer answers go back to the demo |
 | `GET /checks` | PhonePe quarter-over-quarter drift and state subgroup checks |
 | `GET /metrics` | overall request latency, plus request counts, errors, and estimated model cost by route |
 
@@ -146,7 +155,7 @@ and the gate must catch each with the check meant for it:
 | Mode | Deliberate failure | Check that must fail |
 |---|---|---|
 | `currency` | a GBP unit leaks onto a market row (data rule: the tracks never mix) | RULE-01 |
-| `overclaim` | the forecast report's `beats_baseline` claim is flipped so it contradicts its own MAPEs (model honesty) | FCST-01 |
+| `overclaim` | the forecast report's `beats_baseline` claim is flipped so it contradicts its own MAPEs (honest forecast claims) | FCST-01 |
 
 `--break-gate` alone (or `GATE_BREAK=1`) is the original `currency` demo; `--break-gate overclaim` runs the second
 one alone. The underlying Python command exits with status 1 whenever it detects an injected violation.
@@ -160,7 +169,7 @@ one alone. The underlying Python command exits with status 1 whenever it detects
 
 Folders: `src/upi/` code, `scripts/` runnable helpers, `data/SOURCES.md` source register, `data/processed/` cleaned tables, `reports/` outputs.
 
-## Models (method demos, each against simple baselines)
+## Models and forecasting approaches (method demos, each against simple baselines)
     python scripts/run_customer.py      # customer tables + reports/customer_model.json
     python scripts/run_market.py        # market reports + reports/volume_forecast.json
     make model-eval                     # model comparison -> reports/model_comparison.json
@@ -181,25 +190,25 @@ Folders: `src/upi/` code, `scripts/` runnable helpers, `data/SOURCES.md` source 
   | baseline: Champions rule | 0.625-0.713 (0.684) | 0.715 | - | 12 of 12 |
 
   The four learned models are within about 0.005 AUC of each other on average: with three features (recency, frequency, spend), the simplest model is as good as the flexible ones.
-- **National volume forecast** (NPCI all-India monthly only). The first model, one log trend plus month-of-year over 2020-2026, did **not** beat the baselines: it missed by 39-45% 1 to 3 months ahead, because UPI growth has slowed and one fixed growth rate overshoots. The forecast now **chooses among 8 models on earlier months only** (12 validation origins, 2024-07 to 2025-06, whose targets end before the test window), then tests the winner on the 12 later backtest origins (2025-09 to 2026-08) it never saw. The winner, last value grown by each calendar month's growth a year earlier, missed by 1.7-2.0% 1 to 3 months ahead, against 3.7-4.9% for last value carried forward and 19-20% for same month last year, so it beats both baselines at every horizon; refitting from 2021-01 chooses the same model. Every candidate's validation and test error is in `reports/volume_forecast.json`:
+- **National volume forecast** (NPCI all-India monthly only). The first approach, one log trend plus month-of-year over 2020-2026, did **not** beat the baselines: it missed by 39-45% 1 to 3 months ahead, because UPI growth has slowed and one fixed growth rate overshoots. The forecast now **chooses among 8 forecasting approaches on earlier months only** (12 validation origins, 2024-07 to 2025-06, whose targets end before the test window), then tests the winner on the 12 later backtest origins (2025-09 to 2026-08) it never saw. The winner, last value grown by each calendar month's growth a year earlier, missed by 1.7-2.0% 1 to 3 months ahead, against 3.7-4.9% for last value carried forward and 19-20% for same month last year, so it beats both baselines at every horizon; refitting from 2021-01 chooses the same approach. Every candidate's validation and test error is in `reports/volume_forecast.json`:
 
   | Candidate | Validation MAPE (chooses) | Test MAPE |
   |---|---|---|
-  | trend + season, all months (first model) | 30.7% | 42.1% |
+  | trend + season, all months (first approach) | 30.7% | 42.1% |
   | trend + season, last 24 months | 4.6% | 3.2% |
   | drift, last 12 months | 4.1% | 3.0% |
   | **seasonal growth, 1 year (chosen)** | **2.1%** | **1.8%** |
   | seasonal growth, 2 years | 2.4% | 2.0% |
   | seasonal growth, 3 years | 3.4% | 2.6% |
   | Holt's damped trend | 3.2% | 2.5% |
-  | AR model of monthly growth | 3.3% | 2.7% |
+  | autoregression on monthly growth (AR) | 3.3% | 2.7% |
 
-  **Walk-forward (6 runs):** repeating select-then-test as if run in each month from 2026-06 to 2026-11, the chosen model beat both baselines every time (1.8-2.5% against 4.3-4.5% for last value); seasonal growth was chosen 5 times, Holt's damped trend once. The gate rejects a report whose model is not its own validation winner. One national series of 78 months is small; the forecast extends recent growth and season and does not explain why volume moves.
+  **Walk-forward (6 runs):** repeating select-then-test as if run in each month from 2026-06 to 2026-11, the chosen approach beat both baselines every time (1.8-2.5% against 4.3-4.5% for last value); seasonal growth was chosen 5 times, Holt's damped trend once. The gate rejects a report whose approach is not its own validation winner. One national series of 78 months is small; the forecast extends recent growth and season and does not explain why volume moves.
 
-The recommendation table holds 12 rows: 6 market (including the forecast result) and 6 customer (including the repeat model). The gate checks that these reports are truthful (MODEL-01, MODEL-02, FCST-01); it does not require a model to win, so an honest negative result would still pass.
+The recommendation table holds 12 rows: 6 market (including the forecast result) and 6 customer (including the repeat model). The gate checks that these reports are truthful (MODEL-01, MODEL-02, FCST-01); it does not require a model or forecasting approach to win, so an honest negative result would still pass.
 
 ## Evaluation
-- `python -m pytest -q`: 135 tests. Ollama and Gemini are faked in the tests for the engine choice, the local model and its retry loop, Gemini repair, caveat enforcement, the injection guard, both gate-break modes, repeated runs, forecast model selection, the comparison graphs, and the dashboard page.
+- `python -m pytest -q`: 142 tests. Ollama and Gemini are faked in the tests for the engine choice, the local model and its retry loop, Gemini repair, caveat enforcement, the injection guard, both gate-break modes, repeated runs, forecast approach selection, the comparison graphs, the dashboard page, and answering from an uploaded file.
 - `python eval/run_engine_eval.py --runs 3`: harness and retry loop measured per engine, as min-max across runs (refusals, model answers, retries, citations, caveats appended, p50/p95 latency of answered questions, cost) -> `reports/engine_eval.json`.
 - `python -m eval.run_gate`: 19 checks (data facts, contract and no-join rule, skew, drift, API errors, upload attacks, refusals, and the three model checks).
 - `python eval/run_rag_eval.py`: 39 golden cases (18 retrieval, 6 refusal, 15 injection); recall@3 1.0, refusal accuracy 1.0, injection refusal accuracy 1.0. Retrieval is TF-IDF with no model, so repeated runs give identical numbers; ranges matter only for the model-backed evals.
@@ -214,6 +223,8 @@ The recommendation table holds 12 rows: 6 market (including the forecast result)
 - **NPCI categories are all-India only,** and NPCI's statewise file leaves 44.35% of volume unclassified.
 - **The template explainer is not generation.** Without `GEMINI_API_KEY` it returns cited template text built from the table. With a key, Gemini answers are accepted only if every citation and number is grounded, and any dropped caveat of a cited row is appended in code. The caveat check is a text match, so a model that paraphrases a caveat gets the exact caveat appended as well.
 - **The first volume forecast lost to simple baselines.** Its replacement was chosen on earlier months and beats them on later ones, but it rests on one national series and 12 test origins, and covers only 1 to 3 months ahead.
+- **One uploaded file per running server, in memory only.** Two merchants on the same instance would replace each
+  other's file; this suits the single-merchant demo, not multi-merchant production. The file is gone on restart.
 - **NPCI reuse terms are unverified** (see `data/SOURCES.md`): attribute the figures and do not republish bulk copies of the NPCI tables.
 
 ## Should not be used for

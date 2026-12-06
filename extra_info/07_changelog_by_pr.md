@@ -17,9 +17,10 @@ In merge order. The "why" column explains the reason, not just what changed.
 | #11 | vishrut/answer-engine | Engine choice (auto, cloud, local, template); loopback-only Ollama; bounded retry loop | Data sovereignty: let the merchant keep data on the device |
 | #12, #13 | garima/answer-engine-review, garima/combined-answer-engines | Review fixes; Gemini repair (one retry with the same evidence); clearer API responses and gate-break exit status | Many Gemini rejections are fixable slips |
 | #14 | vishrut/engine-eval | Engine eval per engine; answered-only latency; caveat enforcement; injection hardening (6 to 15 cases); second gate-break mode (overclaim); repeated runs as min-max | Measure the harness and retry loop; close the caveat gap; prove the guard is broad; show the gate catches two kinds of failure |
-| #15 | vishrut/forecast-model-selection | Forecast chosen among 8 models on earlier months; walk-forward over 6 runs; customer comparison with 5 models, 12 cutoffs, 5 seeds; plots | The first forecast lost to baselines; one test split could be luck |
+| #15 | vishrut/forecast-model-selection | Forecast chosen among 8 forecasting approaches on earlier months; walk-forward over 6 runs; customer comparison with 5 models, 12 cutoffs, 5 seeds; plots | The first forecast lost to baselines; one test split could be luck |
 | #16 | vishrut/ui-heuristics | Dashboard fixes from a 10-heuristic review; `/health` engines; question history with Clear all | Silent failures, jargon and hidden fallbacks made the page hard to trust |
-| (open) | vishrut/merchant-friendly | Upload template, plain cleaning notes, low-confidence warning, Ask a question, action-first cards, currency banner, starter questions | Make the page usable by a shop owner without help |
+| #17 | vishrut/merchant-friendly | Upload template, plain cleaning notes, low-confidence warning, Ask a question, action-first cards, currency banner, starter questions | Make the page usable by a shop owner without help |
+| (open) | vishrut/upload-rag | "Ask a question" answers from the uploaded file (replacing the demo, never mixing); `DELETE /upload`; forecast candidates renamed from models to approaches | Merchants asked about their own customers; the forecasting methods are rules, not learned models |
 
 ## Numbers over time
 | Measure | Before | After |

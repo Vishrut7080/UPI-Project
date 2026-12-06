@@ -7,7 +7,7 @@ say **what** was done, **why** it was done that way, **how** it works, and **wha
 |---|---|
 | [01_project_overview.md](01_project_overview.md) | The question, the three evidence tracks, the data rules, the architecture and folders |
 | [02_customer_track.md](02_customer_track.md) | Cleaning, RFM segments, 90-day repeat check, cohorts, product pairs, the repeat-purchase model and the 5-model comparison |
-| [03_market_track.md](03_market_track.md) | PhonePe district scores and gap flags, NPCI categories, drift checks, and the volume forecast (first model lost, replacement chosen and tested) |
+| [03_market_track.md](03_market_track.md) | PhonePe district scores and gap flags, NPCI categories, drift checks, and the volume forecast (first approach lost, replacement chosen and tested) |
 | [04_explainer_and_answer_engines.md](04_explainer_and_answer_engines.md) | Retrieval, exact lookup, citations, refusals, Gemini, the local model, repair and retry, caveat enforcement, injection hardening |
 | [05_evaluation_and_gate.md](05_evaluation_and_gate.md) | Tests, the 19-check gate, the two deliberate gate breaks, the retrieval eval, the engine eval, the prompt comparison, plots |
 | [06_api_and_dashboard.md](06_api_and_dashboard.md) | API routes, the heuristic review of the dashboard, question history, merchant-friendly changes |
