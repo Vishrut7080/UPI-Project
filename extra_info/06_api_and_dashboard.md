@@ -88,3 +88,15 @@
 - **`/recommendations` is unchanged.** The published table, the gate and the README keep their 12 rows.
 - **The gate's track rule still holds.** RULE-01 separates rows by track and source, not by currency, so INR upload rows on the customer track pass.
 
+## A template that shows every finding (branch `vishrut/better-template`)
+**Problem found while checking the upload-to-Ask feature:** the downloadable template (8 customers, 2 products) produced only 2 of the 5 customer findings, and one of them was a "bundle" at lift 1.0×, which means nothing. Asked "How much do my best customers bring in?", the explainer answered with the nearest finding (at-risk revenue), with no explanation.
+
+**What changed:**
+| Change | Why | How |
+|---|---|---|
+| Bundle only when lift > 1 | Lift 1 means "together as often as chance"; below 1, less often. Recommending a bundle there is wrong for any file, not just the template | One filter in `customer/pipeline.py`. The UCI demo pair (5.35×) is unaffected, so the gate and reports are unchanged |
+| `missing_findings` in `/upload` | A merchant should know why a question has no direct answer | `missing_finding_notes()` in `clean/report_text.py`, one plain sentence per finding; the page lists them under "What your file can't show yet" |
+| A richer template, served by the API | Show every finding in the demo; keep one source of truth | `customer/sample.py` builds 40 synthetic customers in five behaviour groups (Champions, Loyal, At risk, New, Lost) over 11 months, 6 products, chai + biscuits as a real bundle; `GET /sample.csv` serves it and the page downloads or loads it from there |
+
+**Result with the template:** all five findings. Champions bought again at 75% against 12% for Lost, Champions bring 38% of revenue, ₹19,180 at risk, 56% first-month return, and chai + biscuits together 2.7× more often than chance. "How much do my best customers bring in?" now cites the best-customer finding from the file.
+

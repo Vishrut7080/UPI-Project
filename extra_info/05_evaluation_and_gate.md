@@ -3,7 +3,7 @@
 ## Why so much evaluation
 The project makes claims about money and customers. Every claim needs a check that fails when the claim is false. We also deliberately break the system to show those checks actually catch problems.
 
-## 1. Tests: `tests/` (142 passing)
+## 1. Tests: `tests/` (149 passing)
 - **What they cover:**
   - cleaning and leakage;
   - RFM, segments, repeat check, cohorts, pairs;
