@@ -24,7 +24,7 @@ say **what** was done, **why** it was done that way, **how** it works, and **wha
   - no causal claims;
   - every model is compared against simple baselines.
 - **Where it ended up** (as of 2026-12-06):
-  - 135 tests passing;
+  - 149 tests passing;
   - all 19 gate checks passing, and both deliberate gate breaks caught;
   - retrieval recall@3 1.0;
   - customer model AUC 0.787 on average over 12 cutoffs, against 0.735 for the best simple baseline;

@@ -229,6 +229,7 @@ The recommendation table holds 12 rows: 6 market (including the forecast result)
 - **The first volume forecast lost to simple baselines.** Its replacement was chosen on earlier months and beats them on later ones, but it rests on one national series and 12 test origins, and covers only 1 to 3 months ahead.
 - **One uploaded file per running server, in memory only.** Two merchants on the same instance would replace each
   other's file; this suits the single-merchant demo, not multi-merchant production. The file is gone on restart.
+- **"Ask a question" knows only the top product pair.** The top-5 list is on the Customer analysis tab, not in the explainer's evidence, so "top 3 pairs" gets one pair. Wording far from "bought together" (e.g. "pairs that appear together") can score under the 0.10 match floor and return only the definition of lift.
 - **NPCI reuse terms are unverified** (see `data/SOURCES.md`): attribute the figures and do not republish bulk copies of the NPCI tables.
 
 ## Should not be used for
