@@ -43,6 +43,27 @@ PROBLEMS = (
 )
 
 
+# Every finding the customer pipeline can produce, and why a file might not support it, in plain words.
+FINDING_GAPS = (
+    ("repeat_rate_90d_champions",
+     "No comparison of your best and lapsed customers yet: the file needs both a group who buy often and recently "
+     "and a group who stopped. More customers and a longer sales history help."),
+    ("revenue_share_champions",
+     "No share of revenue from your best customers yet, for the same reason: no clear best-customer group."),
+    ("at_risk_revenue",
+     "No at-risk group: nobody who used to buy often has gone quiet. That may be good news, or the history is short."),
+    ("month1_retention",
+     "No first-month return rate: no customer bought again in the month after their first purchase."),
+    ("top_pair_lift",
+     "No bundle suggestion: no two products are bought together more often than chance."),
+)
+
+
+def missing_finding_notes(produced_metrics: set[str]) -> list[str]:
+    """One sentence per finding the file could not support, so a merchant knows why a question has no answer."""
+    return [note for metric, note in FINDING_GAPS if metric not in produced_metrics]
+
+
 def plain_quality_notes(report: dict) -> list[str]:
     """Summary first, then one sentence per kind of row we left out."""
     notes = [

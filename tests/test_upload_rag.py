@@ -2,6 +2,7 @@
 from fastapi.testclient import TestClient
 
 from src.upi.api.app import create_app
+from src.upi.customer.sample import sample_sales_csv
 from src.upi.rag.table import default_table, with_upload
 from tests.test_api import _make_sample_indian_csv
 
@@ -35,7 +36,7 @@ def test_upload_answers_from_the_file_and_never_mixes_in_the_demo():
     before = _ask(client, BUNDLE)
     assert _row_sources(before) == {"uci"}
 
-    uploaded = _upload(client, _make_sample_indian_csv(8))
+    uploaded = _upload(client, sample_sales_csv())          # has a real bundle (lift above 1)
     after = _ask(client, BUNDLE)
     assert not after["refused"]
     assert _row_sources(after) == {"merchant_upload"}
@@ -43,12 +44,17 @@ def test_upload_answers_from_the_file_and_never_mixes_in_the_demo():
     assert after["looked_up_numbers"]["rec:top_pair_lift"]["value"] == uploaded["top_pair_lift"]["value"]
     assert after["looked_up_numbers"]["rec:top_pair_lift"]["value"] != before["looked_up_numbers"]["rec:top_pair_lift"]["value"]
 
-    # A customer question the small file has no row for must not fall back to the UK demo's numbers.
-    for question in (WIN_BACK, "Which customers are about to stop buying?",
-                     "What share of revenue comes from my best customers?"):
-        assert "uci" not in _row_sources(_ask(client, question)), question
     # Market answers are unaffected.
     assert _row_sources(_ask(client, "Why is Tarn Taran flagged?")) == {"phonepe"}
+
+
+def test_a_small_file_never_falls_back_to_the_demo():
+    client = TestClient(create_app())
+    _upload(client, _make_sample_indian_csv(8))                 # produces only some findings
+    # A customer question the small file has no row for must not fall back to the UK demo's numbers.
+    for question in (WIN_BACK, BUNDLE, "Which customers are about to stop buying?",
+                     "What share of revenue comes from my best customers?"):
+        assert "uci" not in _row_sources(_ask(client, question)), question
 
 
 def test_second_upload_replaces_the_first_and_a_rejected_one_keeps_it():
