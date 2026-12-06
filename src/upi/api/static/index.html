@@ -361,7 +361,7 @@
         <div class="card">
           <h3 style="margin-top:0;">Analyse your shop’s sales (₹)</h3>
           <ol class="steps">
-            <li><button class="primary" type="button" id="download-template">Download the template</button> It is a filled-in example: keep the first row, replace the rest with your sales.</li>
+            <li><button class="primary" type="button" id="download-template">Download the template</button> It is a filled-in example from a made-up shop (40 customers, 11 months): keep the first row, replace the rest with your sales.</li>
             <li>Choose your file, or paste it into the box.</li>
             <li>Press <strong>Analyse customers</strong>. You need sales from at least 5 customers.</li>
           </ol>
@@ -825,33 +825,24 @@
       if (f) $("csv-input").value = await f.text();
     });
 
-    function sampleCsv() {
-      const lines = [REQUIRED_COLUMNS.join(",")];
-      const months = ["2026-01-12", "2026-03-18", "2026-06-22", "2026-10-08", "2026-11-14"];
-      let inv = 5001;
-      for (let cid = 1; cid <= 8; cid++) {
-        for (let m = 0; m < months.length; m++) {
-          if (cid > 5 && m >= 3) continue;
-          lines.push(`${inv},TEA1,MASALA CHAI PACK,2,${months[m]},120,${100 + cid},India`);
-          lines.push(`${inv},BIS1,BUTTER BISCUITS,1,${months[m]},60,${100 + cid},India`);
-          inv++;
-        }
-      }
-      return lines.join("\n") + "\n";
-    }
-
-    $("load-sample").addEventListener("click", () => {
+    // The template comes from the server (GET /sample.csv), the same file the tests check produces every finding.
+    $("load-sample").addEventListener("click", async () => {
       const box = $("csv-input");
       if (box.value.trim() && !confirm("Replace the text in the box with the example file?")) return;
-      box.value = sampleCsv();
+      try {
+        const resp = await fetch("/sample.csv");
+        if (!resp.ok) throw new Error(`the server answered ${resp.status}`);
+        box.value = await resp.text();
+      } catch (err) {
+        showUploadError("Could not load the example. Check that the service is running and try again.");
+      }
     });
 
     $("download-template").addEventListener("click", () => {
       const link = document.createElement("a");
-      link.href = URL.createObjectURL(new Blob([sampleCsv()], { type: "text/csv" }));
+      link.href = "/sample.csv";
       link.download = "sales_template.csv";
       link.click();
-      URL.revokeObjectURL(link.href);
     });
 
     function missingColumns(text) {
@@ -885,6 +876,7 @@
             <div style="margin-top:4px;">“Ask a question” now answers customer questions from this file. It is kept in the server’s memory only, until you remove it or the server restarts.</div>
           </div>
           ${notes.length > 1 ? `<div class="notice" role="note"><strong>Some rows were left out:</strong><ul class="quality-notes">${notes.slice(1).map((n) => `<li>${esc(n)}</li>`).join("")}</ul></div>` : ""}
+          ${(data.missing_findings ?? []).length ? `<div class="notice notice-info" role="note"><strong>What your file can’t show yet:</strong><ul class="quality-notes">${data.missing_findings.map((n) => `<li>${esc(n)}</li>`).join("")}</ul></div>` : ""}
           <h4>What to do, from your file (₹)</h4>
           ${data.recommendations.map(recCard).join("")}
           <details><summary>Technical details</summary><pre>${esc(JSON.stringify(data.data_quality_report, null, 2))}</pre></details>`;
