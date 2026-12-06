@@ -21,7 +21,8 @@ In merge order. The "why" column explains the reason, not just what changed.
 | #16 | vishrut/ui-heuristics | Dashboard fixes from a 10-heuristic review; `/health` engines; question history with Clear all | Silent failures, jargon and hidden fallbacks made the page hard to trust |
 | #17 | vishrut/merchant-friendly | Upload template, plain cleaning notes, low-confidence warning, Ask a question, action-first cards, currency banner, starter questions | Make the page usable by a shop owner without help |
 | #18 | vishrut/upload-rag | "Ask a question" answers from the uploaded file (replacing the demo, never mixing); `DELETE /upload`; forecast candidates renamed from models to approaches | Merchants asked about their own customers; the forecasting methods are rules, not learned models |
-| (open) | vishrut/better-template | Template that shows all five findings (`/sample.csv`); bundle only when lift > 1; `missing_findings` explains gaps | The old template showed 2 of 5 findings, one a meaningless 1.0× bundle |
+| #19 | vishrut/better-template | Template that shows all five findings (`/sample.csv`); bundle only when lift > 1; `missing_findings` explains gaps | The old template showed 2 of 5 findings, one a meaningless 1.0× bundle |
+| #20 | vishrut/docker-checked-2 | README: Docker run from a clean clone checked | Proves the course container builds and runs from scratch |
 
 ## Numbers over time
 | Measure | Before | After |

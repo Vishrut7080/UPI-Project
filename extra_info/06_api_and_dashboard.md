@@ -88,7 +88,7 @@
 - **`/recommendations` is unchanged.** The published table, the gate and the README keep their 12 rows.
 - **The gate's track rule still holds.** RULE-01 separates rows by track and source, not by currency, so INR upload rows on the customer track pass.
 
-## A template that shows every finding (branch `vishrut/better-template`)
+## A template that shows every finding (PR #19)
 **Problem found while checking the upload-to-Ask feature:** the downloadable template (8 customers, 2 products) produced only 2 of the 5 customer findings, and one of them was a "bundle" at lift 1.0×, which means nothing. Asked "How much do my best customers bring in?", the explainer answered with the nearest finding (at-risk revenue), with no explanation.
 
 **What changed:**

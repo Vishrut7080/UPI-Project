@@ -25,6 +25,7 @@ All numbers here come from UCI Online Retail II: a UK online shop, 2009-2011, in
 - **Pairs:** how often two products share an invoice (support), and how much more often than chance (lift).
 - **Result:** the top pair appears together on 1,155 invoices, 5.3× more often than chance. Action: bundle or cross-sell it.
 - **Guard (added later):** a pair is suggested only when its lift is above 1. At or below 1 the two products are bought together no more often than chance, so "bundle this pair" would have nothing behind it; the finding is left out and the merchant is told why.
+- **Known gap:** only the top pair reaches "Ask a question"; the full top-5 list is shown on the dashboard only.
 
 ## 5. Repeat-purchase model: `model.py`
 - **What:** a logistic regression on recency, frequency and spend that ranks customers by their chance of buying again in the next 90 days.

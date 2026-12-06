@@ -9,6 +9,7 @@
 - **The repeat model ranks customers.** It does not show what a campaign or discount causes.
 - **The caveat check is a text match.** A model that paraphrases a caveat still gets the exact caveat appended.
 - **One uploaded file per running server, in memory only.** Two merchants on the same instance would replace each other's file; this suits the single-merchant demo, not multi-merchant production.
+- **"Ask a question" knows only the top product pair.** The top-5 list is on the Customer analysis tab, not in the explainer's evidence, so "top 3 pairs" gets one pair. Wording far from "bought together" (e.g. "pairs that appear together") can score under the 0.10 match floor and return only the definition of lift.
 - **Question history is per browser.** A different browser or private window starts empty.
 - **NPCI reuse terms are unverified.** Attribute the figures and do not republish bulk copies.
 
