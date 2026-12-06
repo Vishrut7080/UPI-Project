@@ -11,7 +11,7 @@ Three separate evidence tracks (never joined): PhonePe Pulse + NPCI (India marke
 - [x] NPCI P2P vs P2M monthly split -> `data/processed/npci_p2p_p2m_monthly.csv` (`59` months, `2022-01` to `2026-11`, `59` rows)
 - [x] NPCI Statewise Oct 2026 district snapshot -> `data/processed/npci_statewise_oct_2026.csv` (`817` rows)
 - [x] UCI Online Retail II downloaded, verified (`47b49d0acea9`), and cleaned -> `data/raw/manual/online_retail_II.xlsx`, `data/processed/uci_clean.parquet` (`805,549` rows), `data/processed/uci_returns.parquet` (`18,744` rows), `data/processed/uci_data_quality.json`
-- [ ] Dockerised run through the course container (`uv.lock`, ports 18000-18099)
+- [x] Dockerised run through the course container (`uv.lock`, ports 18000-18099)
 
 ## Docker demo
 
