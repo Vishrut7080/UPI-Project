@@ -1,4 +1,4 @@
-"""Graphs comparing the models, drawn from the saved reports (nothing is refitted).
+"""Graphs comparing the forecast approaches and the customer models, drawn from the saved reports (nothing is refitted).
 
 Usage: python scripts/make_plots.py          (needs the dev dependencies: uv sync)
 Writes PNGs to plots/ (git-ignored). Run scripts/run_market.py and eval/run_model_eval.py first.
@@ -46,7 +46,7 @@ def _mean(values: list[float]) -> float:
 
 
 def forecast_candidates(fc: dict, out: Path) -> None:
-    sel = fc["model_selection"]
+    sel = fc["approach_selection"]
     names = list(sel["validation_mape"])
     x = range(len(names))
     fig, ax = plt.subplots(figsize=(11, 5))
@@ -69,7 +69,7 @@ def forecast_backtest(fc: dict, out: Path) -> None:
     months = [r["target"] for r in rows]
     fig, ax = plt.subplots(figsize=(11, 5))
     ax.plot(months, [r["actual_mn"] for r in rows], "o-", color="black", linewidth=2, label="actual (NPCI)")
-    ax.plot(months, [r["model_mn"] for r in rows], "o-", label=f"model: {fc['model']}")
+    ax.plot(months, [r["approach_mn"] for r in rows], "o-", label=f"approach: {fc['approach']}")
     ax.plot(months, [r["last_value_mn"] for r in rows], color="tab:orange", label="baseline: last value",
             **BASELINE_STYLE)
     ax.plot(months, [r["seasonal_naive_mn"] for r in rows], color="grey", label="baseline: same month last year",
@@ -85,13 +85,13 @@ def forecast_walk_forward(fc: dict, out: Path) -> None:
     runs = fc.get("walk_forward") or []
     as_of = [r["as_of"] for r in runs]
     fig, ax = plt.subplots(figsize=(10, 5))
-    ax.plot(as_of, [r["mape_model"] * 100 for r in runs], "o-", linewidth=2, label="chosen model")
+    ax.plot(as_of, [r["mape_approach"] * 100 for r in runs], "o-", linewidth=2, label="chosen approach")
     ax.plot(as_of, [r["mape_last_value"] * 100 for r in runs], color="tab:orange", label="baseline: last value",
             **BASELINE_STYLE)
     ax.plot(as_of, [r["mape_seasonal_naive"] * 100 for r in runs], color="grey",
             label="baseline: same month last year", **BASELINE_STYLE)
     for r in runs:
-        ax.annotate(r["chosen"], (r["as_of"], r["mape_model"] * 100), textcoords="offset points", xytext=(0, 8),
+        ax.annotate(r["chosen"], (r["as_of"], r["mape_approach"] * 100), textcoords="offset points", xytext=(0, 8),
                     ha="center", fontsize=7)
     _percent_log_axis(ax)
     ax.set_ylabel("test MAPE, mean of 1-3 months ahead (log scale)")

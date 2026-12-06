@@ -59,6 +59,8 @@ class HealthResponse(BaseModel):
     recommendations_count: int
     # Which answer engines are configured on this server (no network probe): lets the page disable the rest.
     engines: dict[str, bool] = Field(default_factory=dict)
+    # True when a merchant's uploaded file is what "Ask a question" answers customer questions from.
+    merchant_upload: bool = False
 
 
 def configured_engines() -> dict[str, bool]:
@@ -176,6 +178,11 @@ class AskResponse(BaseModel):
     latency_ms: float
 
 
+class UploadRemovedResponse(BaseModel):
+    request_id: str
+    removed: bool
+
+
 class ChecksResponse(BaseModel):
     request_id: str
     phonepe_qoq_drift: dict[str, Any]
@@ -199,6 +206,10 @@ class AppState:
         self._market: dict[str, Any] | None = None
         self._uci_summary: dict[str, Any] | None = None
         self._recs: list[Recommendation] | None = None
+        # The last accepted upload and the explainer built from it. One per running server (demo scope, not
+        # multi-merchant), in memory only: never written to disk, gone on restart, removable via DELETE /upload.
+        self._upload_recs: list[Recommendation] | None = None
+        self._upload_explainer: Any = None
 
     def get_market(self) -> tuple[dict[str, Any], bool]:
         if self._market is not None:
@@ -233,6 +244,23 @@ class AppState:
             "recommendations": recs,
         }
         return self._uci_summary, False
+
+    def set_upload(self, rows: list[Recommendation]) -> None:
+        """Replace any earlier upload: build the explainer once here, so questions never rebuild it."""
+        from src.upi.rag.answer import Explainer
+        from src.upi.rag.table import default_table, with_upload
+
+        explainer = Explainer(with_upload(default_table(), rows))
+        self._upload_recs, self._upload_explainer = list(rows), explainer
+
+    def clear_upload(self) -> bool:
+        had = self._upload_recs is not None
+        self._upload_recs, self._upload_explainer = None, None
+        return had
+
+    def ask_explainer(self) -> Any:
+        """The explainer built from the merchant's upload, or None to use the published table."""
+        return self._upload_explainer
 
     def get_recommendations(self) -> tuple[list[Recommendation], bool]:
         if self._recs is not None:
@@ -363,6 +391,7 @@ def _call_explainer(
     market: dict[str, Any],
     recs: list[Recommendation],
     engine: str = "auto",
+    explainer: Any = None,
 ) -> tuple[AskResponse, float, list[str]]:
     t0 = time.perf_counter()
     try:
@@ -388,6 +417,8 @@ def _call_explainer(
         kwargs["request_id"] = request_id
     if "engine" in sig.parameters:
         kwargs["engine"] = engine
+    if explainer is not None and "explainer" in sig.parameters:
+        kwargs["explainer"] = explainer
     raw = rag_answer(question, **kwargs)
     lat_ms = round((time.perf_counter() - t0) * 1000.0, 2)
 
@@ -522,6 +553,7 @@ def create_app(data_dir: Path | None = None, reports_dir: Path | None = None) ->
             uci_demo_available=(state.data_dir / "uci_clean.parquet").exists(),
             recommendations_count=len(recs),
             engines=configured_engines(),
+            merchant_upload=state.ask_explainer() is not None,
         )
 
     @app.get("/districts", response_model=DistrictsResponse)
@@ -702,6 +734,7 @@ def create_app(data_dir: Path | None = None, reports_dir: Path | None = None) ->
 
         rows = run_customer_pipeline(clean, source="merchant_upload", currency="INR")
         row_ids = [f"upload:{r.metric}" for r in rows]
+        state.set_upload(rows)              # "Ask a question" now answers customer questions from this file
         request.state.row_ids = row_ids
         return UploadResponse(
             request_id=request.state.request_id,
@@ -724,10 +757,16 @@ def create_app(data_dir: Path | None = None, reports_dir: Path | None = None) ->
             market=market,
             recs=recs,
             engine=body.engine,
+            explainer=state.ask_explainer(),
         )
         request.state.cost_usd = cost_usd
         request.state.row_ids = row_ids
         return resp
+
+    @app.delete("/upload", response_model=UploadRemovedResponse)
+    def remove_upload(request: Request) -> UploadRemovedResponse:
+        """Forget the uploaded file: customer answers go back to the demo shop."""
+        return UploadRemovedResponse(request_id=request.state.request_id, removed=state.clear_upload())
 
     @app.get("/checks", response_model=ChecksResponse)
     def get_checks(request: Request) -> ChecksResponse:

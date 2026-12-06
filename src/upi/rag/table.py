@@ -33,6 +33,18 @@ def default_table() -> RecommendationTable:
     return build_table()
 
 
+def with_upload(base: RecommendationTable, upload_rows: list[Recommendation]) -> RecommendationTable:
+    """The table /ask answers from once a merchant has uploaded a file.
+
+    The upload replaces the UCI demo entirely: every demo-shop row leaves, market rows stay. A small file may
+    produce only some customer findings; keeping the demo rows it lacks would let one answer mix the UK shop's
+    numbers with the merchant's own, and the merchant would read both as theirs. Replacing, not stacking, also keeps
+    one row per metric (citations and lookup stay unambiguous) and the table within its 12-row limit.
+    """
+    kept = [r for r in base.rows if r.source != "uci"]
+    return RecommendationTable(rows=kept + list(upload_rows))
+
+
 def lookup(metric: str, table: RecommendationTable) -> Recommendation | None:
     """Exact lookup by metric name. Returns None rather than guessing."""
     for row in table.rows:

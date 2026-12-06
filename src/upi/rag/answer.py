@@ -166,9 +166,15 @@ def default_explainer() -> Explainer:
     return Explainer(default_table())
 
 
-def answer(question: str, *, request_id: str = "-", engine: str = "auto") -> dict[str, Any]:
-    """Contract agreed with Garima for src/upi/api/app.py: a plain dict."""
-    result = default_explainer().answer(
+def answer(
+    question: str, *, request_id: str = "-", engine: str = "auto", explainer: Explainer | None = None,
+) -> dict[str, Any]:
+    """Contract agreed with Garima for src/upi/api/app.py: a plain dict.
+
+    `explainer` is the one built from a merchant's upload (kept on the app's state); without it, the default
+    explainer answers from the published table, exactly as before.
+    """
+    result = (explainer or default_explainer()).answer(
         question, request_id=request_id, hosted=True, engine=engine, repair=True,
     )
     return {

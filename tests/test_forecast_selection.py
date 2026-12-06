@@ -1,4 +1,4 @@
-"""The forecast model is chosen on earlier months, then tested on later ones; every candidate is past-only."""
+"""The forecast approach is chosen on earlier months, then tested on later ones; every candidate is past-only."""
 import numpy as np
 import pandas as pd
 import pytest
@@ -16,13 +16,14 @@ def national():
     return load_and_validate_market().npci_national
 
 
-@pytest.mark.parametrize("model", list(CANDIDATES))
-def test_every_candidate_sees_only_months_up_to_its_origin(national, model):
+@pytest.mark.parametrize("approach", list(CANDIDATES))
+def test_every_candidate_sees_only_months_up_to_its_origin(national, approach):
     s = prepare_series(national)
     origin = len(s) - 10
     changed = s.copy()
     changed.loc[origin + 1:, "volume_mn"] *= 10
-    np.testing.assert_allclose(forecast_from(s, origin, model=model), forecast_from(changed, origin, model=model))
+    np.testing.assert_allclose(forecast_from(s, origin, approach=approach),
+                               forecast_from(changed, origin, approach=approach))
 
 
 def test_leak_check_covers_every_candidate(national):
@@ -36,20 +37,20 @@ def test_selection_targets_end_before_the_test_window():
     assert max(val) + HORIZON <= min(test)            # no validation target is a test target
 
 
-def test_chosen_model_has_the_lowest_validation_mape(national):
+def test_chosen_approach_has_the_lowest_validation_mape(national):
     report = fit_volume_forecast(national)
-    sel = report.model_selection
+    sel = report.approach_selection
     assert set(sel.validation_mape) == set(sel.test_mape) == set(CANDIDATES)
-    assert report.model == sel.chosen == min(sel.validation_mape, key=sel.validation_mape.get)
+    assert report.approach == sel.chosen == min(sel.validation_mape, key=sel.validation_mape.get)
 
 
-def test_a_report_cannot_claim_a_model_its_selection_did_not_choose(national):
+def test_a_report_cannot_claim_an_approach_its_selection_did_not_choose(national):
     data = fit_volume_forecast(national).model_dump()
-    other = next(m for m in CANDIDATES if m != data["model"])
+    other = next(m for m in CANDIDATES if m != data["approach"])
     with pytest.raises(ValidationError):
-        VolumeForecastReport.model_validate({**data, "model": other})
+        VolumeForecastReport.model_validate({**data, "approach": other})
     with pytest.raises(ValidationError):
-        VolumeForecastReport.model_validate({**data, "model_selection": {**data["model_selection"], "chosen": other}})
+        VolumeForecastReport.model_validate({**data, "approach_selection": {**data["approach_selection"], "chosen": other}})
 
 
 def test_each_forecast_range_contains_its_point(national):
@@ -65,23 +66,23 @@ def test_one_trend_overshoots_when_growth_slows():
     season = 0.05 * np.sin(2 * np.pi * t / 12)
     s = prepare_series(pd.DataFrame({"month": months, "volume_mn": np.exp(3 * np.log1p(t / 6) + season)}))
     actual = s["volume_mn"].to_numpy()[-3:]
-    err = {m: np.mean(np.abs(forecast_from(s, 44, model=m) - actual) / actual)
+    err = {m: np.mean(np.abs(forecast_from(s, 44, approach=m) - actual) / actual)
            for m in ("trend_season", "seasonal_growth_1y")}
-    assert forecast_from(s, 44, model="trend_season")[0] > actual[0]
+    assert forecast_from(s, 44, approach="trend_season")[0] > actual[0]
     assert err["seasonal_growth_1y"] < err["trend_season"]
 
 
 def test_walk_forward_runs_are_ordered_and_each_picks_its_own_winner(national):
-    from src.upi.market.forecast import WALK_FORWARD_RUNS, select_model
+    from src.upi.market.forecast import WALK_FORWARD_RUNS, select_approach
 
     report = fit_volume_forecast(national)
     runs = report.walk_forward
     assert len(runs) == WALK_FORWARD_RUNS
     assert [r.as_of for r in runs] == sorted(r.as_of for r in runs)
-    assert runs[-1].as_of == report.series_end and runs[-1].chosen == report.model
+    assert runs[-1].as_of == report.series_end and runs[-1].chosen == report.approach
     s = prepare_series(national)
     first = s.iloc[: len(s) - (WALK_FORWARD_RUNS - 1)].reset_index(drop=True)
-    assert runs[0].chosen == select_model(first).chosen
+    assert runs[0].chosen == select_approach(first).chosen
 
 
 def test_holt_parameters_come_from_training_months_only(national):
@@ -89,6 +90,6 @@ def test_holt_parameters_come_from_training_months_only(national):
     origin = len(s) - 8
     changed = s.copy()
     changed.loc[origin + 1:, "volume_mn"] *= 0.1
-    for model in ("holt_damped", "ar_growth", "seasonal_growth_3y"):
-        np.testing.assert_allclose(forecast_from(s, origin, model=model),
-                                   forecast_from(changed, origin, model=model))
+    for approach in ("holt_damped", "ar_growth", "seasonal_growth_3y"):
+        np.testing.assert_allclose(forecast_from(s, origin, approach=approach),
+                                   forecast_from(changed, origin, approach=approach))
