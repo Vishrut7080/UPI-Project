@@ -5,8 +5,8 @@
   "series_end": "2026-11",
   "n_months": 78,
   "backtest_window": "backtest origins 2025-09 to 2026-08, targets to 2026-11",
-  "model": "seasonal_growth_1y",
-  "model_selection": {
+  "approach": "seasonal_growth_1y",
+  "approach_selection": {
     "window": "validation origins 2024-07 to 2025-06, targets to 2025-09",
     "chosen": "seasonal_growth_1y",
     "validation_mape": {
@@ -36,7 +36,7 @@
       "target": "2025-10",
       "horizon": 1,
       "actual_mn": 20700.92,
-      "model_mn": 21647.74,
+      "approach_mn": 21647.74,
       "seasonal_naive_mn": 16584.97,
       "last_value_mn": 19633.43
     },
@@ -45,7 +45,7 @@
       "target": "2025-11",
       "horizon": 2,
       "actual_mn": 20466.98,
-      "model_mn": 20208.1,
+      "approach_mn": 20208.1,
       "seasonal_naive_mn": 15482.02,
       "last_value_mn": 19633.43
     },
@@ -54,7 +54,7 @@
       "target": "2025-12",
       "horizon": 3,
       "actual_mn": 21634.67,
-      "model_mn": 21837.05,
+      "approach_mn": 21837.05,
       "seasonal_naive_mn": 16730.01,
       "last_value_mn": 19633.43
     },
@@ -63,7 +63,7 @@
       "target": "2025-11",
       "horizon": 1,
       "actual_mn": 20466.98,
-      "model_mn": 19324.25,
+      "approach_mn": 19324.25,
       "seasonal_naive_mn": 15482.02,
       "last_value_mn": 20700.92
     },
@@ -72,7 +72,7 @@
       "target": "2025-12",
       "horizon": 2,
       "actual_mn": 21634.67,
-      "model_mn": 20881.96,
+      "approach_mn": 20881.96,
       "seasonal_naive_mn": 16730.01,
       "last_value_mn": 20700.92
     },
@@ -81,7 +81,7 @@
       "target": "2026-01",
       "horizon": 3,
       "actual_mn": 21703.44,
-      "model_mn": 21213.96,
+      "approach_mn": 21213.96,
       "seasonal_naive_mn": 16996.0,
       "last_value_mn": 20700.92
     },
@@ -90,7 +90,7 @@
       "target": "2025-12",
       "horizon": 1,
       "actual_mn": 21634.67,
-      "model_mn": 22116.8,
+      "approach_mn": 22116.8,
       "seasonal_naive_mn": 16730.01,
       "last_value_mn": 20466.98
     },
@@ -99,7 +99,7 @@
       "target": "2026-01",
       "horizon": 2,
       "actual_mn": 21703.44,
-      "model_mn": 22468.44,
+      "approach_mn": 22468.44,
       "seasonal_naive_mn": 16996.0,
       "last_value_mn": 20466.98
     },
@@ -108,7 +108,7 @@
       "target": "2026-02",
       "horizon": 3,
       "actual_mn": 20394.18,
-      "model_mn": 21292.12,
+      "approach_mn": 21292.12,
       "seasonal_naive_mn": 16106.19,
       "last_value_mn": 20466.98
     },
@@ -117,7 +117,7 @@
       "target": "2026-01",
       "horizon": 1,
       "actual_mn": 21703.44,
-      "model_mn": 21978.64,
+      "approach_mn": 21978.64,
       "seasonal_naive_mn": 16996.0,
       "last_value_mn": 21634.67
     },
@@ -126,7 +126,7 @@
       "target": "2026-02",
       "horizon": 2,
       "actual_mn": 20394.18,
-      "model_mn": 20827.97,
+      "approach_mn": 20827.97,
       "seasonal_naive_mn": 16106.19,
       "last_value_mn": 21634.67
     },
@@ -135,7 +135,7 @@
       "target": "2026-03",
       "horizon": 3,
       "actual_mn": 22641.11,
-      "model_mn": 23666.88,
+      "approach_mn": 23666.88,
       "seasonal_naive_mn": 18301.51,
       "last_value_mn": 21634.67
     },
@@ -144,7 +144,7 @@
       "target": "2026-02",
       "horizon": 1,
       "actual_mn": 20394.18,
-      "model_mn": 20567.18,
+      "approach_mn": 20567.18,
       "seasonal_naive_mn": 16106.19,
       "last_value_mn": 21703.44
     },
@@ -153,7 +153,7 @@
       "target": "2026-03",
       "horizon": 2,
       "actual_mn": 22641.11,
-      "model_mn": 23370.54,
+      "approach_mn": 23370.54,
       "seasonal_naive_mn": 18301.51,
       "last_value_mn": 21703.44
     },
@@ -162,7 +162,7 @@
       "target": "2026-04",
       "horizon": 3,
       "actual_mn": 22346.8,
-      "model_mn": 22849.42,
+      "approach_mn": 22849.42,
       "seasonal_naive_mn": 17893.42,
       "last_value_mn": 21703.44
     },
@@ -171,7 +171,7 @@
       "target": "2026-03",
       "horizon": 1,
       "actual_mn": 22641.11,
-      "model_mn": 23173.97,
+      "approach_mn": 23173.97,
       "seasonal_naive_mn": 18301.51,
       "last_value_mn": 20394.18
     },
@@ -180,7 +180,7 @@
       "target": "2026-04",
       "horizon": 2,
       "actual_mn": 22346.8,
-      "model_mn": 22657.23,
+      "approach_mn": 22657.23,
       "seasonal_naive_mn": 17893.42,
       "last_value_mn": 20394.18
     },
@@ -189,7 +189,7 @@
       "target": "2026-05",
       "horizon": 3,
       "actual_mn": 23201.93,
-      "model_mn": 23650.01,
+      "approach_mn": 23650.01,
       "seasonal_naive_mn": 18677.46,
       "last_value_mn": 20394.18
     },
@@ -198,7 +198,7 @@
       "target": "2026-04",
       "horizon": 1,
       "actual_mn": 22346.8,
-      "model_mn": 22136.25,
+      "approach_mn": 22136.25,
       "seasonal_naive_mn": 17893.42,
       "last_value_mn": 22641.11
     },
@@ -207,7 +207,7 @@
       "target": "2026-05",
       "horizon": 2,
       "actual_mn": 23201.93,
-      "model_mn": 23106.2,
+      "approach_mn": 23106.2,
       "seasonal_naive_mn": 18677.46,
       "last_value_mn": 22641.11
     },
@@ -216,7 +216,7 @@
       "target": "2026-06",
       "horizon": 3,
       "actual_mn": 22716.07,
-      "model_mn": 22756.78,
+      "approach_mn": 22756.78,
       "seasonal_naive_mn": 18395.01,
       "last_value_mn": 22641.11
     },
@@ -225,7 +225,7 @@
       "target": "2026-05",
       "horizon": 1,
       "actual_mn": 23201.93,
-      "model_mn": 23325.97,
+      "approach_mn": 23325.97,
       "seasonal_naive_mn": 18677.46,
       "last_value_mn": 22346.8
     },
@@ -234,7 +234,7 @@
       "target": "2026-06",
       "horizon": 2,
       "actual_mn": 22716.07,
-      "model_mn": 22973.23,
+      "approach_mn": 22973.23,
       "seasonal_naive_mn": 18395.01,
       "last_value_mn": 22346.8
     },
@@ -243,7 +243,7 @@
       "target": "2026-07",
       "horizon": 3,
       "actual_mn": 23658.35,
-      "model_mn": 24313.2,
+      "approach_mn": 24313.2,
       "seasonal_naive_mn": 19467.95,
       "last_value_mn": 22346.8
     },
@@ -252,7 +252,7 @@
       "target": "2026-06",
       "horizon": 1,
       "actual_mn": 22716.07,
-      "model_mn": 22851.06,
+      "approach_mn": 22851.06,
       "seasonal_naive_mn": 18395.01,
       "last_value_mn": 23201.93
     },
@@ -261,7 +261,7 @@
       "target": "2026-07",
       "horizon": 2,
       "actual_mn": 23658.35,
-      "model_mn": 24183.91,
+      "approach_mn": 24183.91,
       "seasonal_naive_mn": 19467.95,
       "last_value_mn": 23201.93
     },
@@ -270,7 +270,7 @@
       "target": "2026-08",
       "horizon": 3,
       "actual_mn": 24508.96,
-      "model_mn": 24855.17,
+      "approach_mn": 24855.17,
       "seasonal_naive_mn": 20008.31,
       "last_value_mn": 23201.93
     },
@@ -279,7 +279,7 @@
       "target": "2026-07",
       "horizon": 1,
       "actual_mn": 23658.35,
-      "model_mn": 24041.05,
+      "approach_mn": 24041.05,
       "seasonal_naive_mn": 19467.95,
       "last_value_mn": 22716.07
     },
@@ -288,7 +288,7 @@
       "target": "2026-08",
       "horizon": 2,
       "actual_mn": 24508.96,
-      "model_mn": 24708.34,
+      "approach_mn": 24708.34,
       "seasonal_naive_mn": 20008.31,
       "last_value_mn": 22716.07
     },
@@ -297,7 +297,7 @@
       "target": "2026-09",
       "horizon": 3,
       "actual_mn": 24068.38,
-      "model_mn": 24245.4,
+      "approach_mn": 24245.4,
       "seasonal_naive_mn": 19633.43,
       "last_value_mn": 22716.07
     },
@@ -306,7 +306,7 @@
       "target": "2026-08",
       "horizon": 1,
       "actual_mn": 24508.96,
-      "model_mn": 24315.02,
+      "approach_mn": 24315.02,
       "seasonal_naive_mn": 20008.31,
       "last_value_mn": 23658.35
     },
@@ -315,7 +315,7 @@
       "target": "2026-09",
       "horizon": 2,
       "actual_mn": 24068.38,
-      "model_mn": 23859.45,
+      "approach_mn": 23859.45,
       "seasonal_naive_mn": 19633.43,
       "last_value_mn": 23658.35
     },
@@ -324,7 +324,7 @@
       "target": "2026-10",
       "horizon": 3,
       "actual_mn": 25466.68,
-      "model_mn": 25156.71,
+      "approach_mn": 25156.71,
       "seasonal_naive_mn": 20700.92,
       "last_value_mn": 23658.35
     },
@@ -333,7 +333,7 @@
       "target": "2026-09",
       "horizon": 1,
       "actual_mn": 24068.38,
-      "model_mn": 24049.75,
+      "approach_mn": 24049.75,
       "seasonal_naive_mn": 19633.43,
       "last_value_mn": 24508.96
     },
@@ -342,7 +342,7 @@
       "target": "2026-10",
       "horizon": 2,
       "actual_mn": 25466.68,
-      "model_mn": 25357.37,
+      "approach_mn": 25357.37,
       "seasonal_naive_mn": 20700.92,
       "last_value_mn": 24508.96
     },
@@ -351,7 +351,7 @@
       "target": "2026-11",
       "horizon": 3,
       "actual_mn": 24715.0,
-      "model_mn": 25070.8,
+      "approach_mn": 25070.8,
       "seasonal_naive_mn": 20466.98,
       "last_value_mn": 24508.96
     }
@@ -359,30 +359,30 @@
   "horizons": [
     {
       "horizon": 1,
-      "mape_model": 0.0178,
+      "mape_approach": 0.0178,
       "mape_seasonal_naive": 0.2015,
       "mape_last_value": 0.0373,
-      "mae_model_mn": 384.8,
+      "mae_approach_mn": 384.8,
       "mae_seasonal_naive_mn": 4480.46,
       "mae_last_value_mn": 830.24,
       "beats_baseline": true
     },
     {
       "horizon": 2,
-      "mape_model": 0.0174,
+      "mape_approach": 0.0174,
       "mape_seasonal_naive": 0.2005,
       "mape_last_value": 0.0432,
-      "mae_model_mn": 387.19,
+      "mae_approach_mn": 387.19,
       "mae_seasonal_naive_mn": 4534.61,
       "mae_last_value_mn": 973.47,
       "beats_baseline": true
     },
     {
       "horizon": 3,
-      "mape_model": 0.02,
+      "mape_approach": 0.02,
       "mape_seasonal_naive": 0.1945,
       "mape_last_value": 0.0487,
-      "mae_model_mn": 454.24,
+      "mae_approach_mn": 454.24,
       "mae_seasonal_naive_mn": 4473.2,
       "mae_last_value_mn": 1132.86,
       "beats_baseline": true
@@ -412,34 +412,34 @@
     }
   ],
   "sensitivity_start": "2021-01",
-  "sensitivity_model": "seasonal_growth_1y",
+  "sensitivity_approach": "seasonal_growth_1y",
   "sensitivity_horizons": [
     {
       "horizon": 1,
-      "mape_model": 0.0178,
+      "mape_approach": 0.0178,
       "mape_seasonal_naive": 0.2015,
       "mape_last_value": 0.0373,
-      "mae_model_mn": 384.8,
+      "mae_approach_mn": 384.8,
       "mae_seasonal_naive_mn": 4480.46,
       "mae_last_value_mn": 830.24,
       "beats_baseline": true
     },
     {
       "horizon": 2,
-      "mape_model": 0.0174,
+      "mape_approach": 0.0174,
       "mape_seasonal_naive": 0.2005,
       "mape_last_value": 0.0432,
-      "mae_model_mn": 387.19,
+      "mae_approach_mn": 387.19,
       "mae_seasonal_naive_mn": 4534.61,
       "mae_last_value_mn": 973.47,
       "beats_baseline": true
     },
     {
       "horizon": 3,
-      "mape_model": 0.02,
+      "mape_approach": 0.02,
       "mape_seasonal_naive": 0.1945,
       "mape_last_value": 0.0487,
-      "mae_model_mn": 454.24,
+      "mae_approach_mn": 454.24,
       "mae_seasonal_naive_mn": 4473.2,
       "mae_last_value_mn": 1132.86,
       "beats_baseline": true
@@ -472,7 +472,7 @@
     {
       "as_of": "2026-06",
       "chosen": "holt_damped",
-      "mape_model": 0.0245,
+      "mape_approach": 0.0245,
       "mape_last_value": 0.0453,
       "mape_seasonal_naive": 0.2226,
       "beats_baseline": true
@@ -480,7 +480,7 @@
     {
       "as_of": "2026-07",
       "chosen": "seasonal_growth_1y",
-      "mape_model": 0.0232,
+      "mape_approach": 0.0232,
       "mape_last_value": 0.0442,
       "mape_seasonal_naive": 0.2174,
       "beats_baseline": true
@@ -488,7 +488,7 @@
     {
       "as_of": "2026-08",
       "chosen": "seasonal_growth_1y",
-      "mape_model": 0.0237,
+      "mape_approach": 0.0237,
       "mape_last_value": 0.0434,
       "mape_seasonal_naive": 0.2117,
       "beats_baseline": true
@@ -496,7 +496,7 @@
     {
       "as_of": "2026-09",
       "chosen": "seasonal_growth_1y",
-      "mape_model": 0.0235,
+      "mape_approach": 0.0235,
       "mape_last_value": 0.0426,
       "mape_seasonal_naive": 0.2061,
       "beats_baseline": true
@@ -504,7 +504,7 @@
     {
       "as_of": "2026-10",
       "chosen": "seasonal_growth_1y",
-      "mape_model": 0.0209,
+      "mape_approach": 0.0209,
       "mape_last_value": 0.0433,
       "mape_seasonal_naive": 0.2025,
       "beats_baseline": true
@@ -512,7 +512,7 @@
     {
       "as_of": "2026-11",
       "chosen": "seasonal_growth_1y",
-      "mape_model": 0.0184,
+      "mape_approach": 0.0184,
       "mape_last_value": 0.0431,
       "mape_seasonal_naive": 0.1988,
       "beats_baseline": true

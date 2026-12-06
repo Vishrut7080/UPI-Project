@@ -39,14 +39,14 @@ DEFINITIONS = {
     "ticket_size": "Average ticket size is total UPI value divided by the number of UPI transactions.",
     "auc": "AUC (area under the ROC curve) is the chance that a randomly chosen customer who bought again "
            "is ranked above one who did not: 0.5 is a coin flip, 1.0 is a perfect ranking.",
-    "baseline": "A baseline is a simple rule a model must beat to earn a claim: for the repeat model, the "
+    "baseline": "A baseline is a simple rule a model or forecasting approach must beat to earn a claim: for the repeat model, the "
                 "Champions rule and recency alone; for the volume forecast, same month last year and last value.",
     "logistic_regression": "Logistic regression turns a few numbers per customer (recency, frequency, spend) "
                            "into a probability between 0 and 1.",
     "mape": "MAPE is the average absolute percentage error: the typical size of a forecast's miss as a share of ",
     "forecast": "The national UPI volume forecast takes NPCI's latest all-India monthly volume and grows it by "
                 "each calendar month's growth a year earlier, 1 to 3 months ahead, with a range from past "
-                "backtest errors. It was chosen among 8 models on earlier months, then tested on later ones.",
+                "backtest errors. It was chosen among 8 forecasting approaches on earlier months, then tested on later ones.",
 }
 
 EXTRA_LIMITS = [

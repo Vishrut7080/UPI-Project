@@ -44,7 +44,7 @@ def test_same_input_same_output(national):
 
 def test_beats_baseline_follows_the_mapes(national):
     report = fit_volume_forecast(national)
-    expected = all(h.mape_model < min(h.mape_seasonal_naive, h.mape_last_value) for h in report.horizons)
+    expected = all(h.mape_approach < min(h.mape_seasonal_naive, h.mape_last_value) for h in report.horizons)
     assert report.beats_baseline is expected
 
 

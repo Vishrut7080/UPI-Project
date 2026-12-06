@@ -5,7 +5,7 @@ Supports --break-gate (or GATE_BREAK=1) to demonstrate deliberate failure catchi
 Two kinds of deliberate failure can be injected:
   currency  - a GBP unit leaks onto a market row (data rule: tracks never mix); RULE-01 must fail
   overclaim - the forecast report's beats_baseline claim is flipped, so it contradicts its own
-              MAPEs (it claims the opposite of what the backtest shows; model honesty); FCST-01 must fail
+              MAPEs (it claims the opposite of what the backtest shows; honest forecast claims); FCST-01 must fail
   all       - both at once
 
 Usage:
