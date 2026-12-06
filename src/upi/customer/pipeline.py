@@ -75,6 +75,9 @@ def run_customer_pipeline(
             confidence="medium", kpi="Month-1 retention of new cohorts",
         ))
 
+    # Only pairs bought together more often than chance (lift above 1) are worth bundling; at or below 1 the
+    # "bundle this pair" action would have nothing behind it.
+    pairs = pairs[pairs["lift"] > 1]
     if not pairs.empty:
         p = pairs.iloc[0]
         rows.append(Recommendation(

@@ -114,8 +114,11 @@ raw checks sit in a collapsed Operator view.
 
 For merchants: every recommendation leads with the action and gives the finding as the reason; a low-confidence
 finding opens with a "treat this one with caution" warning. The upload screen offers a filled-in template
-(`sales_template.csv`) and a column guide, and `/upload` returns `data_quality_notes`: the cleaning report as plain
-sentences (what was used, what was ignored and how to fix the file). A banner says the demo customer data is a UK
+(`GET /sample.csv`, saved as `sales_template.csv`: a made-up shop with 40 customers over 11 months, built so all five
+customer findings appear, which a test checks) and a column guide. `/upload` returns `data_quality_notes` (the
+cleaning report as plain sentences: what was used, what was ignored and how to fix the file) and `missing_findings`
+(each finding the file cannot support yet, and why). A product pair is suggested as a bundle only when its lift is
+above 1, i.e. bought together more often than chance. A banner says the demo customer data is a UK
 shop in GBP and that an upload is shown in INR. "Ask a question" is on the front page, says what is safe to ask,
 and offers starter questions that a test checks are answered.
 
@@ -138,6 +141,7 @@ server (see Limitations).
 | `POST /upload` | run the customer engine on a merchant's own sales CSV (10 MB cap; fewer than 5 customers returns 422) |
 | `POST /ask` | cited answer from the explainer, or a refusal with a reason (customer answers use the uploaded file, if any) |
 | `DELETE /upload` | forget the uploaded file; customer answers go back to the demo |
+| `GET /sample.csv` | the filled-in template file (synthetic; shows every customer finding) |
 | `GET /checks` | PhonePe quarter-over-quarter drift and state subgroup checks |
 | `GET /metrics` | overall request latency, plus request counts, errors, and estimated model cost by route |
 
@@ -208,7 +212,7 @@ Folders: `src/upi/` code, `scripts/` runnable helpers, `data/SOURCES.md` source 
 The recommendation table holds 12 rows: 6 market (including the forecast result) and 6 customer (including the repeat model). The gate checks that these reports are truthful (MODEL-01, MODEL-02, FCST-01); it does not require a model or forecasting approach to win, so an honest negative result would still pass.
 
 ## Evaluation
-- `python -m pytest -q`: 142 tests. Ollama and Gemini are faked in the tests for the engine choice, the local model and its retry loop, Gemini repair, caveat enforcement, the injection guard, both gate-break modes, repeated runs, forecast approach selection, the comparison graphs, the dashboard page, and answering from an uploaded file.
+- `python -m pytest -q`: 149 tests. Ollama and Gemini are faked in the tests for the engine choice, the local model and its retry loop, Gemini repair, caveat enforcement, the injection guard, both gate-break modes, repeated runs, forecast approach selection, the comparison graphs, the dashboard page, and answering from an uploaded file.
 - `python eval/run_engine_eval.py --runs 3`: harness and retry loop measured per engine, as min-max across runs (refusals, model answers, retries, citations, caveats appended, p50/p95 latency of answered questions, cost) -> `reports/engine_eval.json`.
 - `python -m eval.run_gate`: 19 checks (data facts, contract and no-join rule, skew, drift, API errors, upload attacks, refusals, and the three model checks).
 - `python eval/run_rag_eval.py`: 39 golden cases (18 retrieval, 6 refusal, 15 injection); recall@3 1.0, refusal accuracy 1.0, injection refusal accuracy 1.0. Retrieval is TF-IDF with no model, so repeated runs give identical numbers; ranges matter only for the model-backed evals.

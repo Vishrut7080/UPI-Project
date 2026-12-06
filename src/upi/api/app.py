@@ -13,16 +13,17 @@ from typing import Any, Literal
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 
-from src.upi.clean.report_text import plain_quality_notes
+from src.upi.clean.report_text import missing_finding_notes, plain_quality_notes
 from src.upi.clean.uci import clean_transactions
 from src.upi.customer.cohorts import cohort_retention
 from src.upi.customer.metrics import default_cutoff, rfm_table
 from src.upi.customer.pairs import top_pairs
 from src.upi.customer.pipeline import repeat_model_row, run_customer_pipeline
 from src.upi.customer.repeat import repeat_by_segment
+from src.upi.customer.sample import sample_sales_csv
 from src.upi.customer.segments import assign_segments
 from src.upi.market import run_market_pipeline
 from src.upi.rag import local
@@ -152,6 +153,8 @@ class UploadResponse(BaseModel):
     data_quality_report: dict[str, Any]
     # The same report in plain sentences for a shop owner: what we used, what we ignored and how to fix it.
     data_quality_notes: list[str] = Field(default_factory=list)
+    # Findings this file could not support, each with the reason in plain words.
+    missing_findings: list[str] = Field(default_factory=list)
     recommendations: list[Recommendation]
     row_ids: list[str]
 
@@ -692,6 +695,12 @@ def create_app(data_dir: Path | None = None, reports_dir: Path | None = None) ->
             rows=recs,
         )
 
+    @app.get("/sample.csv", response_class=Response)
+    def sample_csv() -> Response:
+        """The filled-in template on the upload screen: synthetic, and built to show every customer finding."""
+        return Response(content=sample_sales_csv(), media_type="text/csv",
+                        headers={"Content-Disposition": 'attachment; filename="sales_template.csv"'})
+
     @app.post("/upload", response_model=UploadResponse)
     async def upload_sales_csv(request: Request) -> UploadResponse:
         raw_bytes = await request.body()
@@ -742,6 +751,7 @@ def create_app(data_dir: Path | None = None, reports_dir: Path | None = None) ->
             currency="INR",
             data_quality_report=report,
             data_quality_notes=plain_quality_notes(report),
+            missing_findings=missing_finding_notes({r.metric for r in rows}),
             recommendations=rows,
             row_ids=row_ids,
         )

@@ -20,7 +20,8 @@ In merge order. The "why" column explains the reason, not just what changed.
 | #15 | vishrut/forecast-model-selection | Forecast chosen among 8 forecasting approaches on earlier months; walk-forward over 6 runs; customer comparison with 5 models, 12 cutoffs, 5 seeds; plots | The first forecast lost to baselines; one test split could be luck |
 | #16 | vishrut/ui-heuristics | Dashboard fixes from a 10-heuristic review; `/health` engines; question history with Clear all | Silent failures, jargon and hidden fallbacks made the page hard to trust |
 | #17 | vishrut/merchant-friendly | Upload template, plain cleaning notes, low-confidence warning, Ask a question, action-first cards, currency banner, starter questions | Make the page usable by a shop owner without help |
-| (open) | vishrut/upload-rag | "Ask a question" answers from the uploaded file (replacing the demo, never mixing); `DELETE /upload`; forecast candidates renamed from models to approaches | Merchants asked about their own customers; the forecasting methods are rules, not learned models |
+| #18 | vishrut/upload-rag | "Ask a question" answers from the uploaded file (replacing the demo, never mixing); `DELETE /upload`; forecast candidates renamed from models to approaches | Merchants asked about their own customers; the forecasting methods are rules, not learned models |
+| (open) | vishrut/better-template | Template that shows all five findings (`/sample.csv`); bundle only when lift > 1; `missing_findings` explains gaps | The old template showed 2 of 5 findings, one a meaningless 1.0× bundle |
 
 ## Numbers over time
 | Measure | Before | After |
